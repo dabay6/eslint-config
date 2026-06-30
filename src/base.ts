@@ -1,0 +1,415 @@
+import eslint from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
+import pluginImport from 'eslint-plugin-import';
+import pluginPerfectionist from 'eslint-plugin-perfectionist';
+import pluginUnicorn from 'eslint-plugin-unicorn';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+import type { WithBaseOptions } from './types/with-base-options.type.ts';
+
+export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
+  const customGroups = namedGroups.map((g) => {
+    return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
+  });
+  const leading = namedGroups.filter((g) => g.position === 'leading').map((g) => g.name);
+  const internalNamed = namedGroups.filter((g) => g.position !== 'leading').map((g) => g.name);
+  const groups = [
+    ...leading,
+    ['builtin', 'external'],
+    ...internalNamed,
+    'type-internal',
+    'internal',
+    ['type-parent', 'type-sibling', 'type-index'],
+    ['parent', 'sibling', 'index'],
+    'unknown',
+    'style',
+  ];
+
+  return tseslint.config(
+    // setup global ignores
+    {
+      ignores: [
+        '**/__mocks__',
+        '**/.history',
+        '**/.husky',
+        '**/.releaserc',
+        '**/.turbo',
+        '**/.vscode',
+        '**/build',
+        '**/coverage',
+        '**/dist',
+        '**/eslint.config.mjs',
+        '**/postcss.config.mjs',
+        '**/tailwind.config.mjs',
+        '**/tsdown.config.ts',
+        '**/tsdown.config.mts',
+      ],
+      name: 'enterprise/ignores',
+    },
+    // javascript files
+    {
+      extends: [eslint.configs.recommended],
+      files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
+      name: 'eslint/recommended',
+    },
+    pluginImport.flatConfigs.recommended,
+    {
+      // Spread recommended-natural but exclude sort-imports — enterprise/base overrides it with caller-configured groups.
+      ...pluginPerfectionist.configs['recommended-natural'],
+      name: 'perfectionist/recommended-natural',
+      rules: Object.fromEntries(
+        Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(
+          ([k]) => k !== 'perfectionist/sort-imports',
+        ),
+      ),
+    },
+    {
+      name: 'enterprise/base',
+      languageOptions: {
+        ecmaVersion: 'latest',
+        globals: {
+          ...globals.node,
+          Atomics: 'readonly',
+          SharedArrayBuffer: 'readonly',
+        },
+        sourceType: 'module',
+      },
+
+      linterOptions: {
+        reportUnusedDisableDirectives: true,
+      },
+
+      plugins: {
+        '@stylistic': stylistic,
+        unicorn: pluginUnicorn,
+      },
+
+      rules: {
+        // ESLINT
+        'arrow-body-style': ['error', 'always'],
+        camelcase: [
+          'error',
+          {
+            ignoreImports: true,
+            properties: 'never',
+          },
+        ],
+        curly: 'off',
+        'default-case': 'off',
+        'default-param-last': 'off',
+        'for-direction': 'off',
+        'id-length': [
+          'error',
+          {
+            exceptions: ['_', 'a', 'b', 'e', 'g', 'i', 'r'],
+            min: 2,
+          },
+        ],
+        'new-cap': [
+          'error',
+          {
+            capIsNew: true,
+            newIsCap: true,
+          },
+        ],
+        'no-console': 'off',
+        'no-dupe-args': 'off',
+        'no-dupe-keys': 'off',
+        'no-duplicate-case': 'off',
+        'no-duplicate-imports': 'error',
+        // migrated to biome
+        'no-empty-function': 'off',
+        'no-fallthrough': [
+          'off',
+          {
+            allowEmptyCase: true,
+          },
+        ],
+        'no-lonely-if': 'off',
+        'no-underscore-dangle': [
+          'error',
+          {
+            allowInArrayDestructuring: true,
+            allowInObjectDestructuring: false,
+            enforceInClassFields: true,
+            enforceInMethodNames: true,
+          },
+        ],
+        'no-useless-constructor': 'off',
+        // STYLISTIC
+        '@stylistic/arrow-parens': ['error', 'always'],
+        '@stylistic/arrow-spacing': [
+          'error',
+          {
+            after: true,
+            before: true,
+          },
+        ],
+        '@stylistic/block-spacing': 'error',
+        '@stylistic/dot-location': ['error', 'property'],
+        '@stylistic/eol-last': ['error', 'always'],
+        '@stylistic/function-call-argument-newline': ['error', 'consistent'],
+        '@stylistic/function-call-spacing': ['error', 'never'],
+        '@stylistic/implicit-arrow-linebreak': ['error', 'beside'],
+        '@stylistic/indent': [
+          'error',
+          2,
+          {
+            ignoredNodes: ['ConditionalExpression'],
+            offsetTernaryExpressions: false,
+            SwitchCase: 1,
+          },
+        ],
+        '@stylistic/max-len': [
+          'error',
+          {
+            code: 120,
+            comments: 120,
+            tabWidth: 2,
+          },
+        ],
+        '@stylistic/linebreak-style': ['error', 'unix'],
+        '@stylistic/lines-between-class-members': ['error', 'always'],
+        '@stylistic/no-floating-decimal': 'error',
+        '@stylistic/no-multi-spaces': 'error',
+        '@stylistic/no-multiple-empty-lines': 'error',
+        '@stylistic/padding-line-between-statements': [
+          'error',
+          {
+            blankLine: 'always',
+            next: '*',
+            prev: ['const', 'let', 'var'],
+          },
+          {
+            blankLine: 'always',
+            next: '*',
+            prev: ['case', 'default'],
+          },
+          {
+            blankLine: 'always',
+            next: 'return',
+            prev: '*',
+          },
+          {
+            blankLine: 'always',
+            next: '*',
+            prev: 'directive',
+          },
+          {
+            blankLine: 'any',
+            next: ['const', 'let', 'var'],
+            prev: ['const', 'let', 'var'],
+          },
+          {
+            blankLine: 'any',
+            next: 'directive',
+            prev: 'directive',
+          },
+        ],
+        '@stylistic/quotes': ['error', 'single'],
+        '@stylistic/spaced-comment': [
+          'error',
+          'always',
+          {
+            markers: ['/'],
+          },
+        ],
+        'import/newline-after-import': [
+          'error',
+          {
+            considerComments: true,
+            count: 1,
+            exactCount: true,
+          },
+        ],
+        'import/no-relative-packages': 'error',
+        // PERFECTIONIST
+        'perfectionist/sort-classes': [
+          'error',
+          {
+            groups: [
+              // Index signature
+              'index-signature',
+              // Fields
+              'public-static-property',
+              'protected-static-property',
+              'private-static-property',
+              'public-decorated-property',
+              'protected-decorated-property',
+              'private-decorated-property',
+              'public-abstract-property',
+              'protected-abstract-property',
+              'public-property',
+              'protected-property',
+              'private-property',
+              'static-property',
+              'abstract-property',
+              'decorated-property',
+              'property',
+              // Accessors
+              'public-static-accessor-property',
+              'protected-static-accessor-property',
+              'private-static-accessor-property',
+              'public-decorated-accessor-property',
+              'protected-decorated-accessor-property',
+              'private-decorated-accessor-property',
+              'public-abstract-accessor-property',
+              'protected-abstract-accessor-property',
+              'public-accessor-property',
+              'protected-accessor-property',
+              'private-accessor-property',
+              'static-accessor-property',
+              'abstract-accessor-property',
+              'decorated-accessor-property',
+              'accessor-property',
+              // Constructors
+              'public-constructor',
+              'protected-constructor',
+              'private-constructor',
+              'constructor',
+              // Getters
+              'public-static-get-method',
+              'protected-static-get-method',
+              'private-static-get-method',
+              'public-decorated-get-method',
+              'protected-decorated-get-method',
+              'private-decorated-get-method',
+              'public-abstract-get-method',
+              'protected-abstract-get-method',
+              'public-get-method',
+              'protected-get-method',
+              'private-get-method',
+              'static-get-method',
+              'abstract-get-method',
+              'decorated-get-method',
+              'get-method',
+              // Setters
+              'public-static-set-method',
+              'protected-static-set-method',
+              'private-static-set-method',
+              'public-decorated-set-method',
+              'protected-decorated-set-method',
+              'private-decorated-set-method',
+              'public-abstract-set-method',
+              'protected-abstract-set-method',
+              'public-set-method',
+              'protected-set-method',
+              'private-set-method',
+              'static-set-method',
+              'abstract-set-method',
+              'decorated-set-method',
+              'set-method',
+              // Methods
+              'public-static-method',
+              'protected-static-method',
+              'private-static-method',
+              'public-decorated-method',
+              'protected-decorated-method',
+              'private-decorated-method',
+              'public-abstract-method',
+              'protected-abstract-method',
+              'public-method',
+              'protected-method',
+              'private-method',
+              'static-method',
+              'abstract-method',
+              'decorated-method',
+              'method',
+              'unknown',
+            ],
+          },
+        ],
+        'perfectionist/sort-enums': [
+          'error',
+          {
+            sortByValue: 'ifNumericEnum',
+          },
+        ],
+        // possible group values
+        // groups: [
+        //   'conditional',
+        //   'function',
+        //   'import',
+        //   'intersection',
+        //   'keyword',
+        //   'literal',
+        //   'named',
+        //   'object',
+        //   'operator',
+        //   'tuple',
+        //   'union',
+        //   'nullish',
+        // ]
+        'perfectionist/sort-imports': [
+          'error',
+          {
+            customGroups,
+            groups,
+            internalPattern: [...internalPatterns, '~/.+'],
+            newlinesBetween: 1,
+            tsconfig: {
+              filename: 'tsconfig.json',
+              rootDir: './',
+            },
+          },
+        ],
+        'perfectionist/sort-intersection-types': [
+          'error',
+          {
+            groups: ['named', 'unknown'],
+          },
+        ],
+        'perfectionist/sort-union-types': [
+          'error',
+          {
+            groups: ['named', ['intersection', 'union'], 'unknown'],
+          },
+        ],
+        'prefer-promise-reject-errors': 'off',
+        // UNICORN
+        'unicorn/consistent-destructuring': 'error',
+        'unicorn/custom-error-definition': 'error',
+        'unicorn/empty-brace-spaces': 'error',
+        // migrated to biome
+        'unicorn/error-message': 'off',
+        // migrated to biome
+        'unicorn/explicit-length-check': 'off',
+        // migrated to biome
+        'unicorn/filename-case': [
+          'off',
+          {
+            case: 'kebabCase',
+          },
+        ],
+        'unicorn/no-abusive-eslint-disable': 'error',
+        // migrated to biome
+        'unicorn/no-array-for-each': 'off',
+        'unicorn/no-empty-file': 'error',
+        // migrated to biome
+        'unicorn/no-for-loop': 'off',
+        // migrated to biome
+        'unicorn/no-instanceof-builtins': ['error', { strategy: 'loose' }],
+        'unicorn/no-unnecessary-slice-end': 'error',
+        // migrated to biome
+        'unicorn/no-lonely-if': 'off',
+        'unicorn/no-new-array': 'error',
+        'unicorn/no-useless-spread': 'error',
+        // migrated to biome
+        'unicorn/no-useless-switch-case': 'off',
+        'unicorn/prefer-math-min-max': 'error',
+        // migrated to biome
+        'unicorn/prefer-number-properties': 'off',
+        'unicorn/prefer-regexp-test': 'error',
+        'unicorn/prefer-spread': 'error',
+        'unicorn/prefer-string-raw': 'error',
+        'unicorn/prefer-string-slice': 'error',
+        'unicorn/prefer-string-starts-ends-with': 'error',
+        'unicorn/prefer-string-trim-start-end': 'error',
+        'unicorn/prefer-switch': 'error',
+        // migrated to biome
+        'unicorn/throw-new-error': 'off',
+      },
+    },
+  );
+};
