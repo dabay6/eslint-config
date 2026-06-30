@@ -1,6 +1,7 @@
 import type { ESLint } from 'eslint';
 
 import dtsInTypings from './rules/dts-in-typings.ts';
+import namedHookReturnType from './rules/named-hook-return-type.ts';
 import noExportedTypeOutsideTypeFile from './rules/no-exported-type-outside-type-file.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
@@ -13,6 +14,7 @@ export const hspPlugin: ESLint.Plugin = {
   meta: { name: '@hsp-direct-llc/eslint-config' },
   rules: {
     'dts-in-typings': dtsInTypings,
+    'named-hook-return-type': namedHookReturnType,
     'no-exported-type-outside-type-file': noExportedTypeOutsideTypeFile,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,
