@@ -1,5 +1,6 @@
 import type { ESLint } from 'eslint';
 
+import dtsInTypings from './rules/dts-in-typings.ts';
 import noExportedTypeOutsideTypeFile from './rules/no-exported-type-outside-type-file.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
@@ -10,6 +11,7 @@ import oneTypePerTypeFile from './rules/one-type-per-type-file.ts';
 export const hspPlugin: ESLint.Plugin = {
   meta: { name: '@hsp-direct-llc/eslint-config' },
   rules: {
+    'dts-in-typings': dtsInTypings,
     'no-exported-type-outside-type-file': noExportedTypeOutsideTypeFile,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,
