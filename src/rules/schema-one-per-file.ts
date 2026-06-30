@@ -7,7 +7,7 @@ type ExportDecl = {
 };
 
 /** Minimal shape of a variable declarator inside an export declaration at rule runtime. */
-type VarDeclarator = { id?: { name?: string } };
+type VarDeclarator = { id?: { name?: string }; type?: string };
 
 /**
  * A `.schema.ts` file may declare at most one Zod schema (rules/typescript.md
@@ -37,7 +37,7 @@ const rule: Rule.RuleModule = {
             count += 1;
 
             if (count > 1) {
-              context.report({ messageId: 'extraSchema', node });
+              context.report({ messageId: 'extraSchema', node: declarator.id as unknown as Rule.Node });
             }
           }
         }
@@ -47,7 +47,7 @@ const rule: Rule.RuleModule = {
   meta: {
     docs: { description: 'A .schema.ts file may declare at most one Zod schema' },
     messages: {
-      extraSchema: 'A .schema.ts file must declare exactly one schema; move this schema to its own .schema.ts file.',
+      extraSchema: 'A `.schema.ts` file may declare at most one schema; move this schema to its own `.schema.ts` file.',
     },
     schema: [],
     type: 'problem',

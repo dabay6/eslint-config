@@ -3,7 +3,7 @@
 - **Date:** 2026-06-30
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #2 — Add deferred type-hygiene custom rules
-- **Status:** pending implementation
+- **Status:** implemented
 - **Version impact:** five new rules = `feat` → release-please bumps **1.0.0 → 1.1.0**.
 
 ## Problem

@@ -20,6 +20,11 @@ ruleTester.run('schema-one-per-file', rule, {
       errors: [{ messageId: 'extraSchema' }],
       filename: 'foo.schema.ts',
     },
+    {
+      code: 'export const FooSchema = makeSchema(), BarSchema = makeSchema();',
+      errors: [{ messageId: 'extraSchema' }],
+      filename: 'foo.schema.ts',
+    },
   ],
   valid: [
     { code: 'export const FooSchema = makeSchema();', filename: 'foo.schema.ts' },

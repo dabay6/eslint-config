@@ -49,7 +49,7 @@ const rule: Rule.RuleModule = {
   meta: {
     docs: { description: 'Hook return types must be named types, not inline object literals' },
     messages: {
-      inlineHookReturn: 'Hook return types must be named types in their own .type.ts file, not inline object literals.',
+      inlineHookReturn: 'Hook return types must be named types, not inline object literals.',
     },
     schema: [],
     type: 'problem',
