@@ -58,8 +58,7 @@ const rule: Rule.RuleModule = {
       description: 'A .type.ts file may declare at most one type or interface',
     },
     messages: {
-      extra:
-        'A .type.ts file must declare exactly one type; move this declaration to its own .type.ts file.',
+      extra: 'A .type.ts file must declare exactly one type; move this declaration to its own .type.ts file.',
     },
     schema: [],
     type: 'problem',

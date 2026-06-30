@@ -1,19 +1,39 @@
 import eslint from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import pluginImport from 'eslint-plugin-import';
-import pluginPerfectionist from 'eslint-plugin-perfectionist';
+import { configs as perfectionistConfigs } from 'eslint-plugin-perfectionist';
 import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
+/**
+ * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,
+ * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
+ * named groups and internal patterns.
+ *
+ * @param options - Optional internal patterns and named import groups.
+ * @returns A typescript-eslint flat-config array.
+ */
 export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
-  const leading = namedGroups.filter((g) => { return g.position === 'leading' }).map((g) => { return g.name });
-  const internalNamed = namedGroups.filter((g) => { return g.position !== 'leading' }).map((g) => { return g.name });
+  const leading = namedGroups
+    .filter((g) => {
+      return g.position === 'leading';
+    })
+    .map((g) => {
+      return g.name;
+    });
+  const internalNamed = namedGroups
+    .filter((g) => {
+      return g.position !== 'leading';
+    })
+    .map((g) => {
+      return g.name;
+    });
   const groups = [
     ...leading,
     ['builtin', 'external'],
@@ -28,7 +48,7 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
 
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
-  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
     // setup global ignores
@@ -61,12 +81,12 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
     {
       // Spread recommended-natural but exclude sort-imports.
       // enterprise/base overrides it with caller-configured groups.
-      ...pluginPerfectionist.configs['recommended-natural'],
+      ...perfectionistConfigs['recommended-natural'],
       name: 'perfectionist/recommended-natural',
       rules: Object.fromEntries(
-        Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(
-          ([key]) => { return key !== 'perfectionist/sort-imports' },
-        ),
+        Object.entries(perfectionistConfigs['recommended-natural'].rules ?? {}).filter(([key]) => {
+          return key !== 'perfectionist/sort-imports';
+        })
       ),
     },
     {
@@ -415,6 +435,6 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         // migrated to biome
         'unicorn/throw-new-error': 'off',
       },
-    },
+    }
   );
 };

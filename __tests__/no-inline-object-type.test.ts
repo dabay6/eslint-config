@@ -2,7 +2,7 @@ import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
 
-import rule from '../src/rules/no-inline-object-type.ts';
+import rule from '@/rules/no-inline-object-type.ts';
 
 // Wire ESLint's RuleTester to vitest's test framework (vitest globals are off).
 // eslint's types don't declare afterAll but it is settable at runtime.

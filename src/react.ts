@@ -8,8 +8,10 @@ import type { WithReactOptions } from './types/with-react-options.type.ts';
 
 import { withTypescript } from './typescript.ts';
 
+/** Glob patterns matching test files; used to scope test-only config blocks. */
 const TEST_FILES = ['**/__tests__/**', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'];
 
+/** Leading perfectionist import groups that hoist `react` and react-* packages above other imports. */
 const REACT_GROUPS = [
   { name: 'react', patterns: ['^react$'], position: 'leading' as const },
   { name: 'react-related', patterns: ['^react-.+', '^react-.+/.+', '^react.+'], position: 'leading' as const },
@@ -26,9 +28,9 @@ export const withReact = ({
 }: WithReactOptions = {}) => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
-  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
-  return tseslint.config(
+  const configs = tseslint.config(
     ...withTypescript({ internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),
     {
       ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
@@ -93,17 +95,18 @@ export const withReact = ({
           version: 'detect',
         },
       },
-    },
-    ...(componentLibrary
-      ? [
-        {
-          name: 'hsp/react-component-library',
-          rules: {
-            // Internal component packages don't need strict react-refresh constraints
-            'react-refresh/only-export-components': 'off' as const,
-          },
-        },
-      ]
-      : []),
+    }
   );
+
+  if (componentLibrary) {
+    // Internal component packages don't need strict react-refresh constraints.
+    configs.push({
+      name: 'hsp/react-component-library',
+      rules: {
+        'react-refresh/only-export-components': 'off',
+      },
+    });
+  }
+
+  return configs;
 };

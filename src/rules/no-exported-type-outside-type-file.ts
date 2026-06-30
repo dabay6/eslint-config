@@ -106,7 +106,7 @@ const rule: Rule.RuleModule = {
     },
     messages: {
       misplaced:
-        'Exported type \'{{name}}\' must live in its own .type.ts file; move it to a types/ subfolder relative to use.',
+        'Exported type `{{name}}` must live in its own .type.ts file; move it to a types/ subfolder relative to use.',
     },
     schema: [],
     type: 'problem',

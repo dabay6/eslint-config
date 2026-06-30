@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import hsp, { withTypescript } from '../src/index.ts';
+import hsp, { withTypescript } from '@/index.ts';
 
 describe('plugin index', () => {
   test('default export exposes the three rules', () => {

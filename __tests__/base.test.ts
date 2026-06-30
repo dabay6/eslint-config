@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { withBase } from '../src/base.ts';
+import { withBase } from '@/base.ts';
 
 describe('withBase', () => {
   test('returns a non-empty flat-config array', () => {
