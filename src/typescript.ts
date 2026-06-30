@@ -3,7 +3,7 @@ import pluginImport from 'eslint-plugin-import';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
-import tsEslint from 'typescript-eslint';
+import tsEslint, { configs as tsEslintConfigs } from 'typescript-eslint';
 
 import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
 import type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
@@ -49,9 +49,9 @@ export const withTypescript = ({
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tsEslint.config(
     ...baseConfig,
-    tsEslint.configs.recommended,
-    tsEslint.configs.strictTypeCheckedOnly,
-    tsEslint.configs.stylisticTypeCheckedOnly,
+    tsEslintConfigs.recommended,
+    tsEslintConfigs.strictTypeCheckedOnly,
+    tsEslintConfigs.stylisticTypeCheckedOnly,
     pluginImport.flatConfigs.typescript,
     {
       languageOptions: {

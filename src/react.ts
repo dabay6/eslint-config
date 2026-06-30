@@ -26,7 +26,7 @@ export const withReact = ({
 }: WithReactOptions = {}) => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
-  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
     ...withTypescript({ internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),

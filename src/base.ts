@@ -1,7 +1,7 @@
 import eslint from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import pluginImport from 'eslint-plugin-import';
-import pluginPerfectionist from 'eslint-plugin-perfectionist';
+import { configs as perfectionistConfigs } from 'eslint-plugin-perfectionist';
 import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -73,10 +73,10 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
     {
       // Spread recommended-natural but exclude sort-imports.
       // enterprise/base overrides it with caller-configured groups.
-      ...pluginPerfectionist.configs['recommended-natural'],
+      ...perfectionistConfigs['recommended-natural'],
       name: 'perfectionist/recommended-natural',
       rules: Object.fromEntries(
-        Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(([key]) => {
+        Object.entries(perfectionistConfigs['recommended-natural'].rules ?? {}).filter(([key]) => {
           return key !== 'perfectionist/sort-imports';
         })
       ),
