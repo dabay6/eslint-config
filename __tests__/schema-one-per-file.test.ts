@@ -14,6 +14,13 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('schema-one-per-file', rule, {
+  invalid: [
+    {
+      code: 'export const FooSchema = makeSchema();\nexport const BarSchema = makeSchema();',
+      errors: [{ messageId: 'extraSchema' }],
+      filename: 'foo.schema.ts',
+    },
+  ],
   valid: [
     { code: 'export const FooSchema = makeSchema();', filename: 'foo.schema.ts' },
     {
@@ -21,12 +28,5 @@ ruleTester.run('schema-one-per-file', rule, {
       filename: 'foo.schema.ts',
     },
     { code: 'export const FooSchema = 1;\nexport const BarSchema = 2;', filename: 'foo.ts' },
-  ],
-  invalid: [
-    {
-      code: 'export const FooSchema = makeSchema();\nexport const BarSchema = makeSchema();',
-      filename: 'foo.schema.ts',
-      errors: [{ messageId: 'extraSchema' }],
-    },
   ],
 });

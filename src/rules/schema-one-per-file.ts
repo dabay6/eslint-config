@@ -2,9 +2,12 @@ import type { Rule } from 'eslint';
 
 /** Minimal shape of an exported `const` declaration at rule runtime. */
 type ExportDecl = {
-  declaration?: { declarations?: Array<{ id?: { name?: string } }>; type?: string };
+  declaration?: { declarations?: VarDeclarator[]; type?: string };
   parent?: { type?: string };
 };
+
+/** Minimal shape of a variable declarator inside an export declaration at rule runtime. */
+type VarDeclarator = { id?: { name?: string } };
 
 /**
  * A `.schema.ts` file may declare at most one Zod schema (rules/typescript.md

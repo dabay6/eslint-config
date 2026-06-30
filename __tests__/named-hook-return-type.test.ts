@@ -14,14 +14,14 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('named-hook-return-type', rule, {
+  invalid: [
+    { code: 'function useFoo(): { url: string } { return { url: "" }; }', errors: [{ messageId: 'inlineHookReturn' }] },
+    { code: 'const useBar = (): { a: number } => ({ a: 1 });', errors: [{ messageId: 'inlineHookReturn' }] },
+  ],
   valid: [
     { code: 'function useFoo(): UseFooResult { return x; }' },
     { code: 'const useBar = (): UseBarResult => x;' },
     { code: 'function notAHook(): { a: number } { return { a: 1 }; }' },
     { code: 'function useNoAnno() { return 1; }' },
-  ],
-  invalid: [
-    { code: 'function useFoo(): { url: string } { return { url: "" }; }', errors: [{ messageId: 'inlineHookReturn' }] },
-    { code: 'const useBar = (): { a: number } => ({ a: 1 });', errors: [{ messageId: 'inlineHookReturn' }] },
   ],
 });

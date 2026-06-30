@@ -1,7 +1,13 @@
 import type { Rule } from 'eslint';
 
+/** Minimal shape of a FunctionDeclaration node's id at rule runtime. */
+type FnDeclNode = { id?: { name?: string } };
+
 /** Minimal shape of a function node's return-type annotation at rule runtime. */
 type FnNode = { returnType?: { typeAnnotation?: { type?: string } } };
+
+/** Minimal shape of a VariableDeclarator parent node at rule runtime. */
+type VarDeclParent = { parent?: { id?: { name?: string } } };
 
 const isHookName = (name: string | undefined): boolean => {
   return typeof name === 'string' && /^use[A-Z]/.test(name);
@@ -24,27 +30,26 @@ const rule: Rule.RuleModule = {
     };
 
     return {
-      'VariableDeclarator > ArrowFunctionExpression, VariableDeclarator > FunctionExpression'(node: Rule.Node) {
-        const parent = (node as unknown as { parent?: { id?: { name?: string } } }).parent;
+      FunctionDeclaration(node) {
+        const name = (node as unknown as FnDeclNode).id?.name;
 
-        if (isHookName(parent?.id?.name)) {
+        if (isHookName(name)) {
           checkInlineReturn(node);
         }
       },
-      FunctionDeclaration(node) {
-        const name = (node as unknown as { id?: { name?: string } }).id?.name;
+      'VariableDeclarator > ArrowFunctionExpression, VariableDeclarator > FunctionExpression'(node: Rule.Node) {
+        const parent = (node as unknown as VarDeclParent).parent;
 
-        if (isHookName(name)) {
+        if (isHookName(parent?.id?.name)) {
           checkInlineReturn(node);
         }
       },
     };
   },
   meta: {
-    docs: { description: "A hook's return type must be a named type, not an inline object literal" },
+    docs: { description: 'Hook return types must be named types, not inline object literals' },
     messages: {
-      inlineHookReturn:
-        "A hook's return type must be a named type in its own .type.ts file, not an inline object literal.",
+      inlineHookReturn: 'Hook return types must be named types in their own .type.ts file, not inline object literals.',
     },
     schema: [],
     type: 'problem',

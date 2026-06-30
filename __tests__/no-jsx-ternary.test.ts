@@ -17,13 +17,13 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('no-jsx-ternary', rule, {
+  invalid: [
+    { code: 'const x = cond ? <div /> : <span />;', errors: [{ messageId: 'jsxTernary' }], filename: 'x.tsx' },
+    { code: 'const x = cond ? <div /> : null;', errors: [{ messageId: 'jsxTernary' }], filename: 'x.tsx' },
+    { code: 'const x = cond ? null : <span />;', errors: [{ messageId: 'jsxTernary' }], filename: 'x.tsx' },
+  ],
   valid: [
     { code: 'const label = cond ? "a" : "b";', filename: 'x.tsx' },
     { code: 'const n = cond ? 1 : 2;', filename: 'x.tsx' },
-  ],
-  invalid: [
-    { code: 'const x = cond ? <div /> : <span />;', filename: 'x.tsx', errors: [{ messageId: 'jsxTernary' }] },
-    { code: 'const x = cond ? <div /> : null;', filename: 'x.tsx', errors: [{ messageId: 'jsxTernary' }] },
-    { code: 'const x = cond ? null : <span />;', filename: 'x.tsx', errors: [{ messageId: 'jsxTernary' }] },
   ],
 });

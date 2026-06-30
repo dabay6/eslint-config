@@ -14,13 +14,13 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('dts-in-typings', rule, {
+  invalid: [
+    { code: 'declare const x: number;', errors: [{ messageId: 'dtsLocation' }], filename: 'src/types/env.d.ts' },
+    { code: 'export {};', errors: [{ messageId: 'dtsLocation' }], filename: 'src/env.d.ts' },
+  ],
   valid: [
     { code: 'export type X = string;', filename: 'src/typings/env.d.ts' },
     { code: 'declare const x: number;', filename: 'typings/foo.d.ts' },
     { code: 'export type X = string;', filename: 'src/foo.ts' },
-  ],
-  invalid: [
-    { code: 'declare const x: number;', filename: 'src/types/env.d.ts', errors: [{ messageId: 'dtsLocation' }] },
-    { code: 'export {};', filename: 'src/env.d.ts', errors: [{ messageId: 'dtsLocation' }] },
   ],
 });

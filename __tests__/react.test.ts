@@ -36,4 +36,12 @@ describe('withReact', () => {
 
     expect(warn).toBeTruthy();
   });
+
+  test('wires no-jsx-ternary at error in the tsx block', () => {
+    const cfg = withReact({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.rules?.['hsp/no-jsx-ternary'] === 'error' });
+
+    expect(block).toBeTruthy();
+    expect(block!.plugins?.hsp).toBeTruthy();
+  });
 });

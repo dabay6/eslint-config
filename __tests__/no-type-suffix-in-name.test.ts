@@ -14,15 +14,15 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('no-type-suffix-in-name', rule, {
+  invalid: [
+    { code: 'type OptionType = string;', errors: [{ messageId: 'typeSuffix' }] },
+    { code: 'export interface UserType { a: number }', errors: [{ messageId: 'typeSuffix' }] },
+    { code: 'type MimeType = string;', errors: [{ messageId: 'typeSuffix' }] },
+  ],
   valid: [
     { code: 'type Option = string;' },
     { code: 'export type UserCardStatus = { a: string };' },
     { code: 'interface Foo { a: number }' },
     { code: 'type MimeType = string;', options: [{ allow: ['MimeType'] }] },
-  ],
-  invalid: [
-    { code: 'type OptionType = string;', errors: [{ messageId: 'typeSuffix' }] },
-    { code: 'export interface UserType { a: number }', errors: [{ messageId: 'typeSuffix' }] },
-    { code: 'type MimeType = string;', errors: [{ messageId: 'typeSuffix' }] },
   ],
 });
