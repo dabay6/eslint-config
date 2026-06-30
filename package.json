@@ -1,0 +1,42 @@
+{
+  "name": "@hsp-direct-llc/eslint-config",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "UNLICENSED",
+  "publishConfig": { "registry": "https://npm.pkg.github.com" },
+  "repository": { "type": "git", "url": "git+https://github.com/HSP-Direct-LLC/eslint-config.git" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint ."
+  },
+  "peerDependencies": { "eslint": "9.39.4" },
+  "dependencies": {
+    "@eslint/js": "9.39.4",
+    "@stylistic/eslint-plugin": "5.10.0",
+    "@typescript-eslint/parser": "8.59.4",
+    "eslint-import-resolver-typescript": "4.4.4",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-jest-dom": "5.5.0",
+    "eslint-plugin-perfectionist": "5.9.0",
+    "eslint-plugin-react-refresh": "0.5.2",
+    "eslint-plugin-tailwindcss": "3.18.3",
+    "eslint-plugin-testing-library": "7.16.2",
+    "eslint-plugin-unicorn": "64.0.0",
+    "globals": "17.6.0",
+    "typescript-eslint": "8.59.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@typescript-eslint/utils": "8.59.4",
+    "eslint": "9.39.4",
+    "tsup": "8.3.5",
+    "typescript": "5.7.2",
+    "vitest": "4.1.6"
+  }
+}
