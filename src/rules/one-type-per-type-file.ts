@@ -1,22 +1,17 @@
 import type { Rule } from 'eslint';
 
+/** Minimal shape of a TypeScript AST node as seen at rule runtime. */
+type TsAstNode = {
+  parent: TsAstNode | null;
+  type: string;
+};
+
 /**
  * A `.type.ts` file may declare at most one top-level type or interface
  * (rules/typescript.md §Types — one type per file). The second and subsequent
  * declarations are reported.
  */
 const rule: Rule.RuleModule = {
-  meta: {
-    type: 'problem',
-    docs: {
-      description: 'A .type.ts file may declare at most one type or interface',
-    },
-    schema: [],
-    messages: {
-      extra:
-        'A .type.ts file must declare exactly one type; move this declaration to its own .type.ts file.',
-    },
-  },
   create(context) {
     const filename = context.filename;
 
@@ -26,12 +21,11 @@ const rule: Rule.RuleModule = {
 
     let count = 0;
 
-    // eslint's Rule.Node union only covers estree nodes; TS-AST nodes arrive as `any` at runtime.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const isTopLevel = (node: any) => {
+    const isTopLevel = (rawNode: Rule.Node): boolean => {
+      const node = rawNode as unknown as TsAstNode;
       const parent = node.parent;
 
-      if (!parent) {
+      if (parent === null) {
         return false;
       }
 
@@ -42,8 +36,7 @@ const rule: Rule.RuleModule = {
       return parent.type === 'ExportNamedDeclaration' && parent.parent?.type === 'Program';
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const visit = (node: any) => {
+    const visit = (node: Rule.Node) => {
       if (!isTopLevel(node)) {
         return;
       }
@@ -51,14 +44,25 @@ const rule: Rule.RuleModule = {
       count += 1;
 
       if (count > 1) {
-        context.report({ node, messageId: 'extra' });
+        context.report({ messageId: 'extra', node });
       }
     };
 
     return {
-      TSTypeAliasDeclaration: visit,
       TSInterfaceDeclaration: visit,
+      TSTypeAliasDeclaration: visit,
     };
+  },
+  meta: {
+    docs: {
+      description: 'A .type.ts file may declare at most one type or interface',
+    },
+    messages: {
+      extra:
+        'A .type.ts file must declare exactly one type; move this declaration to its own .type.ts file.',
+    },
+    schema: [],
+    type: 'problem',
   },
 };
 

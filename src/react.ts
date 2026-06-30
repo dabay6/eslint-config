@@ -1,5 +1,4 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
-
 import pluginJestDom from 'eslint-plugin-jest-dom';
 import { reactRefresh } from 'eslint-plugin-react-refresh';
 import pluginTestingLibrary from 'eslint-plugin-testing-library';
@@ -20,13 +19,17 @@ const REACT_GROUPS = [
  * A custom ESLint configuration for libraries that use React.
  */
 export const withReact = ({
+  componentLibrary = false,
   internalPatterns = [],
   namedGroups = [],
   tsconfigRootDir = process.cwd(),
-  componentLibrary = false,
 }: WithReactOptions = {}) => {
+  // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
+  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
-    ...withTypescript({ internalPatterns, tsconfigRootDir, namedGroups: [...REACT_GROUPS, ...namedGroups] }),
+    ...withTypescript({ internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),
     {
       ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
       files: TEST_FILES,
@@ -44,7 +47,6 @@ export const withReact = ({
     },
     reactRefresh.configs.vite(),
     {
-      name: 'hsp/react',
       files: ['**/*.tsx'],
       languageOptions: {
         parserOptions: {
@@ -53,6 +55,7 @@ export const withReact = ({
           },
         },
       },
+      name: 'hsp/react',
       rules: {
         '@stylistic/jsx-curly-spacing': [
           'error',
@@ -93,14 +96,14 @@ export const withReact = ({
     },
     ...(componentLibrary
       ? [
-          {
-            name: 'hsp/react-component-library',
-            rules: {
-              // Internal component packages don't need strict react-refresh constraints
-              'react-refresh/only-export-components': 'off' as const,
-            },
+        {
+          name: 'hsp/react-component-library',
+          rules: {
+            // Internal component packages don't need strict react-refresh constraints
+            'react-refresh/only-export-components': 'off' as const,
           },
-        ]
+        },
+      ]
       : []),
   );
 };

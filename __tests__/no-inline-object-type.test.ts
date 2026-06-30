@@ -1,5 +1,5 @@
-import { RuleTester } from 'eslint';
 import tsParser from '@typescript-eslint/parser';
+import { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
 
 import rule from '../src/rules/no-inline-object-type.ts';
@@ -19,24 +19,10 @@ const ruleTester = new RuleTester({
 });
 
 ruleTester.run('no-inline-object-type', rule, {
-  valid: [
-    'const x = y as Foo;',
-    'const v = (event.target as HTMLInputElement).value;',
-    'const r = y as Record<string, unknown>;',
-    'const a = parse() as Array<string>;',
-    'const p = y as Partial<User>;',
-    'const loc = useLocation<LoginState>();',
-    'const e = y as {};',
-    'function f(opts: { a: string }) { return opts.a; }',
-    // Declaration-position unions/arrays are out of scope (not assertions/generics).
-    "type Msg = { kind: 'a' } | { kind: 'b' };",
-    'type Rows = { id: string }[];',
-    'function g(): { a: string }[] { return []; }',
-  ],
   invalid: [
     {
       code: 'const x = JSON.parse(s) as { schemaVersion?: unknown };',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     {
       code: 'const v = (e as { message: string }).message;',
@@ -48,37 +34,51 @@ ruleTester.run('no-inline-object-type', rule, {
     },
     {
       code: 'const loc = useLocation<{ id: string }>();',
-      errors: [{ messageId: 'inline', data: { position: 'a generic type argument' } }],
+      errors: [{ data: { position: 'a generic type argument' }, messageId: 'inline' }],
     },
     {
       code: 'const a = parse() as Array<{ id: string }>;',
-      errors: [{ messageId: 'inline', data: { position: 'a generic type argument' } }],
+      errors: [{ data: { position: 'a generic type argument' }, messageId: 'inline' }],
     },
     // Object literal wrapped one level inside the cast — array, union, parens.
     {
       code: 'const rows = JSON.parse(s) as { name: string }[];',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     {
       code: 'const u = x as { path: string } | undefined;',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     {
       code: 'const w = x as ({ id: string });',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     {
       code: 'const i = x as { a: number } & Other;',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     // Tuple and type-operator wrappers (TSTupleType, TSTypeOperator).
     {
       code: 'const t = x as [{ id: string }];',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
     {
       code: 'const r = x as readonly { id: string }[];',
-      errors: [{ messageId: 'inline', data: { position: 'a type assertion' } }],
+      errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
+  ],
+  valid: [
+    'const x = y as Foo;',
+    'const v = (event.target as HTMLInputElement).value;',
+    'const r = y as Record<string, unknown>;',
+    'const a = parse() as Array<string>;',
+    'const p = y as Partial<User>;',
+    'const loc = useLocation<LoginState>();',
+    'const e = y as {};',
+    'function f(opts: { a: string }) { return opts.a; }',
+    // Declaration-position unions/arrays are out of scope (not assertions/generics).
+    'type Msg = { kind: \'a\' } | { kind: \'b\' };',
+    'type Rows = { id: string }[];',
+    'function g(): { a: string }[] { return []; }',
   ],
 });

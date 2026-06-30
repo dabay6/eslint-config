@@ -12,8 +12,8 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
-  const leading = namedGroups.filter((g) => g.position === 'leading').map((g) => g.name);
-  const internalNamed = namedGroups.filter((g) => g.position !== 'leading').map((g) => g.name);
+  const leading = namedGroups.filter((g) => { return g.position === 'leading' }).map((g) => { return g.name });
+  const internalNamed = namedGroups.filter((g) => { return g.position !== 'leading' }).map((g) => { return g.name });
   const groups = [
     ...leading,
     ['builtin', 'external'],
@@ -26,6 +26,10 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
     'style',
   ];
 
+  // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
+  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
     // setup global ignores
     {
@@ -55,17 +59,17 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
     },
     pluginImport.flatConfigs.recommended,
     {
-      // Spread recommended-natural but exclude sort-imports — enterprise/base overrides it with caller-configured groups.
+      // Spread recommended-natural but exclude sort-imports.
+      // enterprise/base overrides it with caller-configured groups.
       ...pluginPerfectionist.configs['recommended-natural'],
       name: 'perfectionist/recommended-natural',
       rules: Object.fromEntries(
         Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(
-          ([k]) => k !== 'perfectionist/sort-imports',
+          ([key]) => { return key !== 'perfectionist/sort-imports' },
         ),
       ),
     },
     {
-      name: 'enterprise/base',
       languageOptions: {
         ecmaVersion: 'latest',
         globals: {
@@ -75,10 +79,11 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         },
         sourceType: 'module',
       },
-
       linterOptions: {
         reportUnusedDisableDirectives: true,
       },
+
+      name: 'enterprise/base',
 
       plugins: {
         '@stylistic': stylistic,
@@ -86,57 +91,6 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
       },
 
       rules: {
-        // ESLINT
-        'arrow-body-style': ['error', 'always'],
-        camelcase: [
-          'error',
-          {
-            ignoreImports: true,
-            properties: 'never',
-          },
-        ],
-        curly: 'off',
-        'default-case': 'off',
-        'default-param-last': 'off',
-        'for-direction': 'off',
-        'id-length': [
-          'error',
-          {
-            exceptions: ['_', 'a', 'b', 'e', 'g', 'i', 'r'],
-            min: 2,
-          },
-        ],
-        'new-cap': [
-          'error',
-          {
-            capIsNew: true,
-            newIsCap: true,
-          },
-        ],
-        'no-console': 'off',
-        'no-dupe-args': 'off',
-        'no-dupe-keys': 'off',
-        'no-duplicate-case': 'off',
-        'no-duplicate-imports': 'error',
-        // migrated to biome
-        'no-empty-function': 'off',
-        'no-fallthrough': [
-          'off',
-          {
-            allowEmptyCase: true,
-          },
-        ],
-        'no-lonely-if': 'off',
-        'no-underscore-dangle': [
-          'error',
-          {
-            allowInArrayDestructuring: true,
-            allowInObjectDestructuring: false,
-            enforceInClassFields: true,
-            enforceInMethodNames: true,
-          },
-        ],
-        'no-useless-constructor': 'off',
         // STYLISTIC
         '@stylistic/arrow-parens': ['error', 'always'],
         '@stylistic/arrow-spacing': [
@@ -161,6 +115,8 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
             SwitchCase: 1,
           },
         ],
+        '@stylistic/linebreak-style': ['error', 'unix'],
+        '@stylistic/lines-between-class-members': ['error', 'always'],
         '@stylistic/max-len': [
           'error',
           {
@@ -169,8 +125,6 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
             tabWidth: 2,
           },
         ],
-        '@stylistic/linebreak-style': ['error', 'unix'],
-        '@stylistic/lines-between-class-members': ['error', 'always'],
         '@stylistic/no-floating-decimal': 'error',
         '@stylistic/no-multi-spaces': 'error',
         '@stylistic/no-multiple-empty-lines': 'error',
@@ -215,6 +169,26 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
             markers: ['/'],
           },
         ],
+        // ESLINT
+        'arrow-body-style': ['error', 'always'],
+        camelcase: [
+          'error',
+          {
+            ignoreImports: true,
+            properties: 'never',
+          },
+        ],
+        curly: 'off',
+        'default-case': 'off',
+        'default-param-last': 'off',
+        'for-direction': 'off',
+        'id-length': [
+          'error',
+          {
+            exceptions: ['_', 'a', 'b', 'e', 'g', 'i', 'r'],
+            min: 2,
+          },
+        ],
         'import/newline-after-import': [
           'error',
           {
@@ -224,6 +198,37 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
           },
         ],
         'import/no-relative-packages': 'error',
+        'new-cap': [
+          'error',
+          {
+            capIsNew: true,
+            newIsCap: true,
+          },
+        ],
+        'no-console': 'off',
+        'no-dupe-args': 'off',
+        'no-dupe-keys': 'off',
+        'no-duplicate-case': 'off',
+        'no-duplicate-imports': 'error',
+        // migrated to biome
+        'no-empty-function': 'off',
+        'no-fallthrough': [
+          'off',
+          {
+            allowEmptyCase: true,
+          },
+        ],
+        'no-lonely-if': 'off',
+        'no-underscore-dangle': [
+          'error',
+          {
+            allowInArrayDestructuring: true,
+            allowInObjectDestructuring: false,
+            enforceInClassFields: true,
+            enforceInMethodNames: true,
+          },
+        ],
+        'no-useless-constructor': 'off',
         // PERFECTIONIST
         'perfectionist/sort-classes': [
           'error',
@@ -390,10 +395,10 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         'unicorn/no-for-loop': 'off',
         // migrated to biome
         'unicorn/no-instanceof-builtins': ['error', { strategy: 'loose' }],
-        'unicorn/no-unnecessary-slice-end': 'error',
         // migrated to biome
         'unicorn/no-lonely-if': 'off',
         'unicorn/no-new-array': 'error',
+        'unicorn/no-unnecessary-slice-end': 'error',
         'unicorn/no-useless-spread': 'error',
         // migrated to biome
         'unicorn/no-useless-switch-case': 'off',

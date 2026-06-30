@@ -1,5 +1,15 @@
 import type { Rule } from 'eslint';
 
+/** Minimal ESLint identifier shape for accessing the `.name` property at runtime. */
+type IdentifierLike = { name: string };
+
+/** Minimal shape of a TypeScript AST node as seen at rule runtime. */
+type TsAstNode = {
+  id?: IdentifierLike;
+  parent: TsAstNode | null;
+  type: string;
+};
+
 /**
  * An exported top-level type or interface must live in its own `.type.ts` file
  * (rules/typescript.md §Types — one type per file, in a types/ subfolder
@@ -21,17 +31,6 @@ import type { Rule } from 'eslint';
  * out of scope.
  */
 const rule: Rule.RuleModule = {
-  meta: {
-    type: 'problem',
-    docs: {
-      description: 'An exported type or interface must live in its own .type.ts file',
-    },
-    schema: [],
-    messages: {
-      misplaced:
-        "Exported type '{{name}}' must live in its own .type.ts file; move it to a types/ subfolder relative to use.",
-    },
-  },
   create(context) {
     const filename = context.filename;
 
@@ -50,34 +49,31 @@ const rule: Rule.RuleModule = {
      * intersection.
      */
 
-    // eslint's Rule.Node union only covers estree nodes; TS-AST nodes arrive as `any` at runtime.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const topLevelDecls = new Map<string, any>();
+    const topLevelDecls = new Map<string, Rule.Node>();
 
     /** names exported via `export { X }` / `export type { X }` (no from-clause) */
     const specifierExportedNames = new Set<string>();
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const visitDecl = (node: any) => {
+    const visitDecl = (rawNode: Rule.Node) => {
+      const node = rawNode as unknown as TsAstNode;
       const parent = node.parent;
 
       // Form 1: `export type Foo = …` / `export interface Foo {}`
       if (parent?.type === 'ExportNamedDeclaration' && parent.parent?.type === 'Program') {
-        context.report({ node, messageId: 'misplaced', data: { name: node.id?.name ?? 'type' } });
+        context.report({ data: { name: node.id?.name ?? 'type' }, messageId: 'misplaced', node: rawNode });
+
         return;
       }
 
       // Track top-level declarations for Form 2 detection
       if (parent?.type === 'Program') {
         const name = node.id?.name;
-        if (name) topLevelDecls.set(name, node);
+
+        if (name) topLevelDecls.set(name, rawNode);
       }
     };
 
     return {
-      TSTypeAliasDeclaration: visitDecl,
-      TSInterfaceDeclaration: visitDecl,
-
       // Form 2: `export type { Foo }` / `export { Foo }` with no `from` clause
       ExportNamedDeclaration(node) {
         if (node.source != null) return; // has a from-clause → re-export, skip
@@ -85,20 +81,35 @@ const rule: Rule.RuleModule = {
 
         for (const specifier of node.specifiers) {
           // specifier.local is an Identifier at runtime; cast to access `.name`
-          const name = (specifier.local as unknown as { name: string }).name;
+          const name = (specifier.local as unknown as IdentifierLike).name;
+
           specifierExportedNames.add(name);
         }
       },
-
       // After the whole program is visited, report Form 2 violations
       'Program:exit'() {
         for (const [name, declNode] of topLevelDecls) {
           if (specifierExportedNames.has(name)) {
-            context.report({ node: declNode, messageId: 'misplaced', data: { name } });
+            context.report({ data: { name }, messageId: 'misplaced', node: declNode });
           }
         }
       },
+
+      TSInterfaceDeclaration: visitDecl,
+
+      TSTypeAliasDeclaration: visitDecl,
     };
+  },
+  meta: {
+    docs: {
+      description: 'An exported type or interface must live in its own .type.ts file',
+    },
+    messages: {
+      misplaced:
+        'Exported type \'{{name}}\' must live in its own .type.ts file; move it to a types/ subfolder relative to use.',
+    },
+    schema: [],
+    type: 'problem',
   },
 };
 

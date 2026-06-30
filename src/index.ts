@@ -9,11 +9,11 @@ import { withTypescript } from './typescript.ts';
 export { withBase } from './base.ts';
 export { withReact } from './react.ts';
 export { withTailwind } from './tailwind.ts';
-export { withTypescript } from './typescript.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';
 export type { WithBaseOptions } from './types/with-base-options.type.ts';
 export type { WithReactOptions } from './types/with-react-options.type.ts';
 export type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
+export { withTypescript } from './typescript.ts';
 
 /**
  * The HSP shared ESLint plugin: the three custom rules plus ready-to-spread
@@ -27,14 +27,14 @@ const plugin = {
     get base() {
       return withBase();
     },
-    get typescript() {
-      return withTypescript();
-    },
     get react() {
       return withReact();
     },
     get tailwind() {
       return withTailwind();
+    },
+    get typescript() {
+      return withTypescript();
     },
   },
 } as unknown as ESLint.Plugin;

@@ -1,23 +1,19 @@
 import type { Rule } from 'eslint';
 
+/** Minimal shape of a TypeScript AST node as seen at rule runtime. */
+type TsAstNode = {
+  members?: unknown[];
+  parent: TsAstNode | null;
+  type: string;
+  typeAnnotation?: TsAstNode;
+};
+
 /**
  * Disallow inline object type literals (`{ ... }`) used in type assertions
  * and generic type arguments. Every custom object shape must be a named type
  * in its own `.type.ts` file, imported with `import type`.
  */
 const rule: Rule.RuleModule = {
-  meta: {
-    type: 'problem',
-    docs: {
-      description:
-        'Disallow inline object type literals in type assertions and generic type arguments',
-    },
-    schema: [],
-    messages: {
-      inline:
-        'Inline object type literal in {{position}}. Define a named type in its own .type.ts file and import it with `import type`.',
-    },
-  },
   create(context) {
     // Transparent type combinators to look through: a literal wrapped in any of
     // these is still "in" whatever context wraps them, so `x as { … }[]` and
@@ -33,11 +29,13 @@ const rule: Rule.RuleModule = {
     ]);
 
     return {
-      // eslint's Rule.Node union only covers estree nodes; TS-AST nodes arrive as `any` at runtime.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      TSTypeLiteral(node: any) {
+      // eslint's Rule.Node union only covers estree nodes; TS-AST nodes arrive at runtime
+      // with additional fields (members, parent, typeAnnotation, etc.).
+      TSTypeLiteral(rawNode: Rule.Node) {
+        const node = rawNode as unknown as TsAstNode;
+
         // Empty object types ({}) carry no custom shape — ignore them.
-        if (node.members.length === 0) {
+        if ((node.members?.length ?? 0) === 0) {
           return;
         }
 
@@ -45,15 +43,15 @@ const rule: Rule.RuleModule = {
         // A union/array/intersection in *declaration* position (e.g. a
         // `type X = { a } | { b }` alias body) lands on a TSTypeAliasDeclaration
         // and is correctly left unflagged.
-        let current = node;
+        let current: TsAstNode = node;
         let parent = current.parent;
 
-        while (parent && WRAPPER_TYPES.has(parent.type)) {
+        while (parent !== null && WRAPPER_TYPES.has(parent.type)) {
           current = parent;
           parent = current.parent;
         }
 
-        if (!parent) {
+        if (parent === null) {
           return;
         }
 
@@ -61,19 +59,33 @@ const rule: Rule.RuleModule = {
           (parent.type === 'TSAsExpression' || parent.type === 'TSTypeAssertion') &&
           parent.typeAnnotation === current
         ) {
-          context.report({ node, messageId: 'inline', data: { position: 'a type assertion' } });
+          context.report({ data: { position: 'a type assertion' }, messageId: 'inline', node: rawNode });
+
           return;
         }
 
         if (parent.type === 'TSTypeParameterInstantiation') {
           context.report({
-            node,
-            messageId: 'inline',
             data: { position: 'a generic type argument' },
+            messageId: 'inline',
+            node: rawNode,
           });
         }
       },
     };
+  },
+  meta: {
+    docs: {
+      description:
+        'Disallow inline object type literals in type assertions and generic type arguments',
+    },
+    messages: {
+      inline:
+        'Inline object type literal in {{position}}. ' +
+        'Define a named type in its own .type.ts file and import it with `import type`.',
+    },
+    schema: [],
+    type: 'problem',
   },
 };
 

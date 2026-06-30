@@ -1,14 +1,15 @@
-import fs from 'node:fs';
-import path from 'node:path';
-
 import tsParser from '@typescript-eslint/parser';
 import pluginImport from 'eslint-plugin-import';
 import globals from 'globals';
+import fs from 'node:fs';
+import path from 'node:path';
 import tsEslint from 'typescript-eslint';
+
+import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
+import type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 
 import { withBase } from './base.ts';
 import { hspPlugin } from './plugin.ts';
-import type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 
 export const withTypescript = ({
   internalPatterns = ['@enterprise/.+'],
@@ -17,11 +18,9 @@ export const withTypescript = ({
 }: WithTypescriptOptions = {}) => {
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
   // read tsconfig to get path aliases
-  const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as {
-    compilerOptions?: { paths?: Record<string, string[]> };
-  };
+  const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
   // map path aliases to glob patterns
-  const aliases = Object.keys(tsconfig?.compilerOptions?.paths ?? []).map((alias) => {
+  const aliases = Object.keys(tsconfig.compilerOptions?.paths ?? {}).map((alias) => {
     return `^${alias.replace('*', '')}.+`;
   });
   // get all folders in src to add as internal patterns (guard: missing dir returns [])
@@ -30,7 +29,7 @@ export const withTypescript = ({
   try {
     folders = fs
       .readdirSync(path.join(tsconfigRootDir, 'src'), { withFileTypes: true })
-      .filter((dirent) => dirent.isDirectory())
+      .filter((dirent) => { return dirent.isDirectory() })
       .map((dirent) => {
         return `${dirent.name}/.+`;
       });
@@ -42,6 +41,10 @@ export const withTypescript = ({
     ...withBase({ internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'], namedGroups }),
   ];
 
+  // tsEslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
+  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tsEslint.config(
     ...baseConfig,
     tsEslint.configs.recommended,
@@ -49,7 +52,6 @@ export const withTypescript = ({
     tsEslint.configs.stylisticTypeCheckedOnly,
     pluginImport.flatConfigs.typescript,
     {
-      name: 'hsp/typescript',
       languageOptions: {
         globals: {
           ...globals.browser,
@@ -62,17 +64,13 @@ export const withTypescript = ({
           tsconfigRootDir,
         },
       },
+      name: 'hsp/typescript',
 
       plugins: {
         hsp: hspPlugin,
       },
 
       rules: {
-        // eslint-import-resolver-typescript v4 does not apply customConditions when
-        // using TypeScript 6, so it cannot resolve workspace packages via the source
-        // export condition (dist/ does not exist). TypeScript itself resolves these
-        // correctly, so suppress the false positive here.
-        'import/no-unresolved': ['error', { ignore: ['^@enterprise/', '^#'] }],
         // TYPESCRIPT
         '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
         // migrated to biome
@@ -124,6 +122,11 @@ export const withTypescript = ({
         'hsp/no-exported-type-outside-type-file': 'error',
         'hsp/no-inline-object-type': 'error',
         'hsp/one-type-per-type-file': 'error',
+        // eslint-import-resolver-typescript v4 does not apply customConditions when
+        // using TypeScript 6, so it cannot resolve workspace packages via the source
+        // export condition (dist/ does not exist). TypeScript itself resolves these
+        // correctly, so suppress the false positive here.
+        'import/no-unresolved': ['error', { ignore: ['^@enterprise/', '^#'] }],
       },
       settings: {
         'import/resolver': {
@@ -135,14 +138,14 @@ export const withTypescript = ({
       },
     },
     {
-      name: 'hsp/tests',
       files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'],
+      name: 'hsp/tests',
       rules: {
-        'react-refresh/only-export-components': 'off',
-        'id-length': 'off',
-        'unicorn/no-empty-file': 'off',
         'hsp/no-exported-type-outside-type-file': 'off',
         'hsp/no-inline-object-type': 'off',
+        'id-length': 'off',
+        'react-refresh/only-export-components': 'off',
+        'unicorn/no-empty-file': 'off',
       },
     },
   );

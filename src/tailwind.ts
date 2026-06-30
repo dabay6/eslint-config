@@ -9,6 +9,10 @@ import tseslint from 'typescript-eslint';
  * should opt in.
  */
 export const withTailwind = () => {
+  // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
+  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(pluginTailwind.configs['flat/recommended'], {
     name: 'hsp/tailwind',
     rules: {
