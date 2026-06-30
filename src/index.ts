@@ -21,6 +21,9 @@ export { withTypescript } from './typescript.ts';
  * (cwd tsconfig + src derivation); use the named factory exports for
  * non-standard layouts or scoped import groups.
  */
+// `as unknown as` is required: the configs getters return typescript-eslint's
+// ConfigArray, whose FlatConfig.LanguageOptions lacks the index signature that
+// @eslint/core's ESLint.Plugin['configs'] expects — a known cross-package type gap.
 const plugin = {
   ...hspPlugin,
   configs: {

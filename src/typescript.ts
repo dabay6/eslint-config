@@ -12,7 +12,7 @@ import { withBase } from './base.ts';
 import { hspPlugin } from './plugin.ts';
 
 export const withTypescript = ({
-  internalPatterns = ['@enterprise/.+'],
+  internalPatterns = [],
   namedGroups = [],
   tsconfigRootDir = process.cwd(),
 }: WithTypescriptOptions = {}) => {
@@ -126,7 +126,7 @@ export const withTypescript = ({
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these
         // correctly, so suppress the false positive here.
-        'import/no-unresolved': ['error', { ignore: ['^@enterprise/', '^#'] }],
+        'import/no-unresolved': ['error', { ignore: ['^#'] }],
       },
       settings: {
         'import/resolver': {

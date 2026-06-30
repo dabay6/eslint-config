@@ -1,6 +1,8 @@
 {
   "name": "@hsp-direct-llc/eslint-config",
   "version": "0.0.0",
+  "description": "Shared ESLint flat-config and custom type-hygiene rules for HSP Node projects.",
+  "keywords": ["eslint", "eslintconfig", "eslint-config", "hsp", "typescript"],
   "type": "module",
   "license": "UNLICENSED",
   "publishConfig": { "registry": "https://npm.pkg.github.com" },

@@ -40,6 +40,8 @@ export default withTypescript({
 });
 ```
 
+Named groups with `position: 'internal'` sort in the order they appear in the `namedGroups` array — for example, to place an `hsp` cluster before an `enterprise` cluster, list `hsp` before `enterprise`.
+
 ### Available presets
 
 | Preset | Description |
