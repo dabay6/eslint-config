@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
-import { withReact } from '../src/react.ts';
+import { withReact } from '@/react.ts';
 
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 

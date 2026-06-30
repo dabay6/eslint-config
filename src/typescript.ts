@@ -11,6 +11,15 @@ import type { WithTypescriptOptions } from './types/with-typescript-options.type
 import { withBase } from './base.ts';
 import { hspPlugin } from './plugin.ts';
 
+/**
+ * Build the HSP TypeScript ESLint flat-config: the base config plus
+ * typescript-eslint (recommended + strict/stylistic type-checked), the import
+ * resolver settings, and the HSP custom rules at error (off in test files).
+ * Internal import patterns are auto-derived from tsconfig paths and src folders.
+ *
+ * @param options - tsconfig root dir, internal patterns, and named import groups.
+ * @returns A typescript-eslint flat-config array.
+ */
 export const withTypescript = ({
   internalPatterns = [],
   namedGroups = [],

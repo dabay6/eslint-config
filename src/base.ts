@@ -8,6 +8,14 @@ import tseslint from 'typescript-eslint';
 
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
+/**
+ * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,
+ * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
+ * named groups and internal patterns.
+ *
+ * @param options - Optional internal patterns and named import groups.
+ * @returns A typescript-eslint flat-config array.
+ */
 export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };

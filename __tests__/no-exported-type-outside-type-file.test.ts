@@ -2,7 +2,7 @@ import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
 
-import rule from '../src/rules/no-exported-type-outside-type-file.ts';
+import rule from '@/rules/no-exported-type-outside-type-file.ts';
 
 // eslint's types don't declare afterAll but it is settable at runtime.
 (RuleTester as unknown as Record<string, unknown>).afterAll = afterAll;

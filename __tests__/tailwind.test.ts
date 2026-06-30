@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { withTailwind } from '../src/tailwind.ts';
+import { withTailwind } from '@/tailwind.ts';
 
 describe('withTailwind', () => {
   test('returns a non-empty flat-config array with no-custom-classname off', () => {

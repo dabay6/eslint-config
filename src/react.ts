@@ -8,8 +8,10 @@ import type { WithReactOptions } from './types/with-react-options.type.ts';
 
 import { withTypescript } from './typescript.ts';
 
+/** Glob patterns matching test files; used to scope test-only config blocks. */
 const TEST_FILES = ['**/__tests__/**', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'];
 
+/** Leading perfectionist import groups that hoist `react` and react-* packages above other imports. */
 const REACT_GROUPS = [
   { name: 'react', patterns: ['^react$'], position: 'leading' as const },
   { name: 'react-related', patterns: ['^react-.+', '^react-.+/.+', '^react.+'], position: 'leading' as const },
