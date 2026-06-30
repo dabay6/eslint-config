@@ -12,8 +12,20 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
-  const leading = namedGroups.filter((g) => { return g.position === 'leading' }).map((g) => { return g.name });
-  const internalNamed = namedGroups.filter((g) => { return g.position !== 'leading' }).map((g) => { return g.name });
+  const leading = namedGroups
+    .filter((g) => {
+      return g.position === 'leading';
+    })
+    .map((g) => {
+      return g.name;
+    });
+  const internalNamed = namedGroups
+    .filter((g) => {
+      return g.position !== 'leading';
+    })
+    .map((g) => {
+      return g.name;
+    });
   const groups = [
     ...leading,
     ['builtin', 'external'],
@@ -28,7 +40,7 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
 
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
-  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
     // setup global ignores
@@ -64,9 +76,9 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
       ...pluginPerfectionist.configs['recommended-natural'],
       name: 'perfectionist/recommended-natural',
       rules: Object.fromEntries(
-        Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(
-          ([key]) => { return key !== 'perfectionist/sort-imports' },
-        ),
+        Object.entries(pluginPerfectionist.configs['recommended-natural'].rules ?? {}).filter(([key]) => {
+          return key !== 'perfectionist/sort-imports';
+        })
       ),
     },
     {
@@ -415,6 +427,6 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         // migrated to biome
         'unicorn/throw-new-error': 'off',
       },
-    },
+    }
   );
 };

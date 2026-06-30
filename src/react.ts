@@ -28,7 +28,7 @@ export const withReact = ({
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
-  return tseslint.config(
+  const configs = tseslint.config(
     ...withTypescript({ internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),
     {
       ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
@@ -93,17 +93,18 @@ export const withReact = ({
           version: 'detect',
         },
       },
-    },
-    ...(componentLibrary
-      ? [
-        {
-          name: 'hsp/react-component-library',
-          rules: {
-            // Internal component packages don't need strict react-refresh constraints
-            'react-refresh/only-export-components': 'off' as const,
-          },
-        },
-      ]
-      : []),
+    }
   );
+
+  if (componentLibrary) {
+    // Internal component packages don't need strict react-refresh constraints.
+    configs.push({
+      name: 'hsp/react-component-library',
+      rules: {
+        'react-refresh/only-export-components': 'off',
+      },
+    });
+  }
+
+  return configs;
 };

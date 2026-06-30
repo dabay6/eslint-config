@@ -76,8 +76,7 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description:
-        'Disallow inline object type literals in type assertions and generic type arguments',
+      description: 'Disallow inline object type literals in type assertions and generic type arguments',
     },
     messages: {
       inline:

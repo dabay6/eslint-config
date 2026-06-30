@@ -29,7 +29,9 @@ export const withTypescript = ({
   try {
     folders = fs
       .readdirSync(path.join(tsconfigRootDir, 'src'), { withFileTypes: true })
-      .filter((dirent) => { return dirent.isDirectory() })
+      .filter((dirent) => {
+        return dirent.isDirectory();
+      })
       .map((dirent) => {
         return `${dirent.name}/.+`;
       });
@@ -43,7 +45,7 @@ export const withTypescript = ({
 
   // tsEslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
-  // FlatConfig types in this pinned dependency set. The runtime behaviour is identical.
+  // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tsEslint.config(
     ...baseConfig,
@@ -147,6 +149,6 @@ export const withTypescript = ({
         'react-refresh/only-export-components': 'off',
         'unicorn/no-empty-file': 'off',
       },
-    },
+    }
   );
 };
