@@ -6,6 +6,7 @@ import tseslint from 'typescript-eslint';
 
 import type { WithReactOptions } from './types/with-react-options.type.ts';
 
+import { hspPlugin } from './plugin.ts';
 import { withTypescript } from './typescript.ts';
 
 /** Glob patterns matching test files; used to scope test-only config blocks. */
@@ -58,6 +59,7 @@ export const withReact = ({
         },
       },
       name: 'hsp/react',
+      plugins: { hsp: hspPlugin },
       rules: {
         '@stylistic/jsx-curly-spacing': [
           'error',
@@ -80,6 +82,7 @@ export const withReact = ({
             html: true,
           },
         ],
+        'hsp/no-jsx-ternary': 'error',
         'perfectionist/sort-jsx-props': [
           'error',
           {

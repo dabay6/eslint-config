@@ -130,9 +130,13 @@ export const withTypescript = ({
         ],
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
         // HSP custom rules
+        'hsp/dts-in-typings': 'error',
+        'hsp/named-hook-return-type': 'error',
         'hsp/no-exported-type-outside-type-file': 'error',
         'hsp/no-inline-object-type': 'error',
+        'hsp/no-type-suffix-in-name': 'error',
         'hsp/one-type-per-type-file': 'error',
+        'hsp/schema-one-per-file': 'error',
         // eslint-import-resolver-typescript v4 does not apply customConditions when
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these

@@ -33,4 +33,16 @@ describe('withTypescript', () => {
 
     expect(pluginBlock).toBeTruthy();
   });
+
+  test('wires the four new TS hygiene rules at error', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.rules?.['hsp/no-type-suffix-in-name'] === 'error' });
+
+    expect(block).toBeTruthy();
+    expect(block!.rules!['hsp/dts-in-typings']).toBe('error');
+    expect(block!.rules!['hsp/schema-one-per-file']).toBe('error');
+    // named-hook-return-type lives in the TS block (not the .tsx-only React block)
+    // so it also covers hooks declared in .hook.ts files.
+    expect(block!.rules!['hsp/named-hook-return-type']).toBe('error');
+  });
 });
