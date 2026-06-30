@@ -1,16 +1,34 @@
 {
   "name": "@hsp-direct-llc/eslint-config",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Shared ESLint flat-config and custom type-hygiene rules for HSP Node projects.",
-  "keywords": ["eslint", "eslintconfig", "eslint-config", "hsp", "typescript"],
+  "keywords": [
+    "eslint",
+    "eslintconfig",
+    "eslint-config",
+    "hsp",
+    "typescript"
+  ],
   "type": "module",
   "license": "UNLICENSED",
-  "publishConfig": { "registry": "https://npm.pkg.github.com" },
-  "repository": { "type": "git", "url": "git+https://github.com/HSP-Direct-LLC/eslint-config.git" },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HSP-Direct-LLC/eslint-config.git"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
@@ -18,7 +36,9 @@
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix"
   },
-  "peerDependencies": { "eslint": "9.39.4" },
+  "peerDependencies": {
+    "eslint": "9.39.4"
+  },
   "dependencies": {
     "@eslint/js": "9.39.4",
     "@stylistic/eslint-plugin": "5.10.0",
