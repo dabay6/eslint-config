@@ -35,8 +35,8 @@ const rule: Rule.RuleModule = {
     docs: { description: 'Type and interface names must not end with the redundant Type suffix' },
     messages: {
       typeSuffix:
-        'Type name {{name}} must not end with Type; drop the redundant suffix' +
-        ' (or add it to the allow option if Type is integral to the name).',
+        'Type name `{{name}}` must not end with the redundant `Type` suffix; drop it,' +
+        ' or exempt the name via the `allow` option if `Type` is integral.',
     },
     schema: [
       {

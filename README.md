@@ -47,8 +47,29 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 | Preset | Description |
 |--------|-------------|
 | `hsp.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
-| `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the three HSP custom rules |
+| `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the HSP custom rules |
 | `hsp.configs.react` | Extends `typescript` with React, jest-dom, and testing-library rules |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
+
+## Custom rules
+
+HSP type-hygiene rules (namespaced `hsp/`), all enabled at `error` by the presets that include them:
+
+| Rule | Wired in | What it enforces |
+|------|----------|------------------|
+| `no-inline-object-type` | `typescript` | No inline object type literals in casts / generic args |
+| `one-type-per-type-file` | `typescript` | A `*.type.ts` file declares at most one type |
+| `no-exported-type-outside-type-file` | `typescript` | Exported top-level types must live in a `*.type.ts` file |
+| `no-type-suffix-in-name` | `typescript` | Type/interface names must not end with the redundant `Type` suffix |
+| `dts-in-typings` | `typescript` | Ambient `.d.ts` files must live in a `typings/` directory |
+| `schema-one-per-file` | `typescript` | A `*.schema.ts` file declares at most one `…Schema` |
+| `named-hook-return-type` | `typescript` | A `useX` hook's return type must be a named type, not an inline literal |
+| `no-jsx-ternary` | `react` | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
+
+`no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
+
+```js
+'hsp/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
+```
