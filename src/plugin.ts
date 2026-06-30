@@ -6,6 +6,7 @@ import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
 import noTypeSuffixInName from './rules/no-type-suffix-in-name.ts';
 import oneTypePerTypeFile from './rules/one-type-per-type-file.ts';
+import schemaOnePerFile from './rules/schema-one-per-file.ts';
 
 /** The HSP custom-rules plugin (namespaced `hsp/` by the configs). */
 export const hspPlugin: ESLint.Plugin = {
@@ -17,5 +18,6 @@ export const hspPlugin: ESLint.Plugin = {
     'no-jsx-ternary': noJsxTernary,
     'no-type-suffix-in-name': noTypeSuffixInName,
     'one-type-per-type-file': oneTypePerTypeFile,
+    'schema-one-per-file': schemaOnePerFile,
   },
 };
