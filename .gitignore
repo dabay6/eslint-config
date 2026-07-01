@@ -1,7 +1,3 @@
 node_modules
 dist
 *.log
-
-# cspell (editor-only, not committed)
-cspell.json
-.cspell/

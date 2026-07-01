@@ -58,11 +58,18 @@ export const withTypescript = ({
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tsEslint.config(
     ...baseConfig,
-    tsEslintConfigs.recommended,
-    tsEslintConfigs.strictTypeCheckedOnly,
-    tsEslintConfigs.stylisticTypeCheckedOnly,
-    pluginImport.flatConfigs.typescript,
     {
+      // The type-aware parser + typescript-eslint configs are scoped to TS files
+      // so a consumer's plain .js/.mjs (e.g. build scripts outside tsconfig) fall
+      // through to the base JS config instead of hitting a "TSConfig does not
+      // include this file" parse error.
+      extends: [
+        tsEslintConfigs.recommended,
+        tsEslintConfigs.strictTypeCheckedOnly,
+        tsEslintConfigs.stylisticTypeCheckedOnly,
+        pluginImport.flatConfigs.typescript,
+      ],
+      files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
       languageOptions: {
         globals: {
           ...globals.browser,
