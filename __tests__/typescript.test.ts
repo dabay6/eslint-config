@@ -62,6 +62,9 @@ describe('withTypescript', () => {
       overrideConfigFile: true,
     });
     const results = await eslint.lintFiles(['scripts/tool.mjs']);
+
+    expect(results).toHaveLength(1);
+
     const fatal = results[0].messages.filter((m) => { return m.fatal === true });
 
     expect(fatal).toEqual([]);
