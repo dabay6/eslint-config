@@ -1,9 +1,11 @@
+import { ESLint } from 'eslint';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { withTypescript } from '@/typescript.ts';
 
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
+const SCRIPTS_ROOT = fileURLToPath(new URL('./fixtures/ts-scripts', import.meta.url));
 
 describe('withTypescript', () => {
   test('wires the three hsp rules at error in a base (non-test) block', () => {
@@ -44,5 +46,24 @@ describe('withTypescript', () => {
     // named-hook-return-type lives in the TS block (not the .tsx-only React block)
     // so it also covers hooks declared in .hook.ts files.
     expect(block!.rules!['hsp/named-hook-return-type']).toBe('error');
+  });
+
+  test('does not apply the type-aware TS parser to plain .mjs files', async () => {
+    // A consumer with build scripts (e.g. scripts/*.mjs) that are not in the
+    // tsconfig must not hit a "file was not found in any of the provided
+    // project(s)" parse error: the TS parser + parserOptions.project block is
+    // scoped to TS files, so .mjs falls through to the base JS config.
+    const eslint = new ESLint({
+      cwd: SCRIPTS_ROOT,
+      // typescript-eslint's ConfigArray and @eslint/core's Config type are
+      // structurally incompatible (see the note in src/typescript.ts); the cast
+      // bridges them for the ESLint class constructor.
+      overrideConfig: withTypescript({ tsconfigRootDir: SCRIPTS_ROOT }) as ESLint.Options['overrideConfig'],
+      overrideConfigFile: true,
+    });
+    const results = await eslint.lintFiles(['scripts/tool.mjs']);
+    const fatal = results[0].messages.filter((m) => { return m.fatal === true });
+
+    expect(fatal).toEqual([]);
   });
 });
