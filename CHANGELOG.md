@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.0...eslint-config-v1.1.1) (2026-07-01)
+
+
+### Bug Fixes
+
+* **config:** scope the type-aware TS config to TS files ([d4bd204](https://github.com/HSP-Direct-LLC/eslint-config/commit/d4bd204767f9a231a757cbf81a73dd8e020f8119))
+* **config:** scope the type-aware TS config to TS files ([4f764b9](https://github.com/HSP-Direct-LLC/eslint-config/commit/4f764b9203155cd08df3ac800014fabe6c69951b))
+
 ## [1.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.0.0...eslint-config-v1.1.0) (2026-06-30)
 
 
