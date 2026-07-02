@@ -19,7 +19,14 @@ const rule: Rule.RuleModule = {
   create(context) {
     const option = context.options[0] as RuleOption | undefined;
     const allow = new Set<string>(option?.allow ?? []);
-    const pattern = new RegExp(option?.pattern ?? DEFAULT_PATTERN);
+    let pattern: RegExp;
+    try {
+      pattern = new RegExp(option?.pattern ?? DEFAULT_PATTERN);
+    } catch (error) {
+      throw new Error(
+        `descriptive-generic-name: invalid \`pattern\` option ${JSON.stringify(option?.pattern)}: ${(error as Error).message}`
+      );
+    }
 
     return {
       TSTypeParameter(node: Rule.Node) {
