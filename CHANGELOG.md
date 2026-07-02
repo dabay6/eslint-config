@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.1...eslint-config-v1.2.0) (2026-07-02)
+
+
+### Features
+
+* add descriptive-generic-name rule (closes [#6](https://github.com/HSP-Direct-LLC/eslint-config/issues/6)) ([545e63a](https://github.com/HSP-Direct-LLC/eslint-config/commit/545e63ae332f26204dc1005c28af369e0efc43c7))
+* **config:** wire descriptive-generic-name into withTypescript at error ([bf065b6](https://github.com/HSP-Direct-LLC/eslint-config/commit/bf065b6f5c286cf70902459b381c99e4ea74a27d))
+* **rules:** add descriptive-generic-name detection ([1284048](https://github.com/HSP-Direct-LLC/eslint-config/commit/1284048a6913ced76d5946d25f4410f669643643))
+* **rules:** add rename suggestions to descriptive-generic-name ([35900c4](https://github.com/HSP-Direct-LLC/eslint-config/commit/35900c4cada644ad7a576bf84a8f21d309a32b68))
+
+
+### Bug Fixes
+
+* **rules:** give descriptive-generic-name a clear error on invalid pattern option ([1a0727f](https://github.com/HSP-Direct-LLC/eslint-config/commit/1a0727f89895ea862aa7316cbcc405f1105b2a1d))
+* **rules:** guard suggestName against non-conforming and no-op suggestions ([fb59058](https://github.com/HSP-Direct-LLC/eslint-config/commit/fb5905826a79d729673af8730d8e0e060f5b335b))
+* **rules:** resolve TypeScript and lint errors in descriptive-generic-name ([2a7f443](https://github.com/HSP-Direct-LLC/eslint-config/commit/2a7f443f7476978b76388bba51462b6c325d2798))
+
 ## [1.1.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.0...eslint-config-v1.1.1) (2026-07-01)
 
 
