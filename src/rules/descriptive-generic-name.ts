@@ -8,6 +8,27 @@ type TypeParamNode = { name?: { name?: string } };
 
 const DEFAULT_PATTERN = '^T[A-Z][A-Za-z]+$';
 
+/** Conventional descriptive names for common single-letter generics. */
+const CONVENTIONAL: Record<string, string> = {
+  E: 'TError',
+  K: 'TKey',
+  P: 'TProps',
+  R: 'TResult',
+  S: 'TState',
+  T: 'TData',
+  V: 'TValue',
+};
+
+const toPascalCase = (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+/** Best-effort descriptive rename target for a flagged type-parameter name. */
+const suggestName = (name: string): string => {
+  if (name in CONVENTIONAL) {
+    return CONVENTIONAL[name];
+  }
+  return name.startsWith('T') ? toPascalCase(name) : `T${toPascalCase(name)}`;
+};
+
 /**
  * Type-parameter names must be descriptive PascalCase (conventionally
  * `T`-prefixed, e.g. `TData`, `TContext`) rather than bare single letters.
@@ -35,7 +56,54 @@ const rule: Rule.RuleModule = {
         if (typeof name !== 'string' || allow.has(name) || pattern.test(name)) {
           return;
         }
-        context.report({ data: { name }, messageId: 'nonDescriptiveGeneric', node });
+
+        const suggested = suggestName(name);
+        const sourceCode = context.sourceCode;
+
+        // Collect the declaration + every in-scope reference so the rename is
+        // safe. A fix that renamed only the declaration would break compilation,
+        // so withhold the suggestion when the variable can't be resolved.
+        let scope = sourceCode.getScope(node);
+        let variable: (typeof scope.variables)[number] | undefined;
+
+        while (scope && !variable) {
+          variable = scope.variables.find((v) => {
+            return v.name === name;
+          });
+          scope = scope.upper;
+        }
+
+        const ranges = variable
+          ? [
+              ...variable.identifiers.map((id) => {
+                return id.range;
+              }),
+              ...variable.references.map((ref) => {
+                return ref.identifier.range;
+              }),
+            ]
+          : [];
+
+        context.report({
+          data: { name },
+          messageId: 'nonDescriptiveGeneric',
+          node,
+          ...(ranges.length > 0
+            ? {
+                suggest: [
+                  {
+                    data: { name, suggested },
+                    fix(fixer) {
+                      return ranges.map((range) => {
+                        return fixer.replaceTextRange(range, suggested);
+                      });
+                    },
+                    messageId: 'renameGeneric',
+                  },
+                ],
+              }
+            : {}),
+        });
       },
     };
   },

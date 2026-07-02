@@ -15,10 +15,87 @@ const ruleTester = new RuleTester({
 
 ruleTester.run('descriptive-generic-name', rule, {
   invalid: [
-    { code: 'function f<T>() {}', errors: [{ messageId: 'nonDescriptiveGeneric' }] },
-    { code: 'class C<K> {}', errors: [{ messageId: 'nonDescriptiveGeneric' }] },
-    { code: 'type X<Foo> = Foo;', errors: [{ messageId: 'nonDescriptiveGeneric' }] },
-    { code: 'interface I<V> { value: V }', errors: [{ messageId: 'nonDescriptiveGeneric' }] },
+    {
+      code: 'function f<T>() {}',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            {
+              messageId: 'renameGeneric',
+              output: 'function f<TData>() {}',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'class C<K> {}',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            {
+              messageId: 'renameGeneric',
+              output: 'class C<TKey> {}',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'type X<Foo> = Foo;',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            {
+              messageId: 'renameGeneric',
+              output: 'type X<TFoo> = TFoo;',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'interface I<V> { value: V }',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            {
+              messageId: 'renameGeneric',
+              output: 'interface I<TValue> { value: TValue }',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'function f<T>(x: T): T { return x; }',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            {
+              messageId: 'renameGeneric',
+              output: 'function f<TData>(x: TData): TData { return x; }',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: 'class Box<V> { value!: V; }',
+      errors: [
+        {
+          messageId: 'nonDescriptiveGeneric',
+          suggestions: [
+            { messageId: 'renameGeneric', output: 'class Box<TValue> { value!: TValue; }' },
+          ],
+        },
+      ],
+    },
   ],
   valid: [
     { code: 'function f<TData>() {}' },
