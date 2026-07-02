@@ -34,7 +34,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
-    "lint:fix": "biome check . --write && eslint . --fix"
+    "lint:fix": "biome check . --write && eslint . --fix",
+    "prepare": "husky"
   },
   "peerDependencies": {
     "eslint": "9.39.4"
@@ -56,9 +57,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.15",
+    "@commitlint/cli": "21.2.0",
+    "@commitlint/config-conventional": "21.2.0",
+    "@commitlint/types": "21.2.0",
     "@types/node": "22.10.2",
     "@typescript-eslint/utils": "8.59.4",
+    "commitlint-plugin-cspell": "0.9.3",
     "eslint": "9.39.4",
+    "husky": "9.1.7",
     "tsup": "8.3.5",
     "typescript": "5.7.2",
     "vitest": "4.1.6"
