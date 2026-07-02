@@ -17,7 +17,7 @@ import { hspPlugin } from './plugin.ts';
  * resolver settings, and the HSP custom rules at error (off in test files).
  * Internal import patterns are auto-derived from tsconfig paths and src folders.
  *
- * @param options - tsconfig root dir, internal patterns, and named import groups.
+ * @param options - Optional internal patterns, named import groups, formatter, and tsconfig root dir.
  * @returns A typescript-eslint flat-config array.
  */
 export const withTypescript = ({
