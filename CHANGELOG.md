@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.2.0...eslint-config-v1.3.0) (2026-07-02)
+
+
+### Features
+
+* add biome-compat preset and formatter option (closes [#12](https://github.com/HSP-Direct-LLC/eslint-config/issues/12)) ([363dbfa](https://github.com/HSP-Direct-LLC/eslint-config/commit/363dbfa69d55383a1aef3833d2598c2e89e11733))
+* **config:** add biomeCompat rule list and off-block ([5612e50](https://github.com/HSP-Direct-LLC/eslint-config/commit/5612e5036819e82926b59d269682d8cc32b079f6))
+* **config:** add formatter:'biome' option to withBase ([32e3ba1](https://github.com/HSP-Direct-LLC/eslint-config/commit/32e3ba1f70f666cf174cd6749453448d033266bb))
+* **config:** export biomeCompat and expose configs.biomeCompat ([1cf2346](https://github.com/HSP-Direct-LLC/eslint-config/commit/1cf2346e1cec2a75a0f5d589d7a3d5d9e67a61e3))
+* **config:** thread formatter option through withTypescript and withReact ([ea9693a](https://github.com/HSP-Direct-LLC/eslint-config/commit/ea9693aa1fe0709aa20a6898d03c65770e682632))
+
+
+### Bug Fixes
+
+* **biome-compat:** return a fresh array from configs.biomeCompat getter (copilot: PRRT_kwDOTJtZQM6OBoOF) ([ad0f928](https://github.com/HSP-Direct-LLC/eslint-config/commit/ad0f92822b000a4f07a6216ab29305e8a7b47336))
+* **config:** sort biome-compat imports, exports, and object keys per perfectionist ([48c7108](https://github.com/HSP-Direct-LLC/eslint-config/commit/48c7108583ed0eb6cb0cc6d8630daf81940169a1))
+
 ## [1.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.1...eslint-config-v1.2.0) (2026-07-02)
 
 
