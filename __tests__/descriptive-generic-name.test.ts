@@ -1,6 +1,6 @@
 import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
-import { afterAll, describe, it, expect } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 import rule from '@/rules/descriptive-generic-name.ts';
 
@@ -108,12 +108,11 @@ ruleTester.run('descriptive-generic-name', rule, {
 
 describe('descriptive-generic-name invalid pattern error', () => {
   it('throws a clear error when pattern option is invalid regex', () => {
-    expect(() =>
-      rule.create({
-        options: [{ pattern: '[invalid' }],
-        report() {},
-        sourceCode: {},
-      } as never)
+    expect(() => { return rule.create({
+      options: [{ pattern: '[invalid' }],
+      report() {},
+      sourceCode: {},
+    } as never) }
     ).toThrow(/descriptive-generic-name: invalid `pattern` option.*invalid/);
   });
 });

@@ -9,24 +9,66 @@ type TypeParamNode = { name?: { name?: string } };
 const DEFAULT_PATTERN = '^T[A-Z][A-Za-z]+$';
 
 /** Conventional descriptive names for common single-letter generics. */
-const CONVENTIONAL: Record<string, string> = {
-  E: 'TError',
-  K: 'TKey',
-  P: 'TProps',
-  R: 'TResult',
-  S: 'TState',
-  T: 'TData',
-  V: 'TValue',
-};
+const CONVENTIONAL = new Map<string, string>([
+  ['E', 'TError'],
+  ['K', 'TKey'],
+  ['P', 'TProps'],
+  ['R', 'TResult'],
+  ['S', 'TState'],
+  ['T', 'TData'],
+  ['V', 'TValue'],
+]);
 
-const toPascalCase = (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+const toPascalCase = (name: string): string => {
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+};
 
 /** Best-effort descriptive rename target for a flagged type-parameter name. */
 const suggestName = (name: string): string => {
-  if (name in CONVENTIONAL) {
-    return CONVENTIONAL[name];
+  const conventional = CONVENTIONAL.get(name);
+
+  if (conventional !== undefined) {
+    return conventional;
   }
+
   return name.startsWith('T') ? toPascalCase(name) : `T${toPascalCase(name)}`;
+};
+
+/** Collect all source ranges for the declaration and in-scope references of a type-parameter variable. */
+const collectRanges = (
+  sourceCode: ReturnType<Rule.RuleContext['getSourceCode']>,
+  node: Rule.Node,
+  varName: string
+): Array<[number, number]> => {
+  let scope: ReturnType<typeof sourceCode.getScope> | null = sourceCode.getScope(node);
+  let variable: (typeof scope.variables)[number] | undefined;
+
+  while (scope && !variable) {
+    variable = scope.variables.find((scopeVar) => {
+      return scopeVar.name === varName;
+    });
+    scope = scope.upper;
+  }
+
+  if (!variable) {
+    return [];
+  }
+
+  const ranges: Array<[number, number]> = [];
+
+  for (const identifier of variable.identifiers) {
+    if (identifier.range) {
+      ranges.push(identifier.range);
+    }
+  }
+
+  for (const ref of variable.references) {
+    if (ref.identifier.range) {
+      ranges.push(ref.identifier.range);
+    }
+  }
+
+  return ranges;
 };
 
 /**
@@ -41,11 +83,14 @@ const rule: Rule.RuleModule = {
     const option = context.options[0] as RuleOption | undefined;
     const allow = new Set<string>(option?.allow ?? []);
     let pattern: RegExp;
+
     try {
       pattern = new RegExp(option?.pattern ?? DEFAULT_PATTERN);
     } catch (error) {
+      const msg = (error as Error).message;
+
       throw new Error(
-        `descriptive-generic-name: invalid \`pattern\` option ${JSON.stringify(option?.pattern)}: ${(error as Error).message}`
+        `descriptive-generic-name: invalid \`pattern\` option ${JSON.stringify(option?.pattern)}: ${msg}`
       );
     }
 
@@ -58,65 +103,40 @@ const rule: Rule.RuleModule = {
         }
 
         const suggested = suggestName(name);
-        const sourceCode = context.sourceCode;
-
-        // Collect the declaration + every in-scope reference so the rename is
-        // safe. A fix that renamed only the declaration would break compilation,
-        // so withhold the suggestion when the variable can't be resolved.
-        let scope = sourceCode.getScope(node);
-        let variable: (typeof scope.variables)[number] | undefined;
-
-        while (scope && !variable) {
-          variable = scope.variables.find((v) => {
-            return v.name === name;
-          });
-          scope = scope.upper;
-        }
-
-        const ranges = variable
-          ? [
-              ...variable.identifiers.map((id) => {
-                return id.range;
-              }),
-              ...variable.references.map((ref) => {
-                return ref.identifier.range;
-              }),
-            ]
-          : [];
-
-        context.report({
+        const ranges = collectRanges(context.sourceCode, node, name);
+        const report: Parameters<typeof context.report>[0] = {
           data: { name },
           messageId: 'nonDescriptiveGeneric',
           node,
-          ...(ranges.length > 0
-            ? {
-                suggest: [
-                  {
-                    data: { name, suggested },
-                    fix(fixer) {
-                      return ranges.map((range) => {
-                        return fixer.replaceTextRange(range, suggested);
-                      });
-                    },
-                    messageId: 'renameGeneric',
-                  },
-                ],
-              }
-            : {}),
-        });
+        };
+
+        if (ranges.length > 0) {
+          report.suggest = [
+            {
+              data: { name, suggested },
+              fix(fixer) {
+                return ranges.map((range) => {
+                  return fixer.replaceTextRange(range, suggested);
+                });
+              },
+              messageId: 'renameGeneric',
+            },
+          ];
+        }
+
+        context.report(report);
       },
     };
   },
   meta: {
     docs: {
-      description:
-        'Type parameter names must be descriptive (T-prefixed PascalCase), not single letters',
+      description: 'Type parameter names must be descriptive (T-prefixed PascalCase), not single letters',
     },
     hasSuggestions: true,
     messages: {
       nonDescriptiveGeneric:
-        "Type parameter `{{name}}` must be a descriptive PascalCase name (conventionally" +
-        " T-prefixed, e.g. TData, TContext); rename it, or add it to this rule's allow option.",
+        'Type parameter `{{name}}` must be a descriptive PascalCase name (conventionally' +
+        ' T-prefixed, e.g. TData, TContext); rename it, or add it to the allow option.',
       renameGeneric: 'Rename `{{name}}` to `{{suggested}}`.',
     },
     schema: [
