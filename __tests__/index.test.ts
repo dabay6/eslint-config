@@ -33,4 +33,8 @@ describe('plugin index', () => {
 
     expect(block!.rules!['@stylistic/indent']).toBe('off');
   });
+
+  test('configs.biomeCompat returns a fresh array on each access', () => {
+    expect(hsp.configs!.biomeCompat).not.toBe(hsp.configs!.biomeCompat);
+  });
 });

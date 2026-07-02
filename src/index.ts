@@ -1,7 +1,7 @@
 import type { ESLint } from 'eslint';
 
 import { withBase } from './base.ts';
-import { biomeCompat } from './biome-compat.ts';
+import { createBiomeCompat } from './biome-compat.ts';
 import { hspPlugin } from './plugin.ts';
 import { withReact } from './react.ts';
 import { withTailwind } from './tailwind.ts';
@@ -33,7 +33,7 @@ const plugin = {
       return withBase();
     },
     get biomeCompat() {
-      return biomeCompat;
+      return createBiomeCompat();
     },
     get react() {
       return withReact();
