@@ -6,8 +6,9 @@ import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-import { biomeCompat } from './biome-compat.ts';
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
+
+import { biomeCompat } from './biome-compat.ts';
 
 /**
  * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,

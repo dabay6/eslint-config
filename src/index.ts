@@ -1,14 +1,14 @@
 import type { ESLint } from 'eslint';
 
-import { biomeCompat } from './biome-compat.ts';
 import { withBase } from './base.ts';
+import { biomeCompat } from './biome-compat.ts';
 import { hspPlugin } from './plugin.ts';
 import { withReact } from './react.ts';
 import { withTailwind } from './tailwind.ts';
 import { withTypescript } from './typescript.ts';
 
-export { biomeCompat } from './biome-compat.ts';
 export { withBase } from './base.ts';
+export { biomeCompat } from './biome-compat.ts';
 export { withReact } from './react.ts';
 export { withTailwind } from './tailwind.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';
@@ -29,11 +29,11 @@ export { withTypescript } from './typescript.ts';
 const plugin = {
   ...hspPlugin,
   configs: {
-    get biomeCompat() {
-      return biomeCompat;
-    },
     get base() {
       return withBase();
+    },
+    get biomeCompat() {
+      return biomeCompat;
     },
     get react() {
       return withReact();
