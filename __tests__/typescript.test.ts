@@ -48,6 +48,15 @@ describe('withTypescript', () => {
     expect(block!.rules!['hsp/named-hook-return-type']).toBe('error');
   });
 
+  test('wires descriptive-generic-name at error', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => {
+      return c.rules?.['hsp/descriptive-generic-name'] === 'error';
+    });
+
+    expect(block).toBeDefined();
+  });
+
   test('does not apply the type-aware TS parser to plain .mjs files', async () => {
     // A consumer with build scripts (e.g. scripts/*.mjs) that are not in the
     // tsconfig must not hit a "file was not found in any of the provided

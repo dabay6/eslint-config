@@ -138,6 +138,7 @@ export const withTypescript = ({
         ],
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
         // HSP custom rules
+        'hsp/descriptive-generic-name': 'error',
         'hsp/dts-in-typings': 'error',
         'hsp/named-hook-return-type': 'error',
         'hsp/no-exported-type-outside-type-file': 'error',
