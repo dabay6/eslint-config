@@ -21,6 +21,7 @@ import { hspPlugin } from './plugin.ts';
  * @returns A typescript-eslint flat-config array.
  */
 export const withTypescript = ({
+  formatter,
   internalPatterns = [],
   namedGroups = [],
   tsconfigRootDir = process.cwd(),
@@ -49,7 +50,7 @@ export const withTypescript = ({
   }
 
   const baseConfig = [
-    ...withBase({ internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'], namedGroups }),
+    ...withBase({ formatter, internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'], namedGroups }),
   ];
 
   // tsEslint.config() is deprecated in favour of ESLint core's defineConfig(), but

@@ -44,4 +44,11 @@ describe('withReact', () => {
     expect(block).toBeTruthy();
     expect(block!.plugins?.hsp).toBeTruthy();
   });
+
+  test('formatter "biome" disables formatter-owned stylistic rules', () => {
+    const cfg = withReact({ formatter: 'biome', tsconfigRootDir: ROOT });
+
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(true);
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/quotes'] === 'off' })).toBe(true);
+  });
 });

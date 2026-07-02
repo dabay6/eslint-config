@@ -69,4 +69,11 @@ describe('withTypescript', () => {
 
     expect(fatal).toEqual([]);
   });
+
+  test('formatter "biome" disables formatter-owned stylistic rules', () => {
+    const cfg = withTypescript({ formatter: 'biome', tsconfigRootDir: ROOT });
+
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(true);
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/quotes'] === 'off' })).toBe(true);
+  });
 });

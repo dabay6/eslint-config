@@ -23,6 +23,7 @@ const REACT_GROUPS = [
  */
 export const withReact = ({
   componentLibrary = false,
+  formatter,
   internalPatterns = [],
   namedGroups = [],
   tsconfigRootDir = process.cwd(),
@@ -32,7 +33,7 @@ export const withReact = ({
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
-    ...withTypescript({ internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),
+    ...withTypescript({ formatter, internalPatterns, namedGroups: [...REACT_GROUPS, ...namedGroups], tsconfigRootDir }),
     {
       ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
       files: TEST_FILES,
