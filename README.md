@@ -66,10 +66,17 @@ HSP type-hygiene rules (namespaced `hsp/`), all enabled at `error` by the preset
 | `dts-in-typings` | `typescript` | Ambient `.d.ts` files must live in a `typings/` directory |
 | `schema-one-per-file` | `typescript` | A `*.schema.ts` file declares at most one `…Schema` |
 | `named-hook-return-type` | `typescript` | A `useX` hook's return type must be a named type, not an inline literal |
+| `descriptive-generic-name` | `typescript` | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
 | `no-jsx-ternary` | `react` | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
 
 `no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
 
 ```js
 'hsp/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
+```
+
+`descriptive-generic-name` accepts a `pattern` option (default `^T[A-Z][A-Za-z]+$`) and an `allow` option for exact names to exempt. It also offers an opt-in rename suggestion when scope resolution succeeds:
+
+```js
+'hsp/descriptive-generic-name': ['error', { allow: ['T'], pattern: '^T[A-Z][A-Za-z]+$' }],
 ```

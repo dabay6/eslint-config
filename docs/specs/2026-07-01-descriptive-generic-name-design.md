@@ -3,7 +3,7 @@
 - **Date:** 2026-07-01
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #6 — Add descriptive-generic-name rule (obviates id-length generics exemption)
-- **Status:** approved (pre-implementation)
+- **Status:** implemented
 - **Version impact:** one new custom rule wired at `error` = `feat` → release-please bumps the minor.
 
 ## Problem
