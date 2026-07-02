@@ -1,12 +1,14 @@
 import type { ESLint } from 'eslint';
 
 import { withBase } from './base.ts';
+import { createBiomeCompat } from './biome-compat.ts';
 import { hspPlugin } from './plugin.ts';
 import { withReact } from './react.ts';
 import { withTailwind } from './tailwind.ts';
 import { withTypescript } from './typescript.ts';
 
 export { withBase } from './base.ts';
+export { BIOME_OWNED_STYLISTIC_RULES, biomeCompat } from './biome-compat.ts';
 export { withReact } from './react.ts';
 export { withTailwind } from './tailwind.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';
@@ -29,6 +31,9 @@ const plugin = {
   configs: {
     get base() {
       return withBase();
+    },
+    get biomeCompat() {
+      return createBiomeCompat();
     },
     get react() {
       return withReact();

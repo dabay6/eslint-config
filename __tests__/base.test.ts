@@ -48,4 +48,18 @@ describe('withBase', () => {
     expect(opts.internalPattern).toContain('dashboard/.+');
     expect(opts.internalPattern).toContain('~/.+');
   });
+
+  test('formatter "biome" appends the biome-compat off-block', () => {
+    const cfg = withBase({ formatter: 'biome' });
+
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(true);
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/quotes'] === 'off' })).toBe(true);
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/max-len'] === 'off' })).toBe(true);
+  });
+
+  test('without formatter, stylistic rules are not disabled', () => {
+    const cfg = withBase();
+
+    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(false);
+  });
 });

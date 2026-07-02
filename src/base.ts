@@ -8,15 +8,17 @@ import tseslint from 'typescript-eslint';
 
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
+import { biomeCompat } from './biome-compat.ts';
+
 /**
  * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,
  * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
  * named groups and internal patterns.
  *
- * @param options - Optional internal patterns and named import groups.
+ * @param options - Optional internal patterns, named import groups, and formatter.
  * @returns A typescript-eslint flat-config array.
  */
-export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
+export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
@@ -435,6 +437,7 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         // migrated to biome
         'unicorn/throw-new-error': 'off',
       },
-    }
+    },
+    ...(formatter === 'biome' ? biomeCompat : [])
   );
 };
