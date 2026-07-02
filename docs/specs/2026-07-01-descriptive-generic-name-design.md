@@ -11,14 +11,14 @@
 Single-letter type-parameter names (`T`, `K`, `V`) are the main reason consumers
 must exempt uppercase single letters from `id-length`. A rule requiring
 **descriptive generic names** improves readability and removes that need: once
-generics are always ≥2 chars and PascalCase, they naturally pass `id-length`
+generics are always ≥3 chars and PascalCase, they naturally pass `id-length`
 (min 2), so no generics-aware `id-length` variant is needed (per issue #6's
 recommendation — a single rule, not two).
 
 ## Decisions (from brainstorm)
 
 - **Config surface:** `pattern` (regex, default `^T[A-Z][A-Za-z]+$` — T-prefixed
-  PascalCase, ≥2 chars) plus `allow` (exact-name string list). No separate
+  PascalCase, ≥3 chars) plus `allow` (exact-name string list). No separate
   `minLength` knob — it is redundant once a pattern is enforced. Mirrors the
   shape of the existing `no-type-suffix-in-name` rule (`allow` option).
 - **Severity / scope:** wired into `withTypescript` at `'error'`, applied

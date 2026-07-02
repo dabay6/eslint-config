@@ -23,20 +23,37 @@ const toPascalCase = (name: string): string => {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 };
 
-/** Best-effort descriptive rename target for a flagged type-parameter name. */
-const suggestName = (name: string): string => {
+/**
+ * Best-effort descriptive rename target for a flagged type-parameter name.
+ * Returns `null` when no conforming suggestion can be derived (e.g. a
+ * single-letter name that is not in the conventional map, or a two-character
+ * T-prefixed name whose result would still fail the default pattern).
+ */
+const suggestName = (name: string): null | string => {
   const conventional = CONVENTIONAL.get(name);
 
   if (conventional !== undefined) {
     return conventional;
   }
 
-  return name.startsWith('T') ? toPascalCase(name) : `T${toPascalCase(name)}`;
+  if (name.startsWith('T') && name.length >= 3) {
+    // e.g. Tfoo → TFoo, Tdata → TData
+    return `T${name.charAt(1).toUpperCase()}${name.slice(2)}`;
+  }
+
+  if (!name.startsWith('T') && name.length >= 2) {
+    // e.g. Foo → TFoo, bar → TBar
+    return `T${toPascalCase(name)}`;
+  }
+
+  // Single-letter non-conventional (e.g. U, A) or two-char T-prefixed (e.g. Ta)
+  // cannot produce a suggestion that satisfies the default pattern.
+  return null;
 };
 
 /** Collect all source ranges for the declaration and in-scope references of a type-parameter variable. */
 const collectRanges = (
-  sourceCode: ReturnType<Rule.RuleContext['getSourceCode']>,
+  sourceCode: Rule.RuleContext['sourceCode'],
   node: Rule.Node,
   varName: string
 ): Array<[number, number]> => {
@@ -110,7 +127,7 @@ const rule: Rule.RuleModule = {
           node,
         };
 
-        if (ranges.length > 0) {
+        if (suggested !== null && ranges.length > 0) {
           report.suggest = [
             {
               data: { name, suggested },
