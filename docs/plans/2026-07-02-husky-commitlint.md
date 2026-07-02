@@ -117,9 +117,14 @@ Run each; each must exit non-zero with the relevant error:
 ```bash
 echo "bad message" | npx commitlint            # fails: type-enum / subject
 echo "feat(BadScope): add a thing" | npx commitlint   # fails: scope-case (kebab)
-echo "feat: Add A Thing" | npx commitlint      # fails: subject-case
+echo "feat: AddAThing" | npx commitlint        # fails: subject-case (pascal-case)
 ```
 Expected: all three report a commitlint problem and exit non-zero.
+
+Note: `subject-case [2,'never',['pascal-case','upper-case']]` forbids only
+pascal-case (`AddAThing`) and upper-case (`ADD A THING`) subjects — it does NOT
+forbid title-case (`Add A Thing`), which is allowed. Use a pascal- or upper-case
+subject to exercise this rule.
 
 - [ ] **Step 4: Commit**
 
