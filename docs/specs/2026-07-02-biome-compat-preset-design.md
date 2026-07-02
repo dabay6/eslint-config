@@ -3,7 +3,7 @@
 - **Date:** 2026-07-02
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #12 — Provide a biome/prettier-compatible preset (disable formatter-owned @stylistic rules)
-- **Status:** approved (pre-implementation)
+- **Status:** implemented
 - **Version impact:** new exported preset + factory option = `feat` → release-please bumps the minor.
 
 ## Problem

@@ -73,3 +73,35 @@ HSP type-hygiene rules (namespaced `hsp/`), all enabled at `error` by the preset
 ```js
 'hsp/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
 ```
+
+## Using a formatter (Biome)
+
+If your project uses Biome (or another formatter) for formatting, disable the
+`@stylistic/*` rules the formatter owns so the two tools don't fight over
+indentation, quotes, line width, and spacing. Two equivalent ways:
+
+**Preset consumers** — append `biomeCompat` after the preset (flat-config is
+last-wins):
+
+```js
+import hsp from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...hsp.configs.typescript,
+  ...hsp.configs.biomeCompat,
+];
+```
+
+**Factory consumers** — pass `formatter: 'biome'`:
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({ formatter: 'biome' });
+```
+
+Both disable the same set of formatter-owned rules. Rules that are stylistic but
+not formatter-owned (`@stylistic/spaced-comment`,
+`@stylistic/padding-line-between-statements`,
+`@stylistic/lines-between-class-members`, `@stylistic/no-floating-decimal`) stay
+enabled.
