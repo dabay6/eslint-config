@@ -76,7 +76,7 @@ HSP type-hygiene rules (namespaced `hsp/`), all enabled at `error` by the preset
 
 ## Using a formatter (Biome)
 
-If your project uses Biome (or another formatter) for formatting, disable the
+If your project uses Biome for formatting, disable the
 `@stylistic/*` rules the formatter owns so the two tools don't fight over
 indentation, quotes, line width, and spacing. Two equivalent ways:
 

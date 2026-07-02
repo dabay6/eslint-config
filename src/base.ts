@@ -15,7 +15,7 @@ import { biomeCompat } from './biome-compat.ts';
  * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
  * named groups and internal patterns.
  *
- * @param options - Optional internal patterns and named import groups.
+ * @param options - Optional internal patterns, named import groups, and formatter.
  * @returns A typescript-eslint flat-config array.
  */
 export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
