@@ -6,6 +6,7 @@ import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import { biomeCompat } from './biome-compat.ts';
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 /**
@@ -16,7 +17,7 @@ import type { WithBaseOptions } from './types/with-base-options.type.ts';
  * @param options - Optional internal patterns and named import groups.
  * @returns A typescript-eslint flat-config array.
  */
-export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
+export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
@@ -435,6 +436,7 @@ export const withBase = ({ internalPatterns = [], namedGroups = [] }: WithBaseOp
         // migrated to biome
         'unicorn/throw-new-error': 'off',
       },
-    }
+    },
+    ...(formatter === 'biome' ? biomeCompat : [])
   );
 };
