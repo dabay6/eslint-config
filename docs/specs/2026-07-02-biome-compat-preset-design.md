@@ -60,13 +60,14 @@ The config ships 18 `@stylistic/*` rules, all set in `withBase`'s
   `@stylistic/linebreak-style`, `@stylistic/max-len`,
   `@stylistic/no-multi-spaces`, `@stylistic/no-multiple-empty-lines`,
   `@stylistic/quotes`
-- **Keep (not pure formatting):** `@stylistic/spaced-comment` (comment-content
+- **Keep (not disabled):** `@stylistic/spaced-comment` (comment-content
   convention), `@stylistic/padding-line-between-statements` (blank-line policy a
-  formatter does not insert)
-- **Verify during implementation** (place in disable or keep, record the call in
-  this spec at implementation time): `@stylistic/lines-between-class-members` and
-  `@stylistic/no-floating-decimal` — confirm against `eslint-config-prettier`'s
-  actual data and Biome's formatter behavior.
+  formatter does not insert), and — by explicit decision —
+  `@stylistic/lines-between-class-members` and `@stylistic/no-floating-decimal`.
+  The last two are borderline against `eslint-config-prettier`'s list, but the
+  team has chosen to keep them enabled; the Biome-compat layer leaves them on.
+
+This yields **14 disabled** and **4 kept** `@stylistic` rules.
 
 ## Components
 
@@ -130,8 +131,9 @@ export default withTypescript({ formatter: 'biome' });
 
 - **`biomeCompat` shape:** the exported array has a `hsp/biome-compat` block whose
   `rules` set every rule in `BIOME_OWNED_STYLISTIC_RULES` to `'off'`, and does
-  **not** contain the kept rules (`spaced-comment`,
-  `padding-line-between-statements`).
+  **not** contain any of the 4 kept rules (`spaced-comment`,
+  `padding-line-between-statements`, `lines-between-class-members`,
+  `no-floating-decimal`).
 - **`withBase({ formatter: 'biome' })`:** resulting config turns the
   formatter-owned rules off (assert a couple: `@stylistic/indent`,
   `@stylistic/quotes`, `@stylistic/max-len`).
