@@ -8,7 +8,7 @@ import { withTailwind } from './tailwind.ts';
 import { withTypescript } from './typescript.ts';
 
 export { withBase } from './base.ts';
-export { biomeCompat } from './biome-compat.ts';
+export { BIOME_OWNED_STYLISTIC_RULES, biomeCompat } from './biome-compat.ts';
 export { withReact } from './react.ts';
 export { withTailwind } from './tailwind.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';

@@ -20,6 +20,9 @@ const REACT_GROUPS = [
 
 /**
  * A custom ESLint configuration for libraries that use React.
+ *
+ * @param options - Component library flag, formatter, internal patterns, named groups, and tsconfig root.
+ * @returns A typescript-eslint flat-config array.
  */
 export const withReact = ({
   componentLibrary = false,
