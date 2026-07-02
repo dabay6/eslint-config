@@ -3,7 +3,7 @@
 - **Date:** 2026-07-02
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #10 — Adopt husky + commitlint (mirror the clients project)
-- **Status:** approved (pre-implementation)
+- **Status:** implemented
 - **Version impact:** tooling/CI only (no package runtime change). Lands as `chore`/`ci` commits → no release-please version bump.
 
 ## Problem

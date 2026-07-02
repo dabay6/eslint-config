@@ -8,10 +8,16 @@ const config = {
         /** Checks the commit header length excluding type and scope */
         'custom-header-max-length': ({ header }, when, value = 72) => {
           if (when === 'never') return [true];
+
           const withoutTypeScope = header.replace(/^\w+(\([^)]+\))?:\s*/, '');
           const valid = withoutTypeScope.length <= value;
+
           if (valid) return [true];
-          return [false, `header length excluding type/scope must be <= ${value} characters (currently ${withoutTypeScope.length})`];
+
+          return [
+            false,
+            `header length excluding type/scope must be <= ${value} characters (currently ${withoutTypeScope.length})`,
+          ];
         },
       },
     },
@@ -27,7 +33,24 @@ const config = {
     'header-max-length': [0, 'always', 80],
     'scope-case': [2, 'always', 'kebab-case'],
     'subject-case': [2, 'never', ['pascal-case', 'upper-case']],
-    'type-enum': [2, 'always', ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'chore', 'ci', 'build', 'revert']],
+    'type-enum': [
+      2,
+      'always',
+      [
+        'feat',
+        'fix',
+        'docs',
+        'style',
+        'refactor',
+        'perf',
+        'test',
+        'chore',
+        'ci',
+        'build',
+        'revert',
+      ],
+    ],
   },
 };
+
 export default config;
