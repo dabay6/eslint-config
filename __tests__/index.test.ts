@@ -21,4 +21,16 @@ describe('plugin index', () => {
   test('named factory exports are callable', () => {
     expect(typeof withTypescript).toBe('function');
   });
+
+  test('configs.biomeCompat is a getter returning the biome-compat block', () => {
+    const cfg = hsp.configs!.biomeCompat as Array<{ name?: string; rules?: Record<string, unknown> }>;
+
+    expect(Array.isArray(cfg)).toBe(true);
+
+    const block = cfg.find((c) => {
+      return c.name === 'hsp/biome-compat';
+    });
+
+    expect(block!.rules!['@stylistic/indent']).toBe('off');
+  });
 });
