@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.0...eslint-config-v1.3.1) (2026-07-03)
+
+
+### Bug Fixes
+
+* **commitlint:** strip breaking-change marker in header-length rule ([d78421f](https://github.com/HSP-Direct-LLC/eslint-config/commit/d78421f85e3ea997fad4ebc5e42fc21b8385d947))
+* **package:** raise node engines floor to match cspell deps ([78827e5](https://github.com/HSP-Direct-LLC/eslint-config/commit/78827e5b051b4af6086df7c11e0fc71e86cac3c4))
+
 ## [1.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.2.0...eslint-config-v1.3.0) (2026-07-02)
 
 
