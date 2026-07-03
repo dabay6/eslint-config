@@ -81,7 +81,7 @@ const config = {
         /** Checks the commit header length excluding type and scope */
         'custom-header-max-length': ({ header }, when, value = 72) => {
           if (when === 'never') return [true];
-          const withoutTypeScope = header.replace(/^\w+(\([^)]+\))?:\s*/, '');
+          const withoutTypeScope = header.replace(/^\w+(\([^)]+\))?!?:\s*/, '');
           const valid = withoutTypeScope.length <= value;
           if (valid) return [true];
           return [false, `header length excluding type/scope must be <= ${value} characters (currently ${withoutTypeScope.length})`];
