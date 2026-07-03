@@ -260,13 +260,17 @@ const idLengthRule = [
 
 **Interfaces:** Produces `NO_UNSAFE_RULES: readonly string[]` (the 5 `@typescript-eslint/no-unsafe-*` names) and `WithTypescriptOptions.unsafe?: boolean` (default true); when false, those rules are set `'off'`.
 
-- [ ] **Step 1: Failing test** (`__tests__/typescript.test.ts`):
+- [ ] **Step 1: Failing test** (`__tests__/typescript.test.ts`) — iterate the
+      canonical `NO_UNSAFE_RULES` list (single source of truth), which the import
+      also makes this test RED until Step 3 creates `src/no-unsafe.ts`:
 
 ```ts
+import { NO_UNSAFE_RULES } from '@/no-unsafe.ts';
+// ...
   test('unsafe:false disables the no-unsafe-* family', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT, unsafe: false });
-    const offAll = ['argument', 'assignment', 'call', 'member-access', 'return'].every((k) => {
-      return cfg.some((c) => { return c.rules?.[`@typescript-eslint/no-unsafe-${k}`] === 'off' });
+    const offAll = NO_UNSAFE_RULES.every((rule) => {
+      return cfg.some((c) => { return c.rules?.[rule] === 'off' });
     });
 
     expect(offAll).toBe(true);
@@ -399,6 +403,8 @@ const TEST_GLOBS = ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2
 **Interfaces:** Produces `relaxTests` named export + `hsp.configs.relaxTests` — a test-glob-scoped block turning off a fixed, documented set of rules noisy in tests.
 
 - [ ] **Step 1: Decide the fixed rule set** (pin here): the `no-unsafe-*` family (reuse `NO_UNSAFE_RULES`), `id-length`, and `@typescript-eslint/no-magic-numbers` if enabled. Scope to `TEST_GLOBS`.
+
+  **Reconcile the pre-existing test-glob divergence (do this in Task 8 or here).** The repo currently has two different test-glob constants: `src/react.ts` uses `TEST_FILES = ['**/__tests__/**', …]` while `src/typescript.ts` uses `['**/__tests__/**/*.{ts,tsx}', …]`. When extracting the shared `TEST_GLOBS` constant (Task 8), also replace `react.ts`'s local `TEST_FILES` with the shared `TEST_GLOBS` so `relaxTests`, the `testFiles` option, and `withReact`'s test scoping all agree on `**/__tests__/**/*.{ts,tsx}`. If a deliberate difference is intended, document why instead.
 
 - [ ] **Step 2: Failing test** (`__tests__/relax-tests.test.ts`):
 

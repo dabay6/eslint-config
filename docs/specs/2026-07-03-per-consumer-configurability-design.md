@@ -90,7 +90,7 @@ flag: `no-unsafe-argument`, `no-unsafe-assignment`, `no-unsafe-call`,
 Extends the internal `hsp/tests` config block:
 
 - `globs` — extra test-file globs appended to the block's `files` (defaults:
-  `**/__tests__/**`, `**/*.test.{ts,tsx}`, `**/*.e2e.{ts,tsx}`).
+  `**/__tests__/**/*.{ts,tsx}`, `**/*.test.{ts,tsx}`, `**/*.e2e.{ts,tsx}`).
 - `off` — extra rule names set to `'off'` in test files, merged onto the block's
   existing test exemptions.
 
@@ -122,7 +122,7 @@ grow a block per rule.
 - **#7 ESLint 10** (last): options typed against `Linter.RulesRecord` stay
   forward-compatible; re-verify the merge/ordering behavior when the eslint-10
   bump lands.
-- **#12 `biomeCompat`** (PR open): the pattern (shared canonical list + named
+- **#12 `biomeCompat`** (merged): the pattern (shared canonical list + named
   export + `configs` member) is the template for `disableUnsafe`/`relaxTests` and
   for the `configs` typing fix.
 
