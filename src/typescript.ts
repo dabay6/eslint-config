@@ -1,5 +1,5 @@
 import tsParser from '@typescript-eslint/parser';
-import pluginImport from 'eslint-plugin-import';
+import pluginImport from 'eslint-plugin-import-x';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -150,10 +150,10 @@ export const withTypescript = ({
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these
         // correctly, so suppress the false positive here.
-        'import/no-unresolved': ['error', { ignore: ['^#'] }],
+        'import-x/no-unresolved': ['error', { ignore: ['^#'] }],
       },
       settings: {
-        'import/resolver': {
+        'import-x/resolver': {
           typescript: {
             alwaysTryTypes: true,
             project: tsConfigFilePath,
