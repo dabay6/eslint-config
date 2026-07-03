@@ -110,7 +110,7 @@ peerDependencies.eslint = (none — no eslint peer dep)
 | `eslint-plugin-react-refresh` | 0.5.2 | 0.5.3 | **0.5.3** | `^9 \|\| ^10` | Yes | Yes |
 | `eslint-plugin-jest-dom` | 5.5.0 | 5.5.0 | **blocked** | `^6.8.0 \|\| ... \|\| ^9.0.0` | Yes | **No** |
 | `eslint-plugin-testing-library` | 7.16.2 | 7.16.2 | **7.16.2** | `^8.57.0 \|\| ^9.0.0 \|\| ^10.0.0` | Yes | Yes |
-| `eslint-plugin-tailwindcss` | 3.18.3 | 4.0.6 | **4.0.6** | `^9.0.0 \|\| ^10.0.0` | Yes | Yes |
+| `eslint-plugin-tailwindcss` | 3.18.3 | 4.0.6 | **3.18.3 (keep)** | 3.18.3 declares no `eslint` peer | Yes | Yes |
 | `globals` | 17.6.0 | 17.7.0 | **17.7.0** | (none) | Yes | Yes |
 
 ---
@@ -154,5 +154,5 @@ Additionally, `eslint-plugin-unicorn@66+` dropped eslint 9 support (`>=10.4`), a
 | `eslint-plugin-react-refresh` | `0.5.3` | |
 | `eslint-plugin-jest-dom` | **BLOCKED** — `5.5.0` top; no eslint 10 support | Needs upstream fix, removal, or replacement |
 | `eslint-plugin-testing-library` | `7.16.2` | Already up to date |
-| `eslint-plugin-tailwindcss` | `4.0.6` | Breaking change: requires tailwindcss `^4.0.0` |
+| `eslint-plugin-tailwindcss` | **`3.18.3` (keep)** | 3.18.3 declares no `eslint` peer (fine on eslint 10) and supports `tailwindcss ^3.4 \|\| ^4`; keeping it avoids forcing `tailwindcss ^4` on consumers, which bumping to 4.0.6 would require. |
 | `globals` | `17.7.0` | |
