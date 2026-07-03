@@ -1,5 +1,5 @@
 import tsParser from '@typescript-eslint/parser';
-import pluginImport from 'eslint-plugin-import';
+import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,7 +68,7 @@ export const withTypescript = ({
         tsEslintConfigs.recommended,
         tsEslintConfigs.strictTypeCheckedOnly,
         tsEslintConfigs.stylisticTypeCheckedOnly,
-        pluginImport.flatConfigs.typescript,
+        importXConfigs.typescript,
       ],
       files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
       languageOptions: {
@@ -150,10 +150,10 @@ export const withTypescript = ({
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these
         // correctly, so suppress the false positive here.
-        'import/no-unresolved': ['error', { ignore: ['^#'] }],
+        'import-x/no-unresolved': ['error', { ignore: ['^#'] }],
       },
       settings: {
-        'import/resolver': {
+        'import-x/resolver': {
           typescript: {
             alwaysTryTypes: true,
             project: tsConfigFilePath,
@@ -168,6 +168,9 @@ export const withTypescript = ({
         'hsp/no-exported-type-outside-type-file': 'off',
         'hsp/no-inline-object-type': 'off',
         'id-length': 'off',
+        // Off in the shared tests block so `withReact` consumers (which register
+        // the react-refresh plugin) get it disabled in test files; harmless for
+        // `withTypescript`-only consumers where the plugin isn't registered.
         'react-refresh/only-export-components': 'off',
         'unicorn/no-empty-file': 'off',
       },

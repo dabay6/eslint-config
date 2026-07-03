@@ -1,6 +1,6 @@
 import eslint from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
-import pluginImport from 'eslint-plugin-import';
+import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import { configs as perfectionistConfigs } from 'eslint-plugin-perfectionist';
 import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
@@ -79,7 +79,7 @@ export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }:
       files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
       name: 'eslint/recommended',
     },
-    pluginImport.flatConfigs.recommended,
+    importXConfigs.recommended,
     {
       // Spread recommended-natural but exclude sort-imports.
       // enterprise/base overrides it with caller-configured groups.
@@ -211,7 +211,7 @@ export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }:
             min: 2,
           },
         ],
-        'import/newline-after-import': [
+        'import-x/newline-after-import': [
           'error',
           {
             considerComments: true,
@@ -219,7 +219,7 @@ export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }:
             exactCount: true,
           },
         ],
-        'import/no-relative-packages': 'error',
+        'import-x/no-relative-packages': 'error',
         'new-cap': [
           'error',
           {
