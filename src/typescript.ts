@@ -168,6 +168,9 @@ export const withTypescript = ({
         'hsp/no-exported-type-outside-type-file': 'off',
         'hsp/no-inline-object-type': 'off',
         'id-length': 'off',
+        // Off in the shared tests block so `withReact` consumers (which register
+        // the react-refresh plugin) get it disabled in test files; harmless for
+        // `withTypescript`-only consumers where the plugin isn't registered.
         'react-refresh/only-export-components': 'off',
         'unicorn/no-empty-file': 'off',
       },
