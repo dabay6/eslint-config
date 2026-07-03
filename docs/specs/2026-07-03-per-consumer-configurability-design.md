@@ -47,7 +47,8 @@ IntelliSense + JSDoc. This is a binding requirement, not a nicety:
      and hovers show JSDoc.
   2. Typing the default export's `configs` (and any new namespace) with
      **named, JSDoc'd members** — replacing the blanket `as unknown as
-     ESLint.Plugin` with a `satisfies`-based shape that keeps member types — so
+     ESLint.Plugin` with a member-preserving typed shape (a scoped cast on the
+     `configs` value only, so the members keep their types) — so
      `hsp.configs.` also autocompletes with docs. The cross-package type gap is
      resolved at that boundary, not by erasing member types.
 

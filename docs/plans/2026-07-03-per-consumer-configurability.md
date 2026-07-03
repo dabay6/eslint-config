@@ -51,7 +51,14 @@
 Run: `npm test -- index`
 Expected: PASS already for the runtime keys (the getters exist). The real deliverable is the TYPE change; guard it with `npm run typecheck` in Step 4.
 
-- [ ] **Step 3: Replace the flattening cast with a `satisfies`-based typed plugin**
+- [ ] **Step 3: Replace the flattening cast with a member-preserving typed plugin**
+
+  Technique: keep the `configs` object's literal type and cast ONLY at the boundary
+  (the `configs` value → `ESLint.Plugin['configs']`), so `hsp.configs.<member>`
+  retains its type + JSDoc. Note: a plain `satisfies ESLint.Plugin` will not compile
+  here — the typescript-eslint `ConfigArray` values don't satisfy `@eslint/core`'s
+  expected `configs` type (the documented cross-package gap), which is exactly why a
+  scoped assertion is used rather than `satisfies`.
 
 In `src/index.ts`, define the plugin so `configs` keeps precise member types while still satisfying `ESLint.Plugin` at the boundary. Replace:
 
@@ -451,6 +458,6 @@ describe('relaxTests', () => {
 - Slicing (1/2/3) → phase structure. ✓
 - Rejected alternatives (settings-reading, preset parameterization) → not implemented (correct). ✓
 
-**Placeholder scan:** The `relaxTests` rule set is pinned in Task 9 Step 1 (not left vague). Task 1's exact `satisfies` incantation is flagged as needing `tsc` adjustment with a concrete acceptance check (member autocompletes / `tsc` accepts a typed assignment) — acceptable for a forward plan where the type gap's exact resolution depends on the pinned dependency versions at implementation time.
+**Placeholder scan:** The `relaxTests` rule set is pinned in Task 9 Step 1 (not left vague). Task 1's exact typing incantation (scoped cast on the `configs` value) is flagged as needing `tsc` adjustment with a concrete acceptance check (member autocompletes / `tsc` accepts a typed assignment) — acceptable for a forward plan where the type gap's exact resolution depends on the pinned dependency versions at implementation time.
 
 **Type/name consistency:** `NO_UNSAFE_RULES`, `disableUnsafe`/`hsp/disable-unsafe`, `relaxTests`/`hsp/relax-tests`, `hsp/overrides`, `hsp/no-unsafe-off`, and the option names (`overrides`/`idLength`/`unsafe`/`testFiles`) are consistent across tasks and match the spec.
