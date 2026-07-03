@@ -20,6 +20,11 @@ Then install:
 npm i -D @hsp-direct-llc/eslint-config eslint
 ```
 
+> **ESLint 10 required (v2.0.0+).** This package requires ESLint 10
+> (`peerDependencies: "eslint": ">=10 <11"`). ESLint 9 support was dropped in
+> v2.0.0 (breaking change). If you are still on ESLint 9, pin
+> `@hsp-direct-llc/eslint-config@^1`.
+
 ### Preset one-liner (TypeScript projects)
 
 ```js
@@ -48,10 +53,15 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 |--------|-------------|
 | `hsp.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
 | `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the HSP custom rules |
-| `hsp.configs.react` | Extends `typescript` with React, jest-dom, and testing-library rules |
+| `hsp.configs.react` | Extends `typescript` with React and testing-library rules |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
+
+> **Note (v2.0.0):** `eslint-plugin-jest-dom` rules are **not included** in the
+> `react` preset. The plugin has no ESLint 10 release (upstream merged support
+> Feb 2026 but has not published it). jest-dom rules will be restored in a
+> follow-up release once the upstream package ships ESLint 10 support.
 
 ## Custom rules
 

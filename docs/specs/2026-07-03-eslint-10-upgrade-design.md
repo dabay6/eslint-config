@@ -3,7 +3,7 @@
 - **Date:** 2026-07-03
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #7 — Update to the latest ESLint (10.x) + bump plugins
-- **Status:** approved (pre-implementation)
+- **Status:** implemented (PATH = hard-move, major 2.0.0)
 - **Version impact:** depends on the investigation gate — **minor** if the peer widens to support 9+10, **major (2.0.0)** if a hard-move to eslint 10 is forced. release-please derives this from the commit type (`feat` vs `feat!`).
 
 ## Problem
