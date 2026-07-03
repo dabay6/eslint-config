@@ -9,7 +9,7 @@ const config = {
         'custom-header-max-length': ({ header }, when, value = 72) => {
           if (when === 'never') return [true];
 
-          const withoutTypeScope = header.replace(/^\w+(\([^)]+\))?:\s*/, '');
+          const withoutTypeScope = header.replace(/^\w+(\([^)]+\))?!?:\s*/, '');
           const valid = withoutTypeScope.length <= value;
 
           if (valid) return [true];
