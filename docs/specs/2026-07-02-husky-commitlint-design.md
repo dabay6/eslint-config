@@ -115,7 +115,9 @@ Node-matrix-sensitive, unlike build/test.
   - `echo "feat(config): add a thing" | npx commitlint` → passes.
   - `echo "bad message" | npx commitlint` → fails (no type).
   - `echo "feat(BadScope): add a thing" | npx commitlint` → fails (`scope-case`).
-  - `echo "feat: Add A Thing" | npx commitlint` → fails (`subject-case`).
+  - `echo "feat: AddAThing" | npx commitlint` → fails (`subject-case`; forbids
+    pascal-case/upper-case subjects — note title-case like `Add A Thing` is
+    allowed).
 - **Hook wiring:** after `npm install`, `.husky/commit-msg` exists and is
   executable; a malformed real commit is rejected, a conventional one passes.
 - **Repo gate unaffected:** `npm run build && npm run typecheck && npm test && npm run lint`
