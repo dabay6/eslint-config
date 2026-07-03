@@ -3,7 +3,7 @@
 - **Date:** 2026-07-03
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #11 — Brainstorm: make the factory/preset configs more configurable per-consumer
-- **Status:** design approved (this issue's deliverable is this doc + an implementation plan; no code lands under #11 — implementation is follow-up work, sliceable).
+- **Status:** proposed — approved in the #11 brainstorm, pending PR review/merge. This issue's deliverable is this doc + an implementation plan; no code lands under #11 (implementation is follow-up work, sliceable).
 
 ## Problem
 
