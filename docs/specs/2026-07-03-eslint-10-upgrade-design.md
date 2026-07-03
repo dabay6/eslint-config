@@ -20,6 +20,16 @@ Chosen strategy (from brainstorm): **attempt to widen the eslint peer to support
 both 9 and 10; fall back to a hard-move (major) only if a required plugin has no
 release supporting both.**
 
+**Outcome (Task 1, resolved):** widen was **infeasible** → **PATH = hard-move,
+major 2.0.0** (target `eslint@10.6.0`). Two dependencies have no eslint-10
+release: `eslint-plugin-import` (migrate to the maintained fork
+`eslint-plugin-import-x@4.17.1`) and `eslint-plugin-jest-dom` (upstream eslint-10
+support merged Feb 2026 but unpublished ~5 months, no viable alternative → **drop
+now, re-add via a follow-up issue when it publishes**; not reimplemented here).
+`eslint-plugin-tailwindcss` stays at `3.18.3` (no eslint peer; avoids a needless
+`tailwindcss ^4` breaking bump). See `docs/research/2026-07-03-eslint-10-compat.md`
+and the implementation plan's DECISION block for exact versions.
+
 - **Widen path (preferred):** peer `eslint: ">=9.39.4 <11"`; every plugin pinned
   to a version whose own eslint peer admits both 9 and 10. Non-breaking →
   **minor** release. clients/hsp-tasks stay on eslint 9; hsp-dev-os uses 10; mixed

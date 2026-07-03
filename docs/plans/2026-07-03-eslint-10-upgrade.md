@@ -11,9 +11,21 @@
 ## Global Constraints
 
 - Design doc: `docs/specs/2026-07-03-eslint-10-upgrade-design.md` (authoritative).
-- **Path decision** is made in Task 1 and RECORDED (which path, and if hard-move, which plugin forced it). All later tasks read that decision.
-  - Widen: peer `eslint: ">=9.39.4 <11"`, plugins pinned to 9+10-compatible versions, release **minor**, eslint-9 smoke job INCLUDED.
-  - Hard-move: peer to eslint 10 (`>=10 <11`), plugins at latest, release **major (2.0.0)**, eslint-9 smoke job OMITTED.
+
+### DECISION (Task 1 outcome — RESOLVED)
+
+Task 1 (`docs/research/2026-07-03-eslint-10-compat.md`) determined **PATH = hard-move** (widen infeasible). Concrete resolutions for Tasks 2–5:
+
+- **PATH = hard-move → major (2.0.0).** Peer `eslint: ">=10 <11"`; eslint-9 smoke job (Task 4) **OMITTED/SKIPPED**. Use a `BREAKING CHANGE:` footer so release-please cuts a major.
+- **eslint devDep + peer target:** `eslint@10.6.0`. `engines.node >=22.18.0` is unchanged (satisfies eslint 10's `^22.13.0`).
+- **Straight bumps (exact-pin):** `@eslint/js@10.0.1`, `typescript-eslint@8.62.1`, `@typescript-eslint/parser@8.62.1`, `@typescript-eslint/utils@8.62.1`, `eslint-plugin-perfectionist@5.9.1`, `eslint-plugin-unicorn@70.0.0`, `@stylistic/eslint-plugin@5.10.0`, `eslint-import-resolver-typescript@4.4.5`, `eslint-plugin-react-refresh@0.5.3`, `eslint-plugin-testing-library@7.16.2`, `globals@17.7.0`.
+- **`eslint-plugin-import` → `eslint-plugin-import-x@4.17.1` (MIGRATION).** The original never supports eslint 10; the fork is API-compatible. Replace the dependency, update the import in `src/base.ts` (`import pluginImport from 'eslint-plugin-import'` → `import pluginImportX from 'eslint-plugin-import-x'`) and in `src/typescript.ts` (`pluginImport.flatConfigs.typescript`), and re-point the rule namespace: import-x exposes the same rules under the `import-x/` prefix and `flatConfigs.recommended`/`.typescript`. Any `import/*` rule names the config sets (e.g. `import/no-unresolved`, `import/newline-after-import`, `import/no-relative-packages`, `import/no-duplicates`) must move to the `import-x/*` prefix. Verify every `import/`-prefixed rule and setting is migrated.
+- **`eslint-plugin-jest-dom` — DROPPED.** No eslint-10 release exists (upstream support merged Feb 2026 but unpublished ~5 months; no viable fork/alternative). Remove the `eslint-plugin-jest-dom` dependency and the `hsp/jest-dom-tests-only` block from `src/react.ts` (and its `pluginJestDom` import). File a follow-up issue to re-add it when the eslint-10 version publishes to npm. Do NOT reimplement its rules here.
+- **`eslint-plugin-tailwindcss` — KEEP at `3.18.3` (do NOT bump to 4.0.6).** 3.18.3 declares no `eslint` peer (so it's fine on eslint 10) and supports `tailwindcss ^3.4 || ^4`; bumping to 4.0.6 would force `tailwindcss ^4` on consumers (needless breaking change). Verify it works under eslint 10 in the Task 3 gate; only if it genuinely breaks at runtime, revisit.
+
+- **Path decision** was made in Task 1 and RECORDED (above). All later tasks read that decision.
+  - Widen (NOT taken): peer `eslint: ">=9.39.4 <11"`, plugins pinned to 9+10-compatible versions, release **minor**, eslint-9 smoke job INCLUDED.
+  - Hard-move (TAKEN): peer to eslint 10 (`>=10 <11`), plugins at chosen versions above, release **major (2.0.0)**, eslint-9 smoke job OMITTED.
 - devDeps/deps **exact-pinned** (no `^`), matching repo convention.
 - Bump the `eslint` devDep to latest 10.x regardless of path.
 - Verify eslint 10's `engines.node` vs the repo's `engines.node >=22.18.0`; raise the floor only if eslint 10 requires higher.
