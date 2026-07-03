@@ -1,5 +1,5 @@
 import tsParser from '@typescript-eslint/parser';
-import pluginImport from 'eslint-plugin-import-x';
+import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -68,7 +68,7 @@ export const withTypescript = ({
         tsEslintConfigs.recommended,
         tsEslintConfigs.strictTypeCheckedOnly,
         tsEslintConfigs.stylisticTypeCheckedOnly,
-        pluginImport.flatConfigs.typescript,
+        importXConfigs.typescript,
       ],
       files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
       languageOptions: {
