@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.1...eslint-config-v2.0.0) (2026-07-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* peer bumped to eslint >=10; eslint-plugin-import replaced by eslint-plugin-import-x (rules re-prefixed to import-x/*); eslint-plugin-jest-dom rules removed pending its eslint 10 release.
+
+### Features
+
+* upgrade to eslint 10 ([998bae8](https://github.com/HSP-Direct-LLC/eslint-config/commit/998bae868c006bd1d0a8bb89e3c6267bf71ac2df))
+
 ## [1.3.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.0...eslint-config-v1.3.1) (2026-07-03)
 
 
