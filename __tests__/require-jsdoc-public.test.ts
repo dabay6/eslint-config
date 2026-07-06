@@ -40,11 +40,6 @@ ruleTester.run('require-jsdoc-public', rule, {
       code: 'class Svc { public bar() {} }',
       errors: [{ messageId: 'missingPublic' }],
     },
-    // Constructor of a class
-    {
-      code: 'class Svc { constructor() {} }',
-      errors: [{ messageId: 'missingPublic' }],
-    },
     // Exported default function
     {
       code: 'export default function main() {}',
@@ -65,6 +60,19 @@ ruleTester.run('require-jsdoc-public', rule, {
   valid: [
     // Documented exported function
     { code: '/** doc */ export function f() {}' },
+    // Constructor — exempt (a documented class covers its constructor; the
+    // rule does not require separate constructor docs).
+    { code: 'class Svc { constructor() {} }' },
+    // JSDoc present but separated from the export by an `eslint-disable-next-line`
+    // comment (which must sit adjacent to the declaration it targets). The block
+    // must still be recognized — not just the immediately-preceding comment.
+    {
+      code: [
+        '/** doc */',
+        '// eslint-disable-next-line no-console -- real directive, must sit adjacent to its target',
+        'export async function f() {}',
+      ].join('\n'),
+    },
     // Documented exported arrow
     { code: '/** doc */ export const g = () => {};' },
     // Non-exported function — that is internal, not public

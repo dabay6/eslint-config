@@ -34,8 +34,8 @@ const isModuleTopLevel = (node: Rule.Node): boolean => {
  *
  * Covered:
  * - `FunctionDeclaration` at module top level (not inside another function).
- * - Class `MethodDefinition` of kind `method` or `constructor`
- *   (getters/setters are exempt — trivial accessors).
+ * - Class `MethodDefinition` of kind `method`
+ *   (constructors and get/set accessors are exempt).
  * - `VariableDeclarator` whose init is an `ArrowFunctionExpression` or
  *   `FunctionExpression`, at module top level (not nested, not an inline
  *   call argument).
@@ -43,6 +43,7 @@ const isModuleTopLevel = (node: Rule.Node): boolean => {
  *   or `FunctionExpression` (class-field arrow).
  *
  * Excluded:
+ * - `constructor` MethodDefinitions (covered by the class's own doc).
  * - `get`/`set` MethodDefinitions (accessor exemption).
  * - `ObjectExpression` shorthand methods (`Property` with `method: true`).
  * - Arrow/function expressions used as inline call arguments.
@@ -65,7 +66,11 @@ export const isDocumentableFunction = (node: Rule.Node): boolean => {
   if (nodeType === 'MethodDefinition') {
     const methodNode = node as unknown as MethodNode;
 
-    return methodNode.kind === 'method' || methodNode.kind === 'constructor';
+    // Constructors are exempt: a documented class covers its constructor, and
+    // requiring a separate constructor doc yields only redundant "constructs
+    // the thing" summaries. Only `method`-kind definitions are documentable
+    // (get/set accessors are handled below by returning false).
+    return methodNode.kind === 'method';
   }
 
   if (nodeType === 'VariableDeclarator') {
@@ -173,12 +178,17 @@ const resolveJsDocAnchor = (node: Rule.Node): Rule.Node => {
 };
 
 /**
- * Returns true when `node` has a JSDoc block comment (`/** … *\/`) as its
- * immediately preceding comment in the source.
+ * Returns true when a JSDoc block comment (`/** … *\/`) appears in `node`'s
+ * leading-comment group.
  *
  * Uses `sourceCode.getCommentsBefore(anchor)` — which returns only the
- * comments between the previous token and the anchor node — so it cannot
- * accidentally pick up a JSDoc from an earlier, unrelated function.
+ * comments between the previous token and the anchor node — and checks whether
+ * ANY of them is a JSDoc block. Scanning the whole group (rather than only the
+ * last comment) means an intervening directive such as
+ * `// eslint-disable-next-line`, which must sit adjacent to its target and thus
+ * pushes the JSDoc up a line, does not hide the block. Because the group is
+ * bounded by the previous token, a block found here still cannot belong to an
+ * earlier, unrelated function.
  *
  * The anchor is resolved to the outermost node the JSDoc attaches to (e.g.
  * the `export` keyword node), because JSDoc comments precede `export` or
@@ -186,14 +196,20 @@ const resolveJsDocAnchor = (node: Rule.Node): Rule.Node => {
  *
  * @param node - The rule node to inspect.
  * @param sourceCode - The ESLint source-code object for the file being linted.
- * @returns True if a JSDoc comment immediately precedes the node.
+ * @returns True if a JSDoc block comment precedes the node.
  */
 export const hasJsDoc = (node: Rule.Node, sourceCode: SourceCode): boolean => {
   const anchor = resolveJsDocAnchor(node);
   const comments = sourceCode.getCommentsBefore(anchor) as CommentToken[];
-  const last = comments.at(-1);
 
-  if (last == null) return false;
-
-  return last.type === 'Block' && last.value.startsWith('*');
+  // Recognize a JSDoc block ANYWHERE in the anchor's leading-comment group, not
+  // only as the immediately-preceding comment. An `// eslint-disable-next-line`
+  // directive must sit adjacent to the declaration it targets, which forces any
+  // JSDoc above it to be non-adjacent; checking only the last comment would miss
+  // it. `getCommentsBefore` returns only the comments between the previous token
+  // and the anchor, so a block found here belongs to THIS declaration — it can't
+  // grab an earlier, unrelated function's JSDoc.
+  return comments.some((comment) => {
+    return comment.type === 'Block' && comment.value.startsWith('*');
+  });
 };

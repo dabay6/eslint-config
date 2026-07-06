@@ -73,5 +73,16 @@ ruleTester.run('require-jsdoc-internal', rule, {
     { code: 'class Svc { /** doc */ private p() {} }' },
     // Public class method is handled by require-jsdoc-public, not this rule
     { code: 'class Svc { foo() {} }' },
+    // Private constructor — exempt (constructors are not documentable)
+    { code: 'class Svc { private constructor() {} }' },
+    // JSDoc present but separated from the declaration by an intervening
+    // line comment — the block must still be recognized.
+    {
+      code: [
+        '/** doc */',
+        '// eslint-disable-next-line no-console -- real directive, must sit adjacent to its target',
+        'async function first() {}',
+      ].join('\n'),
+    },
   ],
 });
