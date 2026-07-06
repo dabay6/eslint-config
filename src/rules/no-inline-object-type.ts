@@ -1,20 +1,38 @@
 import type { Rule } from 'eslint';
 
-/** Minimal shape of a TypeScript AST node as seen at rule runtime. */
-type TsAstNode = {
-  members?: unknown[];
-  parent: TsAstNode | null;
-  type: string;
-  typeAnnotation?: TsAstNode;
-};
+import type { TsAstNode } from '@/rules/types/ts-ast-node.type.ts';
+
+// Type-member signature node types — inline object shapes inside a type or interface
+// body are legitimate and must not be flagged.
+const TYPE_MEMBER_PARENTS = new Set([
+  'TSCallSignatureDeclaration',
+  'TSConstructSignatureDeclaration',
+  'TSIndexSignature',
+  'TSMethodSignature',
+  'TSPropertySignature',
+]);
+
+// Function-like value node types whose TSTypeAnnotation child is a return-type annotation.
+// TSFunctionType is intentionally excluded: it is a *type-level* construct (e.g.
+// `type F = () => { a: number }`) and its return position is not a value position.
+const FUNCTION_NODES = new Set(['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression']);
 
 /**
- * Disallow inline object type literals (`{ ... }`) used in type assertions
- * and generic type arguments. Every custom object shape must be a named type
- * in its own `.type.ts` file, imported with `import type`.
+ * Disallow inline object type literals (`{ ... }`) used in type assertions,
+ * generic type arguments, and type annotations (variable, parameter, return).
+ * Every custom object shape must be a named type in its own `.type.ts` file,
+ * imported with `import type`.
+ *
+ * Exempt: `.d.ts` files (ambient/vendor declarations legitimately carry inline shapes).
+ * Exempt: type-member signature bodies (property shapes inside type/interface definitions).
  */
 const rule: Rule.RuleModule = {
   create(context) {
+    // .d.ts files are ambient — inline shapes are legitimate there.
+    if (context.filename.endsWith('.d.ts')) {
+      return {};
+    }
+
     // Transparent type combinators to look through: a literal wrapped in any of
     // these is still "in" whatever context wraps them, so `x as { … }[]` and
     // `x as { … } | undefined` must be caught, not just a literal whose
@@ -70,13 +88,45 @@ const rule: Rule.RuleModule = {
             messageId: 'inline',
             node: rawNode,
           });
+
+          return;
+        }
+
+        if (parent.type === 'TSTypeAnnotation') {
+          // Only fire in value positions:
+          // - parent of the annotation is an Identifier (variable / parameter),
+          // - parent of the annotation is a function node (return type).
+          // Do NOT fire when the annotation belongs to a type-member signature
+          // (property shape inside a type alias or interface body).
+          const annotationParent = parent.parent;
+
+          if (annotationParent === null) {
+            return;
+          }
+
+          if (TYPE_MEMBER_PARENTS.has(annotationParent.type)) {
+            return;
+          }
+
+          if (
+            annotationParent.type === 'Identifier' ||
+            annotationParent.type === 'PropertyDefinition' ||
+            FUNCTION_NODES.has(annotationParent.type)
+          ) {
+            context.report({
+              data: { position: 'a type annotation' },
+              messageId: 'inline',
+              node: rawNode,
+            });
+          }
         }
       },
     };
   },
   meta: {
     docs: {
-      description: 'Disallow inline object type literals in type assertions and generic type arguments',
+      description:
+        'Disallow inline object type literals in type assertions, generic type arguments, and type annotations',
     },
     messages: {
       inline:

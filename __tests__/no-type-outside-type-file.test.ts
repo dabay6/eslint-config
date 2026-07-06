@@ -2,7 +2,7 @@ import tsParser from '@typescript-eslint/parser';
 import { RuleTester } from 'eslint';
 import { afterAll, describe, it } from 'vitest';
 
-import rule from '@/rules/no-exported-type-outside-type-file.ts';
+import rule from '@/rules/no-type-outside-type-file.ts';
 
 // eslint's types don't declare afterAll but it is settable at runtime.
 (RuleTester as unknown as Record<string, unknown>).afterAll = afterAll;
@@ -17,8 +17,9 @@ const ruleTester = new RuleTester({
   },
 });
 
-ruleTester.run('no-exported-type-outside-type-file', rule, {
+ruleTester.run('no-type-outside-type-file', rule, {
   invalid: [
+    // Exported inline form
     {
       code: 'export type A = string;',
       errors: [{ messageId: 'misplaced' }],
@@ -45,6 +46,17 @@ ruleTester.run('no-exported-type-outside-type-file', rule, {
       errors: [{ messageId: 'misplaced' }],
       filename: 'service.ts',
     },
+    // Unexported top-level type/interface in a plain .ts file.
+    {
+      code: 'type Local = { a: number };',
+      errors: [{ messageId: 'misplaced' }],
+      filename: 'src/foo.ts',
+    },
+    {
+      code: 'interface Local { a: number }',
+      errors: [{ messageId: 'misplaced' }],
+      filename: 'src/foo.ts',
+    },
   ],
   valid: [
     // Exempt files: the type's rightful homes.
@@ -52,11 +64,15 @@ ruleTester.run('no-exported-type-outside-type-file', rule, {
     { code: 'export type Foo = z.infer<typeof FooSchema>;', filename: 'foo.schema.ts' },
     { code: 'export interface Foo { a: string }', filename: 'foo.d.ts' },
     { code: 'export type FooProps = { a: string };', filename: 'foo.props.ts' },
-    // Non-exported local type in a plain .ts file — out of scope.
-    { code: 'type Local = string;', filename: 'helpers.ts' },
+    // Unexported local type exempt in .type.ts
+    { code: 'type Local = { a: number };', filename: 'src/foo.type.ts' },
+    // Ambient declaration
+    { code: 'type Amb = { a: number };', filename: 'src/foo.d.ts' },
+    // Props file
+    { code: 'type P = { a: number };', filename: 'src/foo.props.ts' },
     // Re-export (with from-clause) carries no local declaration — barrels stay legal.
     { code: 'export type { Foo } from \'./types/foo.type.js\';', filename: 'barrel.ts' },
-    // Non-top-level (namespace-nested) exported type — only top-level is reported.
+    // Non-top-level (namespace-nested) type — only top-level is reported.
     { code: 'namespace N { export type X = string; }', filename: 'thing.ts' },
     // Re-export of an *imported* name via specifier list — not a local declaration.
     {

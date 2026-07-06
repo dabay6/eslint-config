@@ -1,7 +1,6 @@
 import type { Rule } from 'eslint';
 
-/** Minimal shape of a ConditionalExpression's branches at rule runtime. */
-type Ternary = { alternate?: { type?: string }; consequent?: { type?: string } };
+import type { Ternary } from '@/rules/types/ternary.type.ts';
 
 /**
  * Do not use a ternary to render JSX (rules/react.md "No Ternaries for JSX
@@ -11,7 +10,7 @@ type Ternary = { alternate?: { type?: string }; consequent?: { type?: string } }
  */
 const rule: Rule.RuleModule = {
   create(context) {
-    const isJsx = (branch: { type?: string } | undefined): boolean => {
+    const isJsx = (branch: Ternary['consequent']): boolean => {
       return branch?.type === 'JSXElement' || branch?.type === 'JSXFragment';
     };
 

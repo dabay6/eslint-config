@@ -1,0 +1,199 @@
+import type { Rule, SourceCode } from 'eslint';
+
+import type { AccessibilityNode } from '@/rules/types/accessibility-node.type.ts';
+import type { CommentToken } from '@/rules/types/comment-token.type.ts';
+import type { InitNode } from '@/rules/types/init-node.type.ts';
+import type { MethodNode } from '@/rules/types/method-node.type.ts';
+import type { ParentNode } from '@/rules/types/parent-node.type.ts';
+
+/** Returns true if `node`'s first ancestor of a function-body kind is absent. */
+const isModuleTopLevel = (node: Rule.Node): boolean => {
+  let current: ParentNode | null | undefined = (node as unknown as ParentNode).parent;
+
+  while (current != null) {
+    const nodeType = current.type;
+
+    if (
+      nodeType === 'FunctionDeclaration' ||
+      nodeType === 'FunctionExpression' ||
+      nodeType === 'ArrowFunctionExpression'
+    ) {
+      return false;
+    }
+
+    // ClassBody is intentionally transparent: a MethodDefinition inside a class
+    // is still considered top-level for the purposes of this check.
+    current = current.parent;
+  }
+
+  return true;
+};
+
+/**
+ * Returns true when the node is a documentable function-like construct.
+ *
+ * Covered:
+ * - `FunctionDeclaration` at module top level (not inside another function).
+ * - Class `MethodDefinition` of kind `method` or `constructor`
+ *   (getters/setters are exempt — trivial accessors).
+ * - `VariableDeclarator` whose init is an `ArrowFunctionExpression` or
+ *   `FunctionExpression`, at module top level (not nested, not an inline
+ *   call argument).
+ * - Class `PropertyDefinition` whose value is an `ArrowFunctionExpression`
+ *   or `FunctionExpression` (class-field arrow).
+ *
+ * Excluded:
+ * - `get`/`set` MethodDefinitions (accessor exemption).
+ * - `ObjectExpression` shorthand methods (`Property` with `method: true`).
+ * - Arrow/function expressions used as inline call arguments.
+ * - TSMethodSignature / TSFunctionType (interface/type shapes, not impls).
+ * - Overload-signature `TSDeclareFunction` nodes — only the implementation
+ *   signature is documentable.
+ *
+ * @param node - The ESLint rule node to test.
+ * @returns True if the node is a documentable function-like construct.
+ */
+export const isDocumentableFunction = (node: Rule.Node): boolean => {
+  const nodeType = node.type;
+
+  if (nodeType === 'FunctionDeclaration') {
+    // Overload signatures (TSDeclareFunction) are a separate node type;
+    // plain FunctionDeclaration is always the implementation.
+    return isModuleTopLevel(node);
+  }
+
+  if (nodeType === 'MethodDefinition') {
+    const methodNode = node as unknown as MethodNode;
+
+    return methodNode.kind === 'method' || methodNode.kind === 'constructor';
+  }
+
+  if (nodeType === 'VariableDeclarator') {
+    const declaratorNode = node as unknown as InitNode;
+    const initType = declaratorNode.init?.type;
+    const isArrowOrFn = initType === 'ArrowFunctionExpression' || initType === 'FunctionExpression';
+
+    if (!isArrowOrFn) return false;
+
+    return isModuleTopLevel(node);
+  }
+
+  if (nodeType === 'PropertyDefinition') {
+    const fieldNode = node as unknown as InitNode;
+    const valueType = fieldNode.value?.type;
+
+    return valueType === 'ArrowFunctionExpression' || valueType === 'FunctionExpression';
+  }
+
+  return false;
+};
+
+/** Walks up to find if a VariableDeclarator's enclosing declaration is exported. */
+const isVarDeclaratorExported = (node: Rule.Node): boolean => {
+  const parent = (node as unknown as ParentNode).parent; // VariableDeclaration
+
+  if (parent?.type !== 'VariableDeclaration') return false;
+
+  const grandparent = parent.parent;
+
+  // `export default const …` is a syntax error, so ExportDefaultDeclaration is unreachable here.
+  return grandparent?.type === 'ExportNamedDeclaration';
+};
+
+/**
+ * Returns true when the documentable node is "public" — either exported from
+ * the module, or a class method whose accessibility is not `private`/`protected`.
+ *
+ * A `FunctionDeclaration` is exported when its parent is `ExportNamedDeclaration`
+ * or `ExportDefaultDeclaration`. A `VariableDeclarator` is exported when its
+ * enclosing `VariableDeclaration`'s parent is an export declaration. A
+ * `MethodDefinition` or `PropertyDefinition` is public when its `accessibility`
+ * is absent (TypeScript default = public) or explicitly `'public'`.
+ *
+ * @param node - A node that has already passed `isDocumentableFunction`.
+ * @returns True if the node is publicly visible.
+ */
+export const isPublic = (node: Rule.Node): boolean => {
+  const nodeType = node.type;
+
+  if (nodeType === 'FunctionDeclaration') {
+    const parent = (node as unknown as ParentNode).parent;
+
+    return parent?.type === 'ExportNamedDeclaration' || parent?.type === 'ExportDefaultDeclaration';
+  }
+
+  if (nodeType === 'VariableDeclarator') {
+    return isVarDeclaratorExported(node);
+  }
+
+  if (nodeType === 'MethodDefinition' || nodeType === 'PropertyDefinition') {
+    const acc = (node as unknown as AccessibilityNode).accessibility;
+
+    return acc !== 'private' && acc !== 'protected';
+  }
+
+  return false;
+};
+
+/**
+ * Resolves the outermost node that a leading JSDoc comment would attach to.
+ *
+ * A JSDoc sits before the `export` keyword (or before `const`/`function`),
+ * not before the inner function node, so we must walk up to the correct
+ * anchor before calling `getCommentsBefore`.
+ *
+ * Rules:
+ * - FunctionDeclaration / FunctionExpression / ArrowFunctionExpression whose
+ *   parent is ExportNamedDeclaration or ExportDefaultDeclaration → anchor = parent.
+ * - VariableDeclarator → anchor = VariableDeclaration (declarator's parent);
+ *   if that VariableDeclaration is wrapped in ExportNamedDeclaration → anchor = export.
+ * - MethodDefinition → anchor = the MethodDefinition itself.
+ * - Anything else → anchor = the node itself.
+ */
+const resolveJsDocAnchor = (node: Rule.Node): Rule.Node => {
+  const parent = (node as unknown as ParentNode).parent;
+
+  if (parent?.type === 'ExportNamedDeclaration' || parent?.type === 'ExportDefaultDeclaration') {
+    return parent as unknown as Rule.Node;
+  }
+
+  if (node.type === 'VariableDeclarator') {
+    // parent is VariableDeclaration
+    const varDecl = parent as unknown as ParentNode;
+    const grandparent = varDecl.parent;
+
+    if (grandparent?.type === 'ExportNamedDeclaration') {
+      return grandparent as unknown as Rule.Node;
+    }
+
+    return parent as unknown as Rule.Node;
+  }
+
+  return node;
+};
+
+/**
+ * Returns true when `node` has a JSDoc block comment (`/** … *\/`) as its
+ * immediately preceding comment in the source.
+ *
+ * Uses `sourceCode.getCommentsBefore(anchor)` — which returns only the
+ * comments between the previous token and the anchor node — so it cannot
+ * accidentally pick up a JSDoc from an earlier, unrelated function.
+ *
+ * The anchor is resolved to the outermost node the JSDoc attaches to (e.g.
+ * the `export` keyword node), because JSDoc comments precede `export` or
+ * `const`, not the inner function expression.
+ *
+ * @param node - The rule node to inspect.
+ * @param sourceCode - The ESLint source-code object for the file being linted.
+ * @returns True if a JSDoc comment immediately precedes the node.
+ */
+export const hasJsDoc = (node: Rule.Node, sourceCode: SourceCode): boolean => {
+  const anchor = resolveJsDocAnchor(node);
+  const comments = sourceCode.getCommentsBefore(anchor) as CommentToken[];
+  const last = comments.at(-1);
+
+  if (last == null) return false;
+
+  return last.type === 'Block' && last.value.startsWith('*');
+};

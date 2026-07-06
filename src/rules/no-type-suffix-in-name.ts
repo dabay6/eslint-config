@@ -1,10 +1,7 @@
 import type { Rule } from 'eslint';
 
-/** Minimal shape of a named TS declaration node at rule runtime. */
-type NamedDecl = { id?: { name?: string } };
-
-/** Shape of the first schema option for this rule. */
-type RuleOption = { allow?: string[] };
+import type { NamedDecl } from '@/rules/types/named-decl.type.ts';
+import type { NoTypeSuffixRuleOption } from '@/rules/types/no-type-suffix-rule-option.type.ts';
 
 /**
  * Type and interface names must not end with the redundant `Type` suffix
@@ -14,7 +11,7 @@ type RuleOption = { allow?: string[] };
  */
 const rule: Rule.RuleModule = {
   create(context) {
-    const option = context.options[0] as RuleOption | undefined;
+    const option = context.options[0] as NoTypeSuffixRuleOption | undefined;
     const allow = new Set<string>(option?.allow ?? []);
 
     const visit = (node: Rule.Node) => {

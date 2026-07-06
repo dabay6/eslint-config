@@ -1,10 +1,7 @@
 import type { Rule } from 'eslint';
 
-/** Shape of the first schema option for this rule. */
-type RuleOption = { allow?: string[]; pattern?: string };
-
-/** Minimal shape of a TSTypeParameter node at rule runtime. */
-type TypeParamNode = { name?: { name?: string } };
+import type { DescriptiveGenericRuleOption } from '@/rules/types/descriptive-generic-rule-option.type.ts';
+import type { TypeParamNode } from '@/rules/types/type-param-node.type.ts';
 
 const DEFAULT_PATTERN = '^T[A-Z][A-Za-z]+$';
 
@@ -19,6 +16,7 @@ const CONVENTIONAL = new Map<string, string>([
   ['V', 'TValue'],
 ]);
 
+/** Capitalises the first character of `name` and returns the result. */
 const toPascalCase = (name: string): string => {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 };
@@ -97,7 +95,7 @@ const collectRanges = (
  */
 const rule: Rule.RuleModule = {
   create(context) {
-    const option = context.options[0] as RuleOption | undefined;
+    const option = context.options[0] as DescriptiveGenericRuleOption | undefined;
     const allow = new Set<string>(option?.allow ?? []);
     let pattern: RegExp;
 

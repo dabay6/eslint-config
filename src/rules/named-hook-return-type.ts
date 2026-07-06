@@ -1,14 +1,10 @@
 import type { Rule } from 'eslint';
 
-/** Minimal shape of a FunctionDeclaration node's id at rule runtime. */
-type FnDeclNode = { id?: { name?: string } };
+import type { FnDeclNode } from '@/rules/types/fn-decl-node.type.ts';
+import type { FnNode } from '@/rules/types/fn-node.type.ts';
+import type { VarDeclParent } from '@/rules/types/var-decl-parent.type.ts';
 
-/** Minimal shape of a function node's return-type annotation at rule runtime. */
-type FnNode = { returnType?: { typeAnnotation?: { type?: string } } };
-
-/** Minimal shape of a VariableDeclarator parent node at rule runtime. */
-type VarDeclParent = { parent?: { id?: { name?: string } } };
-
+/** Returns true when `name` matches the React hook naming convention (`useX…`). */
 const isHookName = (name: string | undefined): boolean => {
   return typeof name === 'string' && /^use[A-Z]/.test(name);
 };

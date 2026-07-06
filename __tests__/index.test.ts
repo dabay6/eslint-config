@@ -3,13 +3,22 @@ import { describe, expect, test } from 'vitest';
 import hsp, { withTypescript } from '@/index.ts';
 
 describe('plugin index', () => {
-  test('default export exposes the three rules', () => {
-    expect(Object.keys(hsp.rules!)).toEqual(
-      expect.arrayContaining([
-        'no-exported-type-outside-type-file',
+  test('default export exposes all rules', () => {
+    expect(Object.keys(hsp.rules!).sort()).toEqual(
+      [
+        'descriptive-generic-name',
+        'dts-in-typings',
+        'named-hook-return-type',
         'no-inline-object-type',
+        'no-jsx-ternary',
+        'no-relative-parent-import',
+        'no-type-outside-type-file',
+        'no-type-suffix-in-name',
         'one-type-per-type-file',
-      ])
+        'require-jsdoc-internal',
+        'require-jsdoc-public',
+        'schema-one-per-file',
+      ].sort()
     );
   });
 

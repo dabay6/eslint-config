@@ -141,10 +141,13 @@ export const withTypescript = ({
         'hsp/descriptive-generic-name': 'error',
         'hsp/dts-in-typings': 'error',
         'hsp/named-hook-return-type': 'error',
-        'hsp/no-exported-type-outside-type-file': 'error',
         'hsp/no-inline-object-type': 'error',
+        'hsp/no-relative-parent-import': 'error',
+        'hsp/no-type-outside-type-file': 'error',
         'hsp/no-type-suffix-in-name': 'error',
         'hsp/one-type-per-type-file': 'error',
+        'hsp/require-jsdoc-internal': 'warn',
+        'hsp/require-jsdoc-public': 'error',
         'hsp/schema-one-per-file': 'error',
         // eslint-import-resolver-typescript v4 does not apply customConditions when
         // using TypeScript 6, so it cannot resolve workspace packages via the source
@@ -165,8 +168,10 @@ export const withTypescript = ({
       files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'],
       name: 'hsp/tests',
       rules: {
-        'hsp/no-exported-type-outside-type-file': 'off',
         'hsp/no-inline-object-type': 'off',
+        'hsp/no-type-outside-type-file': 'off',
+        'hsp/require-jsdoc-internal': 'off',
+        'hsp/require-jsdoc-public': 'off',
         'id-length': 'off',
         // Off in the shared tests block so `withReact` consumers (which register
         // the react-refresh plugin) get it disabled in test files; harmless for

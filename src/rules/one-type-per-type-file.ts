@@ -1,10 +1,6 @@
 import type { Rule } from 'eslint';
 
-/** Minimal shape of a TypeScript AST node as seen at rule runtime. */
-type TsAstNode = {
-  parent: TsAstNode | null;
-  type: string;
-};
+import type { TsAstNode } from '@/rules/types/ts-ast-node.type.ts';
 
 /**
  * A `.type.ts` file may declare at most one top-level type or interface

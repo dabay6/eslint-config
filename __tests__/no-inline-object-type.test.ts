@@ -66,6 +66,26 @@ ruleTester.run('no-inline-object-type', rule, {
       code: 'const r = x as readonly { id: string }[];',
       errors: [{ data: { position: 'a type assertion' }, messageId: 'inline' }],
     },
+    // Type annotation positions — variable, parameter, return type.
+    {
+      code: 'let parsed: { mcpServers: Record<string, unknown> };',
+      errors: [{ data: { position: 'a type annotation' }, messageId: 'inline' }],
+    },
+    {
+      code: 'function f(opts: { a: number }): void {}',
+      errors: [{ messageId: 'inline' }],
+    },
+    {
+      code: 'const g = (): { ok: boolean } => ({ ok: true });',
+      errors: [{ messageId: 'inline' }],
+    },
+    // Annotation with wrapper combinator — should still be flagged.
+    { code: 'function h(x: { a: string }): void {}', errors: [{ messageId: 'inline' }] },
+    // Class-field type annotation — value position, must be flagged.
+    {
+      code: 'class C { x: { a: number } }',
+      errors: [{ data: { position: 'a type annotation' }, messageId: 'inline' }],
+    },
   ],
   valid: [
     'const x = y as Foo;',
@@ -75,10 +95,23 @@ ruleTester.run('no-inline-object-type', rule, {
     'const p = y as Partial<User>;',
     'const loc = useLocation<LoginState>();',
     'const e = y as {};',
-    'function f(opts: { a: string }) { return opts.a; }',
-    // Declaration-position unions/arrays are out of scope (not assertions/generics).
+    // Named type references in annotation position — not inline literals.
+    'let m: Record<string, number>;',
+    'let a: Array<number>;',
+    'let p: Partial<Foo>;',
+    // Declaration-position unions/arrays of named types are out of scope.
     'type Msg = { kind: \'a\' } | { kind: \'b\' };',
     'type Rows = { id: string }[];',
-    'function g(): { a: string }[] { return []; }',
+    // Nested member shapes inside type/interface bodies — not in a value position.
+    'type T = { a: { b: number } };',
+    'interface I { a: { b: number } }',
+    // .d.ts files are exempt (tested via filename option).
+    {
+      code: 'declare const x: { id: string };',
+      filename: 'vendor.d.ts',
+    },
+    // TSFunctionType return position — type-level, not a value position.
+    'type F = () => { a: number };',
+    'type T = { fn: () => { a: number } };',
   ],
 });

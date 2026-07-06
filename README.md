@@ -65,19 +65,49 @@ Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-expor
 
 ## Custom rules
 
-HSP type-hygiene rules (namespaced `hsp/`), all enabled at `error` by the presets that include them:
+HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include them:
 
-| Rule | Wired in | What it enforces |
-|------|----------|------------------|
-| `no-inline-object-type` | `typescript` | No inline object type literals in casts / generic args |
-| `one-type-per-type-file` | `typescript` | A `*.type.ts` file declares at most one type |
-| `no-exported-type-outside-type-file` | `typescript` | Exported top-level types must live in a `*.type.ts` file |
-| `no-type-suffix-in-name` | `typescript` | Type/interface names must not end with the redundant `Type` suffix |
-| `dts-in-typings` | `typescript` | Ambient `.d.ts` files must live in a `typings/` directory |
-| `schema-one-per-file` | `typescript` | A `*.schema.ts` file declares at most one `…Schema` |
-| `named-hook-return-type` | `typescript` | A `useX` hook's return type must be a named type, not an inline literal |
-| `descriptive-generic-name` | `typescript` | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
-| `no-jsx-ternary` | `react` | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
+| Rule | Wired in | Severity | What it enforces |
+|------|----------|----------|------------------|
+| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
+| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file declares at most one type |
+| `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
+| `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
+| `require-jsdoc-public` | `typescript` | error | Exported functions and public class methods must have a JSDoc block comment |
+| `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions and private/protected class methods must have a JSDoc block comment |
+| `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
+| `dts-in-typings` | `typescript` | error | Ambient `.d.ts` files must live in a `typings/` directory |
+| `schema-one-per-file` | `typescript` | error | A `*.schema.ts` file declares at most one `…Schema` |
+| `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
+| `descriptive-generic-name` | `typescript` | error | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
+| `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
+
+### Test-file exemptions
+
+In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules are turned **off** automatically:
+`no-inline-object-type`, `no-type-outside-type-file`, `require-jsdoc-public`, `require-jsdoc-internal`.
+`no-relative-parent-import` remains **on** in test files.
+
+### Rule notes
+
+**`no-inline-object-type`** — extended in v3 to cover type annotation positions
+(variable types, parameter types, return types) in addition to casts and generic
+arguments. Exemptions for `Record<…>`, `Array<…>`, and `Partial<…>` still apply.
+
+**`no-type-outside-type-file`** — extended in v3 from exported-only to any
+top-level named type or interface. Renamed from `no-exported-type-outside-type-file`.
+`.d.ts` and `.props.ts` filenames are exempt.
+
+**`no-relative-parent-import`** — new in v3. Flags static `../` parent imports
+and re-exports. Dynamic `import('../…')` expressions are intentionally exempt as
+a bundler carve-out.
+
+**`require-jsdoc-public` / `require-jsdoc-internal`** — new in v3. "Documentable"
+covers: top-level `FunctionDeclaration`, class `MethodDefinition` of kind
+`method`/`constructor`, and `VariableDeclarator`/`PropertyDefinition` whose init
+is an arrow or function expression. Getters, setters, object-literal shorthand
+methods, and function overload signatures are exempt. `require-jsdoc-internal`
+is wired at `warn` (not `error`) to allow gradual adoption.
 
 `no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
 
