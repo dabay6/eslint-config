@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.0...eslint-config-v3.0.1) (2026-07-06)
+
+
+### Bug Fixes
+
+* **rules:** require-jsdoc sees JSDoc past disable comments + exempts constructors ([#25](https://github.com/HSP-Direct-LLC/eslint-config/issues/25)) ([e81b8a6](https://github.com/HSP-Direct-LLC/eslint-config/commit/e81b8a675088392f5fd68a43977944e616215e3b))
+
 ## [3.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v2.0.0...eslint-config-v3.0.0) (2026-07-06)
 
 
