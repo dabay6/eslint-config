@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v2.0.0...eslint-config-v3.0.0) (2026-07-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/HSP-Direct-LLC/eslint-config/issues/23))
+
+### Features
+
+* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/HSP-Direct-LLC/eslint-config/issues/23)) ([95f4e15](https://github.com/HSP-Direct-LLC/eslint-config/commit/95f4e150e854bb4cec76f95b4d437d597fca81a2))
+
 ## [2.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.1...eslint-config-v2.0.0) (2026-07-04)
 
 
