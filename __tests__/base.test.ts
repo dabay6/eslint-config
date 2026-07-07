@@ -89,4 +89,11 @@ describe('withBase', () => {
     expect(opts.min).toBe(2);
     expect(opts.exceptions).toEqual(['_', 'a', 'b', 'e', 'g', 'i', 'r']);
   });
+
+  test('warns on namespace imports (import-x/no-namespace)', () => {
+    const cfg = withBase();
+    const block = cfg.find((c) => { return c.name === 'enterprise/base' });
+
+    expect(block!.rules!['import-x/no-namespace']).toBe('warn');
+  });
 });

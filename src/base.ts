@@ -228,6 +228,7 @@ export const withBase = ({
             exactCount: true,
           },
         ],
+        'import-x/no-namespace': 'warn',
         'import-x/no-relative-packages': 'error',
         'new-cap': [
           'error',

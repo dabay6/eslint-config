@@ -122,6 +122,7 @@ export const withTypescript = ({
       rules: {
         // TYPESCRIPT
         '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
+        '@typescript-eslint/consistent-type-imports': 'error',
         // migrated to biome
         '@typescript-eslint/no-empty-function': 'off',
         '@typescript-eslint/no-explicit-any': 'off',
@@ -153,9 +154,10 @@ export const withTypescript = ({
           },
         ],
         '@typescript-eslint/no-useless-constructor': 'off',
+        '@typescript-eslint/prefer-enum-initializers': 'error',
         '@typescript-eslint/prefer-for-of': 'off',
         '@typescript-eslint/prefer-literal-enum-member': [
-          'off',
+          'error',
           {
             allowBitwiseExpressions: true,
           },

@@ -133,6 +133,17 @@ is wired at `warn` (not `error`) to allow gradual adoption.
 'hsp/descriptive-generic-name': ['error', { allow: ['T'], pattern: '^T[A-Z][A-Za-z]+$' }],
 ```
 
+### Enforced stock rules
+
+Beyond the custom `hsp/` rules above, the presets turn on these stock rules to enforce hsp-dev-os conventions that don't need a custom rule (not the full stock set — just the convention-enforcing additions worth calling out):
+
+| Rule | Wired in | Severity | Convention |
+|------|----------|----------|------------|
+| `@typescript-eslint/consistent-type-imports` | `typescript` | error | Type-only imports must use `import type` (autofixable) |
+| `@typescript-eslint/prefer-enum-initializers` | `typescript` | error | Enum members must have explicit initializers |
+| `@typescript-eslint/prefer-literal-enum-member` | `typescript` | error | Enum members must be literals (bitwise combinations of literals allowed) |
+| `import-x/no-namespace` | `base` | **warn** | Avoid namespace imports (`import * as ns`) |
+
 ## Using a formatter (Biome)
 
 If your project uses Biome for formatting, disable the

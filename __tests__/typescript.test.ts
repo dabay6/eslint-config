@@ -109,6 +109,18 @@ describe('withTypescript', () => {
     expect(cfg.some((c) => { return c.name === 'hsp/no-unsafe-off' })).toBe(false);
   });
 
+  test('enforces the tier-1 stock TS convention rules', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.name === 'hsp/typescript' });
+
+    expect(block!.rules!['@typescript-eslint/consistent-type-imports']).toBe('error');
+    expect(block!.rules!['@typescript-eslint/prefer-enum-initializers']).toBe('error');
+
+    const literalEnum = block!.rules!['@typescript-eslint/prefer-literal-enum-member'] as [string, unknown];
+
+    expect(literalEnum[0]).toBe('error');
+  });
+
   test('overrides can re-enable a rule the unsafe flag turned off (overrides wins last)', () => {
     const cfg = withTypescript({
       overrides: { '@typescript-eslint/no-unsafe-call': 'error' },
