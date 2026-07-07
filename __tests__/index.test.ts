@@ -23,8 +23,8 @@ describe('plugin index', () => {
   });
 
   test('configs.base is a getter that returns a config array', () => {
-    expect(Array.isArray(hsp.configs!.base)).toBe(true);
-    expect((hsp.configs!.base as unknown[]).length).toBeGreaterThan(0);
+    expect(Array.isArray(hsp.configs.base)).toBe(true);
+    expect(hsp.configs.base.length).toBeGreaterThan(0);
   });
 
   test('named factory exports are callable', () => {
@@ -32,7 +32,7 @@ describe('plugin index', () => {
   });
 
   test('configs.biomeCompat is a getter returning the biome-compat block', () => {
-    const cfg = hsp.configs!.biomeCompat as Array<{ name?: string; rules?: Record<string, unknown> }>;
+    const cfg = hsp.configs.biomeCompat;
 
     expect(Array.isArray(cfg)).toBe(true);
 
@@ -44,6 +44,39 @@ describe('plugin index', () => {
   });
 
   test('configs.biomeCompat returns a fresh array on each access', () => {
-    expect(hsp.configs!.biomeCompat).not.toBe(hsp.configs!.biomeCompat);
+    expect(hsp.configs.biomeCompat).not.toBe(hsp.configs.biomeCompat);
+  });
+
+  test('configs exposes named members (compile-time discoverability guard)', () => {
+    // Runtime proxy for the type-level guarantee: the known keys exist.
+    const keys = Object.keys(hsp.configs);
+
+    expect(keys).toEqual(
+      expect.arrayContaining(['base', 'biomeCompat', 'disableUnsafe', 'react', 'relaxTests', 'tailwind', 'typescript'])
+    );
+  });
+
+  test('configs.disableUnsafe is a getter turning the no-unsafe family off', () => {
+    const block = hsp.configs.disableUnsafe.find((c) => {
+      return c.name === 'hsp/disable-unsafe';
+    });
+
+    expect(block!.rules!['@typescript-eslint/no-unsafe-call']).toBe('off');
+  });
+
+  test('configs.disableUnsafe returns a fresh array on each access', () => {
+    expect(hsp.configs.disableUnsafe).not.toBe(hsp.configs.disableUnsafe);
+  });
+
+  test('configs.relaxTests is a getter scoped to test globs turning noisy rules off', () => {
+    const block = hsp.configs.relaxTests.find((c) => {
+      return c.name === 'hsp/relax-tests';
+    });
+
+    expect(block!.rules!['id-length']).toBe('off');
+  });
+
+  test('configs.relaxTests returns a fresh array on each access', () => {
+    expect(hsp.configs.relaxTests).not.toBe(hsp.configs.relaxTests);
   });
 });

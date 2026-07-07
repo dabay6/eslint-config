@@ -2,7 +2,10 @@ import { ESLint } from 'eslint';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
+import { NO_UNSAFE_RULES } from '@/no-unsafe.ts';
 import { withTypescript } from '@/typescript.ts';
+
+import { expectFinalOverridesBlock, expectFormatterStylisticOff } from './test-utils.ts';
 
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 const SCRIPTS_ROOT = fileURLToPath(new URL('./fixtures/ts-scripts', import.meta.url));
@@ -80,9 +83,58 @@ describe('withTypescript', () => {
   });
 
   test('formatter "biome" disables formatter-owned stylistic rules', () => {
-    const cfg = withTypescript({ formatter: 'biome', tsconfigRootDir: ROOT });
+    expectFormatterStylisticOff(withTypescript({ formatter: 'biome', tsconfigRootDir: ROOT }));
+  });
 
-    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(true);
-    expect(cfg.some((c) => { return c.rules?.['@stylistic/quotes'] === 'off' })).toBe(true);
+  test('overrides is the final block in withTypescript (owned once, last-wins)', () => {
+    const cfg = withTypescript({ overrides: { 'id-length': 'off' }, tsconfigRootDir: ROOT });
+
+    // expectFinalOverridesBlock also asserts exactly one hsp/overrides block, so
+    // the inner withBase call must not re-append its own — withTypescript owns it.
+    expectFinalOverridesBlock(cfg, 'id-length', 'off');
+  });
+
+  test('unsafe:false disables the no-unsafe-* family', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT, unsafe: false });
+    const offAll = NO_UNSAFE_RULES.every((rule) => {
+      return cfg.some((c) => { return c.rules?.[rule] === 'off' });
+    });
+
+    expect(offAll).toBe(true);
+  });
+
+  test('unsafe defaults to on (no hsp/no-unsafe-off block)', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT });
+
+    expect(cfg.some((c) => { return c.name === 'hsp/no-unsafe-off' })).toBe(false);
+  });
+
+  test('overrides can re-enable a rule the unsafe flag turned off (overrides wins last)', () => {
+    const cfg = withTypescript({
+      overrides: { '@typescript-eslint/no-unsafe-call': 'error' },
+      tsconfigRootDir: ROOT,
+      unsafe: false,
+    });
+
+    expectFinalOverridesBlock(cfg, '@typescript-eslint/no-unsafe-call', 'error');
+  });
+
+  test('testFiles extends the hsp/tests block globs and off-rules', () => {
+    const cfg = withTypescript({ testFiles: { globs: ['**/*.spec.ts'], off: ['no-console'] }, tsconfigRootDir: ROOT });
+    const testsBlock = cfg.find((c) => { return c.name === 'hsp/tests' });
+
+    expect(testsBlock!.files).toEqual(expect.arrayContaining(['**/*.spec.ts']));
+    // Default globs are preserved alongside the extra ones.
+    expect(testsBlock!.files).toEqual(expect.arrayContaining(['**/*.test.{ts,tsx}']));
+    expect(testsBlock!.rules!['no-console']).toBe('off');
+    // Default test off-rules are preserved alongside the extra ones.
+    expect(testsBlock!.rules!['id-length']).toBe('off');
+  });
+
+  test('without testFiles, the hsp/tests block keeps the default globs', () => {
+    const cfg = withTypescript({ tsconfigRootDir: ROOT });
+    const testsBlock = cfg.find((c) => { return c.name === 'hsp/tests' });
+
+    expect(testsBlock!.files).toEqual(['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}']);
   });
 });

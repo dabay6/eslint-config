@@ -58,6 +58,18 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
 
+### Appended blocks
+
+Zero-config blocks you spread **after** a preset (flat-config is last-wins) to opt into a fixed adjustment without switching to the factory form. Each is also available as a named export (e.g. `import { disableUnsafe } from '@hsp-direct-llc/eslint-config'`), and each has a factory-option equivalent for factory consumers.
+
+| Block | Spread after a preset to… | Factory equivalent |
+|-------|---------------------------|--------------------|
+| `hsp.configs.biomeCompat` | disable the `@stylistic/*` rules a formatter (Biome) owns | `formatter: 'biome'` |
+| `hsp.configs.disableUnsafe` | turn the `@typescript-eslint/no-unsafe-*` family off | `unsafe: false` |
+| `hsp.configs.relaxTests` | turn test-noisy rules (`id-length`, `no-unsafe-*`) off in test files | `testFiles: { off: [...] }` |
+
+See [Per-consumer configuration](#per-consumer-configuration) for the factory options and [Using a formatter (Biome)](#using-a-formatter-biome) for `biomeCompat`. Every `hsp.configs.*` getter returns a **fresh array** on each access, so spreading a block into multiple configs never risks cross-config mutation.
+
 > **Note (v2.0.0):** `eslint-plugin-jest-dom` rules are **not included** in the
 > `react` preset. The plugin has no ESLint 10 release (upstream merged support
 > Feb 2026 but has not published it). jest-dom rules will be restored in a
@@ -152,3 +164,109 @@ not formatter-owned (`@stylistic/spaced-comment`,
 `@stylistic/padding-line-between-statements`,
 `@stylistic/lines-between-class-members`, `@stylistic/no-floating-decimal`) stay
 enabled.
+
+## Per-consumer configuration
+
+The factories (`withBase` / `withTypescript` / `withReact`) accept typed,
+JSDoc'd options so a project can tune the shared config without abandoning the
+shared presets. All options are optional and backward-compatible — the defaults
+preserve current behavior. The `hsp.configs.*` presets are themselves
+discoverable: they autocomplete with their documentation in your editor.
+
+### `overrides` — arbitrary rule-severity changes
+
+The universal, typed escape hatch. A rules map merged as the **final** config
+block (`hsp/overrides`), so it wins last (flat-config is last-wins):
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({
+  overrides: {
+    'id-length': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'warn',
+  },
+});
+```
+
+The factory you call owns the final block, so `overrides` always lands strictly
+last — after every other block (including `withReact`'s `componentLibrary`
+block).
+
+**Preset (one-liner) consumers** who need a one-off tweak just append a native
+flat-config block after the spread (also last-wins), rather than switching to the
+factory form:
+
+```js
+import hsp from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...hsp.configs.typescript,
+  { name: 'my-project/overrides', rules: { 'id-length': 'off' } },
+];
+```
+
+### `idLength` — tune the `id-length` rule
+
+`exceptions` are concatenated onto the defaults
+(`['_', 'a', 'b', 'e', 'g', 'i', 'r']`); `min` overrides the default of `2`:
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({
+  idLength: { exceptions: ['x', 'y', 'z'], min: 3 },
+});
+```
+
+### `unsafe` — the `no-unsafe-*` family toggle
+
+`@typescript-eslint`'s `no-unsafe-*` family (argument, assignment, call,
+member-access, return) can be noisy in projects that lean on `any` at trust
+boundaries. Turn the whole family off with one flag (defaults to `true`):
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({ unsafe: false });
+```
+
+**Preset consumers** — spread the equivalent `disableUnsafe` block after the
+preset (last-wins):
+
+```js
+import hsp from '@hsp-direct-llc/eslint-config';
+
+export default [...hsp.configs.typescript, ...hsp.configs.disableUnsafe];
+```
+
+Both drive off the same canonical rule list, so they never drift apart. Because
+the option's block is placed before `overrides`, you can still re-enable an
+individual rule via `overrides`.
+
+### `testFiles` — extend the test-file exemptions
+
+Add extra test-file `globs` (appended to the defaults —
+`**/__tests__/**/*.{ts,tsx}`, `**/*.test.{ts,tsx}`, `**/*.e2e.{ts,tsx}`) and
+extra rule names to turn `off` in test files:
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({
+  testFiles: {
+    globs: ['**/*.spec.ts'],
+    off: ['@typescript-eslint/no-magic-numbers'],
+  },
+});
+```
+
+**Preset consumers** — spread the zero-config `relaxTests` block after the
+preset. It is scoped to the default test globs and turns off a fixed set of
+rules that are noisy in tests (`id-length` and the `no-unsafe-*` family):
+
+```js
+import hsp from '@hsp-direct-llc/eslint-config';
+
+export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
+```

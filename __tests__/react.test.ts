@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest';
 
 import { withReact } from '@/react.ts';
 
+import { expectFinalOverridesBlock, expectFormatterStylisticOff } from './test-utils.ts';
+
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 
 describe('withReact', () => {
@@ -46,9 +48,12 @@ describe('withReact', () => {
   });
 
   test('formatter "biome" disables formatter-owned stylistic rules', () => {
-    const cfg = withReact({ formatter: 'biome', tsconfigRootDir: ROOT });
+    expectFormatterStylisticOff(withReact({ formatter: 'biome', tsconfigRootDir: ROOT }));
+  });
 
-    expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(true);
-    expect(cfg.some((c) => { return c.rules?.['@stylistic/quotes'] === 'off' })).toBe(true);
+  test('overrides is the final block, even after the componentLibrary block', () => {
+    const cfg = withReact({ componentLibrary: true, overrides: { 'id-length': 'off' }, tsconfigRootDir: ROOT });
+
+    expectFinalOverridesBlock(cfg, 'id-length', 'off');
   });
 });

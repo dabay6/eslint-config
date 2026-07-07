@@ -1,5 +1,12 @@
 # Per-consumer configurability Implementation Plan
 
+> **Status: COMPLETED (2026-07-07).** All three slices were implemented on branch
+> `feat/per-consumer-configurability` (base `main` @ 3.0.1, after #7/#10/#12 all
+> merged). The `overrides`/`idLength`/`unsafe`/`testFiles` factory options, the
+> `disableUnsafe`/`relaxTests` appended blocks, and the discoverable typed
+> `configs` (via the `HspPlugin` type) all shipped with tests, README docs, and a
+> green build/typecheck/test/lint gate.
+>
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
 > **Note:** This plan is the deliverable of issue #11 (design + plan; no code under #11). It is authored for a **future** implementation effort and is deliberately sliced into three independently-shippable phases (Slice 1/2/3). Each slice can be its own branch/PR. Do not start execution as part of #11.

@@ -3,7 +3,7 @@
 - **Date:** 2026-07-03
 - **Repo:** `HSP-Direct-LLC/eslint-config`
 - **Issue:** #11 — Brainstorm: make the factory/preset configs more configurable per-consumer
-- **Status:** proposed — approved in the #11 brainstorm, pending PR review/merge. This issue's deliverable is this doc + an implementation plan; no code lands under #11 (implementation is follow-up work, sliceable).
+- **Status:** implemented (2026-07-07). Design approved in the #11 brainstorm; the deliverable of #11 was this doc + the implementation plan (`docs/plans/2026-07-03-per-consumer-configurability.md`). The follow-up implementation (all three slices — `overrides`/`idLength`/`unsafe`/`testFiles` options plus the `disableUnsafe`/`relaxTests` blocks and the discoverable typed `configs`) has since shipped.
 
 ## Problem
 

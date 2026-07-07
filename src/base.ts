@@ -10,6 +10,9 @@ import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 import { biomeCompat } from './biome-compat.ts';
 
+/** Default single-character identifiers exempt from the `id-length` rule. */
+const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
+
 /**
  * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,
  * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
@@ -18,7 +21,13 @@ import { biomeCompat } from './biome-compat.ts';
  * @param options - Optional internal patterns, named import groups, and formatter.
  * @returns A typescript-eslint flat-config array.
  */
-export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }: WithBaseOptions = {}) => {
+export const withBase = ({
+  formatter,
+  idLength,
+  internalPatterns = [],
+  namedGroups = [],
+  overrides,
+}: WithBaseOptions = {}) => {
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
@@ -207,8 +216,8 @@ export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }:
         'id-length': [
           'error',
           {
-            exceptions: ['_', 'a', 'b', 'e', 'g', 'i', 'r'],
-            min: 2,
+            exceptions: [...DEFAULT_ID_LENGTH_EXCEPTIONS, ...(idLength?.exceptions ?? [])],
+            min: idLength?.min ?? 2,
           },
         ],
         'import-x/newline-after-import': [
@@ -438,6 +447,8 @@ export const withBase = ({ formatter, internalPatterns = [], namedGroups = [] }:
         'unicorn/throw-new-error': 'off',
       },
     },
-    ...(formatter === 'biome' ? biomeCompat : [])
+    ...(formatter === 'biome' ? biomeCompat : []),
+    // Final block, appended strictly last so consumer overrides win (last-wins).
+    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
   );
 };

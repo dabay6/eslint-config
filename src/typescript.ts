@@ -9,7 +9,22 @@ import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
 import type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 
 import { withBase } from './base.ts';
+import { NO_UNSAFE_RULES } from './no-unsafe.ts';
 import { hspPlugin } from './plugin.ts';
+import { TEST_GLOBS } from './test-globs.ts';
+
+/** Config block turning the `no-unsafe-*` family off (spread when `unsafe: false`). */
+// tsEslint.config() is deprecated in favour of ESLint core's defineConfig(); see
+// the note on the main return below. The runtime behavior is identical.
+// eslint-disable-next-line @typescript-eslint/no-deprecated
+const noUnsafeOff = tsEslint.config({
+  name: 'hsp/no-unsafe-off',
+  rules: Object.fromEntries(
+    NO_UNSAFE_RULES.map((rule) => {
+      return [rule, 'off'] as const;
+    })
+  ),
+});
 
 /**
  * Build the HSP TypeScript ESLint flat-config: the base config plus
@@ -22,10 +37,20 @@ import { hspPlugin } from './plugin.ts';
  */
 export const withTypescript = ({
   formatter,
+  idLength,
   internalPatterns = [],
   namedGroups = [],
+  overrides,
+  testFiles,
   tsconfigRootDir = process.cwd(),
+  unsafe = true,
 }: WithTypescriptOptions = {}) => {
+  const testFileGlobs = [...TEST_GLOBS, ...(testFiles?.globs ?? [])];
+  const testFileOff = Object.fromEntries(
+    (testFiles?.off ?? []).map((rule) => {
+      return [rule, 'off'] as const;
+    })
+  );
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
   // read tsconfig to get path aliases
   const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
@@ -50,7 +75,12 @@ export const withTypescript = ({
   }
 
   const baseConfig = [
-    ...withBase({ formatter, internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'], namedGroups }),
+    ...withBase({
+      formatter,
+      idLength,
+      internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'],
+      namedGroups,
+    }),
   ];
 
   // tsEslint.config() is deprecated in favour of ESLint core's defineConfig(), but
@@ -165,7 +195,7 @@ export const withTypescript = ({
       },
     },
     {
-      files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'],
+      files: testFileGlobs,
       name: 'hsp/tests',
       rules: {
         'hsp/no-inline-object-type': 'off',
@@ -178,7 +208,16 @@ export const withTypescript = ({
         // `withTypescript`-only consumers where the plugin isn't registered.
         'react-refresh/only-export-components': 'off',
         'unicorn/no-empty-file': 'off',
+        // Consumer-supplied extra test-file exemptions (last so they win).
+        ...testFileOff,
       },
-    }
+    },
+    // Turn the no-unsafe-* family off when opted out. Placed before the final
+    // overrides block so a consumer can still re-enable an individual rule via
+    // `overrides` (last-wins).
+    ...(unsafe ? [] : noUnsafeOff),
+    // Final block: withTypescript owns `hsp/overrides` (overrides is not passed
+    // down to withBase), so it lands strictly last and wins.
+    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
   );
 };
