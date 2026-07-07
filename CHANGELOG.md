@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.1...eslint-config-v3.1.0) (2026-07-07)
+
+
+### Features
+
+* **config:** per-consumer configurability — implement [#11](https://github.com/HSP-Direct-LLC/eslint-config/issues/11) design ([#27](https://github.com/HSP-Direct-LLC/eslint-config/issues/27)) ([5f7d860](https://github.com/HSP-Direct-LLC/eslint-config/commit/5f7d860f76df8fd6bb79e57a20949820eb96a0e7))
+
 ## [3.0.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.0...eslint-config-v3.0.1) (2026-07-06)
 
 
