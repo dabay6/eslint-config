@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.1.0...eslint-config-v3.2.0) (2026-07-07)
+
+
+### Features
+
+* **config:** enforce tier-1 stock convention rules ([#35](https://github.com/HSP-Direct-LLC/eslint-config/issues/35)) ([5d86872](https://github.com/HSP-Direct-LLC/eslint-config/commit/5d86872e773efe05db36a0843ded84f55ef8afd2))
+
 ## [3.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.1...eslint-config-v3.1.0) (2026-07-07)
 
 
