@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.2.0...eslint-config-v3.3.0) (2026-07-08)
+
+
+### Features
+
+* **config:** architectural boundaries — withArchitecture + withModularity (Phase 1) ([#40](https://github.com/HSP-Direct-LLC/eslint-config/issues/40)) ([cf4b986](https://github.com/HSP-Direct-LLC/eslint-config/commit/cf4b986ad8f35a43e5e22a027ae1996a29a0768f))
+
 ## [3.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.1.0...eslint-config-v3.2.0) (2026-07-07)
 
 
