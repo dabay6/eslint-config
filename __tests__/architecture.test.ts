@@ -1,0 +1,110 @@
+import { describe, expect, test } from 'vitest';
+
+import { HSP_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
+
+type Element = { capture?: string[]; mode?: string; pattern: string[]; type: string };
+type Rule = { allow: Array<{ to: Selector }>; from: Selector[] };
+type Selector = { captured?: Record<string, string>; type: string };
+
+const elementsOf = (cfg: ReturnType<typeof withArchitecture>) => {
+  const block = cfg.find((c) => { return c.name === 'hsp/architecture' })!;
+
+  return block.settings!['boundaries/elements'] as Element[];
+};
+
+const rulesOf = (cfg: ReturnType<typeof withArchitecture>) => {
+  const block = cfg.find((c) => { return c.name === 'hsp/architecture' })!;
+  const dependencies = block.rules!['boundaries/dependencies'] as ['error', { rules: Rule[] }];
+
+  return dependencies[1].rules;
+};
+
+describe('withArchitecture generator', () => {
+  test('prefixes layer paths with src, sets file mode, and captures folder name', () => {
+    const cfg = withArchitecture({ layers: { feature: { path: 'features/(*)/*' } }, rootDir: '/r' });
+    const feature = elementsOf(cfg).find((e) => { return e.type === 'feature' })!;
+
+    expect(feature.pattern).toEqual(['src/features/(*)/*']);
+    expect(feature.mode).toBe('file');
+    expect(feature.capture).toEqual(['name']);
+  });
+
+  test('canImport becomes { to: { type } } allow entries', () => {
+    const cfg = withArchitecture({
+      layers: { hooks: { canImport: ['store', 'global'], path: 'hooks/**' } },
+      rootDir: '/r',
+    });
+    const fromHooks = rulesOf(cfg).find((r) => { return r.from[0].type === 'hooks' })!;
+
+    expect(fromHooks.allow).toContainEqual({ to: { type: 'store' } });
+    expect(fromHooks.allow).toContainEqual({ to: { type: 'global' } });
+  });
+
+  test('encapsulated adds a <layer>-internal element and root<->internal captured rules', () => {
+    const cfg = withArchitecture({
+      layers: { feature: { canImport: ['global'], encapsulated: true, path: 'features/(*)/*' } },
+      rootDir: '/r',
+    });
+    const internal = elementsOf(cfg).find((e) => { return e.type === 'feature-internal' })!;
+
+    expect(internal.pattern).toEqual(['src/features/(*)/(*)/**']);
+    expect(internal.capture).toEqual(['feature', 'folder']);
+
+    const fromFeature = rulesOf(cfg).find((r) => { return r.from[0].type === 'feature' })!;
+
+    expect(fromFeature.allow).toContainEqual({
+      to: { captured: { feature: '{{ from.captured.name }}' }, type: 'feature-internal' },
+    });
+
+    const fromInternal = rulesOf(cfg).find((r) => { return r.from[0].type === 'feature-internal' })!;
+
+    expect(fromInternal.allow).toContainEqual({
+      to: { captured: { name: '{{ from.captured.feature }}' }, type: 'feature' },
+    });
+    expect(fromInternal.allow).toContainEqual({
+      to: { captured: { feature: '{{ from.captured.feature }}' }, type: 'feature-internal' },
+    });
+  });
+
+  test('siblings adds a same-name captured self-allow', () => {
+    const cfg = withArchitecture({
+      layers: { feature: { path: 'features/(*)/*', siblings: true } },
+      rootDir: '/r',
+    });
+    const fromFeature = rulesOf(cfg).find((r) => { return r.from[0].type === 'feature' })!;
+
+    expect(fromFeature.allow).toContainEqual({
+      to: { captured: { name: '{{ from.captured.name }}' }, type: 'feature' },
+    });
+  });
+
+  test('HSP_ARCHITECTURE_LAYERS covers the standard React layers', () => {
+    expect(Object.keys(HSP_ARCHITECTURE_LAYERS).sort()).toEqual(
+      ['app', 'component', 'context', 'feature', 'global', 'hooks', 'store'].sort()
+    );
+  });
+
+  test('defaults layers to HSP_ARCHITECTURE_LAYERS', () => {
+    const cfg = withArchitecture({ rootDir: '/r' });
+
+    expect(elementsOf(cfg).some((e) => { return e.type === 'feature' })).toBe(true);
+  });
+
+  test('throws when a path has more than one capture group', () => {
+    expect(() => {
+      return withArchitecture({ layers: { x: { path: 'x/(*)/(*)/*' } }, rootDir: '/r' });
+    }).toThrow(/capture groups/);
+  });
+
+  test('throws when an encapsulated layer path does not end with /*', () => {
+    expect(() => {
+      return withArchitecture({ layers: { x: { encapsulated: true, path: 'x/(*)/**' } }, rootDir: '/r' });
+    }).toThrow(/end with/);
+  });
+
+  test('throws when siblings/encapsulated is used without a capture group', () => {
+    expect(() => {
+      return withArchitecture({ layers: { x: { path: 'x/**', siblings: true } }, rootDir: '/r' });
+    }).toThrow(/exactly one/);
+  });
+});

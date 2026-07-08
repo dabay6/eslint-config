@@ -14,5 +14,6 @@
     "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "__tests__", "*.ts", "*.mjs"]
+  "include": ["src", "__tests__", "*.ts", "*.mjs"],
+  "exclude": ["__tests__/fixtures"]
 }

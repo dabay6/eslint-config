@@ -281,3 +281,70 @@ import hsp from '@hsp-direct-llc/eslint-config';
 
 export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
 ```
+
+## Architectural boundaries
+
+Enforce architectural import rules by spreading a boundaries block after a
+preset. Both factories wrap [`eslint-plugin-boundaries`](https://github.com/javierbrea/eslint-plugin-boundaries)
+and take a `rootDir` (usually `import.meta.dirname`) to anchor path matching when
+ESLint runs from a monorepo root.
+
+### `withArchitecture` — layered React-app graph
+
+```js
+import { withReact, withArchitecture } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...withReact({ tsconfigRootDir: import.meta.dirname }),
+  ...withArchitecture({ rootDir: import.meta.dirname }),
+];
+```
+
+`layers` defaults to the exported `HSP_ARCHITECTURE_LAYERS` (app / feature /
+component / context / hooks / store / global). Each layer is a `LayerSpec`:
+
+| Field | Meaning |
+|-------|---------|
+| `path` | micromatch pattern(s) under `src`; capture groups `(*)` allowed |
+| `canImport` | layer names whose **public root** this layer may import (list a layer's own name to allow importing any peer's root) |
+| `siblings` | same-capture top-level files may import each other (for isolated layers) |
+| `encapsulated` | generate a `<layer>-internal` element: the root and its own internals may reference each other, but outside layers cannot reach the internals |
+
+Pass a custom `layers` map for a non-standard layout, or extend the standard one:
+
+```js
+import { withArchitecture, HSP_ARCHITECTURE_LAYERS } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...withArchitecture({
+    rootDir: import.meta.dirname,
+    layers: {
+      ...HSP_ARCHITECTURE_LAYERS,
+      widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] },
+    },
+  }),
+];
+```
+
+### `withModularity` — plain-TS folder encapsulation
+
+```js
+import { withTypescript, withModularity } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...withTypescript({ tsconfigRootDir: import.meta.dirname }),
+  ...withModularity({ rootDir: import.meta.dirname }),
+];
+```
+
+Every top-level `src` folder is an encapsulated module — its public root
+(`src/<folder>/*`, incl. `index.ts`) is importable by any folder, but its
+sub-folders are private to it. Two folders are special:
+
+| Element | Pattern | May import | May be imported by |
+|---------|---------|------------|--------------------|
+| `types` | `src/types/*` | only `types` | everyone |
+| `types-internal` | `src/types/(*)/**` | only `types` | only `types` |
+| `typings` | `src/typings/**` | any public root + `types` | no one |
+| `module` | `src/(*)/*` | any module root, `types`, own internals | anyone |
+| `module-internal` | `src/(*)/(*)/**` | any module root, `types`, own siblings | only its own module |

@@ -1,7 +1,26 @@
+import { ESLint } from 'eslint';
 import { expect } from 'vitest';
 
 type ConfigBlock = { files?: unknown; name?: string; rules?: Record<string, unknown> };
 type RuleTuple = ['error', Record<string, unknown>];
+
+/**
+ * Run ESLint over `relPath` (relative to `rootDir`) with the given flat
+ * `overrideConfig` and return only the `boundaries/*` messages — the shared
+ * harness for the architecture / modularity / characterization behavior tests.
+ */
+export const lintBoundaries = async (
+  rootDir: string,
+  overrideConfig: ESLint.Options['overrideConfig'],
+  relPath: string
+) => {
+  const eslint = new ESLint({ cwd: rootDir, overrideConfig, overrideConfigFile: true });
+  const [result] = await eslint.lintFiles([relPath]);
+
+  return result.messages.filter((m) => {
+    return String(m.ruleId).startsWith('boundaries/');
+  });
+};
 
 /** Return the options object (element `[1]`) of the first block that defines `ruleName`. */
 export const getRuleOptions = (cfg: ConfigBlock[], ruleName: string) => {

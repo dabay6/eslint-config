@@ -79,4 +79,12 @@ describe('plugin index', () => {
   test('configs.relaxTests returns a fresh array on each access', () => {
     expect(hsp.configs.relaxTests).not.toBe(hsp.configs.relaxTests);
   });
+
+  test('exposes the architectural-boundaries factories', async () => {
+    const mod = await import('@/index.ts');
+
+    expect(typeof mod.withArchitecture).toBe('function');
+    expect(typeof mod.withModularity).toBe('function');
+    expect(typeof mod.HSP_ARCHITECTURE_LAYERS).toBe('object');
+  });
 });
