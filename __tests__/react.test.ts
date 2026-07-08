@@ -3,19 +3,23 @@ import { describe, expect, test } from 'vitest';
 
 import { withReact } from '@/react.ts';
 
-import { expectFinalOverridesBlock, expectFormatterStylisticOff } from './test-utils.ts';
+import {
+  expectFinalOverridesBlock,
+  expectFormatterStylisticOff,
+  getRuleOptions,
+  getSortImportGroupNames,
+} from './test-utils.ts';
 
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 
 describe('withReact', () => {
   test('contributes react/react-related as leading import groups', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['perfectionist/sort-imports'] });
-    const opts = (block!.rules!['perfectionist/sort-imports'] as ['error', Record<string, unknown>])[1];
-    const names = (opts.customGroups as Array<{ groupName: string }>).map((g) => { return g.groupName });
+    const names = getSortImportGroupNames(cfg);
 
     expect(names).toContain('react');
     expect(names).toContain('react-related');
+    const opts = getRuleOptions(cfg, 'perfectionist/sort-imports');
     const flat = (opts.groups as Array<string[] | string>).flat();
 
     expect(flat.indexOf('react')).toBeLessThan(flat.indexOf('external'));

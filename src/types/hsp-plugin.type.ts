@@ -2,7 +2,9 @@ import type { ESLint } from 'eslint';
 
 import type { withBase } from '@/base.ts';
 import type { createBiomeCompat } from '@/biome-compat.ts';
+import type { withInk } from '@/ink.ts';
 import type { createDisableUnsafe } from '@/no-unsafe.ts';
+import type { withPreact } from '@/preact.ts';
 import type { withReact } from '@/react.ts';
 import type { createRelaxTests } from '@/relax-tests.ts';
 import type { withTailwind } from '@/tailwind.ts';
@@ -23,6 +25,10 @@ export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
     biomeCompat: ReturnType<typeof createBiomeCompat>;
     /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
     disableUnsafe: ReturnType<typeof createDisableUnsafe>;
+    /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
+    ink: ReturnType<typeof withInk>;
+    /** Extends `typescript` for Preact: shared JSX rules + DOM testing-library + fast-refresh hygiene. */
+    preact: ReturnType<typeof withPreact>;
     /** Extends `typescript` with React, jest-dom, and testing-library rules. */
     react: ReturnType<typeof withReact>;
     /** Turns a fixed set of test-noisy rules off, scoped to test files. Spread after a preset. */

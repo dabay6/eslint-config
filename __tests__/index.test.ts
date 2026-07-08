@@ -52,7 +52,17 @@ describe('plugin index', () => {
     const keys = Object.keys(hsp.configs);
 
     expect(keys).toEqual(
-      expect.arrayContaining(['base', 'biomeCompat', 'disableUnsafe', 'react', 'relaxTests', 'tailwind', 'typescript'])
+      expect.arrayContaining([
+        'base',
+        'biomeCompat',
+        'disableUnsafe',
+        'ink',
+        'preact',
+        'react',
+        'relaxTests',
+        'tailwind',
+        'typescript',
+      ])
     );
   });
 
@@ -78,6 +88,20 @@ describe('plugin index', () => {
 
   test('configs.relaxTests returns a fresh array on each access', () => {
     expect(hsp.configs.relaxTests).not.toBe(hsp.configs.relaxTests);
+  });
+
+  test('exposes withInk and configs.ink', async () => {
+    const mod = await import('@/index.ts');
+
+    expect(typeof mod.withInk).toBe('function');
+    expect(hsp.configs.ink.some((c) => { return c.rules?.['hsp/no-jsx-ternary'] === 'error' })).toBe(true);
+  });
+
+  test('exposes withPreact and configs.preact', async () => {
+    const mod = await import('@/index.ts');
+
+    expect(typeof mod.withPreact).toBe('function');
+    expect(hsp.configs.preact.some((c) => { return c.name === 'hsp/testing-library-dom-tests-only' })).toBe(true);
   });
 
   test('exposes the architectural-boundaries factories', async () => {

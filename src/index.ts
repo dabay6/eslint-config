@@ -2,8 +2,10 @@ import type { HspPlugin } from './types/hsp-plugin.type.ts';
 
 import { withBase } from './base.ts';
 import { createBiomeCompat } from './biome-compat.ts';
+import { withInk } from './ink.ts';
 import { createDisableUnsafe } from './no-unsafe.ts';
 import { hspPlugin } from './plugin.ts';
+import { withPreact } from './preact.ts';
 import { withReact } from './react.ts';
 import { createRelaxTests } from './relax-tests.ts';
 import { withTailwind } from './tailwind.ts';
@@ -12,8 +14,10 @@ import { withTypescript } from './typescript.ts';
 export { HSP_ARCHITECTURE_LAYERS, withArchitecture } from './architecture.ts';
 export { withBase } from './base.ts';
 export { BIOME_OWNED_STYLISTIC_RULES, biomeCompat } from './biome-compat.ts';
+export { withInk } from './ink.ts';
 export { withModularity } from './modularity.ts';
 export { disableUnsafe, NO_UNSAFE_RULES } from './no-unsafe.ts';
+export { withPreact } from './preact.ts';
 export { withReact } from './react.ts';
 export { relaxTests } from './relax-tests.ts';
 export { withTailwind } from './tailwind.ts';
@@ -21,7 +25,9 @@ export type { LayerSpec } from './types/layer-spec.type.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';
 export type { WithArchitectureOptions } from './types/with-architecture-options.type.ts';
 export type { WithBaseOptions } from './types/with-base-options.type.ts';
+export type { WithInkOptions } from './types/with-ink-options.type.ts';
 export type { WithModularityOptions } from './types/with-modularity-options.type.ts';
+export type { WithPreactOptions } from './types/with-preact-options.type.ts';
 export type { WithReactOptions } from './types/with-react-options.type.ts';
 export type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 export { withTypescript } from './typescript.ts';
@@ -43,6 +49,14 @@ const configs = {
   /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
   get disableUnsafe() {
     return createDisableUnsafe();
+  },
+  /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
+  get ink() {
+    return withInk();
+  },
+  /** Extends `typescript` for Preact: shared JSX rules + DOM testing-library + fast-refresh hygiene. */
+  get preact() {
+    return withPreact();
   },
   /** Extends `typescript` with React, jest-dom, and testing-library rules. */
   get react() {

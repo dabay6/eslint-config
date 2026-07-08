@@ -4,12 +4,20 @@ import { expect } from 'vitest';
 type ConfigBlock = { files?: unknown; name?: string; rules?: Record<string, unknown> };
 type RuleTuple = ['error', Record<string, unknown>];
 
-/**
- * Run ESLint over `relPath` (relative to `rootDir`) with the given flat
- * `overrideConfig` and return only the `boundaries/*` messages — the shared
- * harness for the architecture / modularity / characterization behavior tests.
- */
-export const lintBoundaries = async (
+/** The `customGroups` group names from a config's `perfectionist/sort-imports` block (import-hoisting assertions). */
+export const getSortImportGroupNames = (cfg: ConfigBlock[]): string[] => {
+  const block = cfg.find((c) => {
+    return c.rules?.['perfectionist/sort-imports'];
+  });
+  const options = (block!.rules!['perfectionist/sort-imports'] as RuleTuple)[1];
+
+  return (options.customGroups as Array<{ groupName: string }>).map((g) => {
+    return g.groupName;
+  });
+};
+
+/** Run ESLint over `relPath` (relative to `rootDir`) with `overrideConfig` and return all messages. */
+export const lintFixture = async (
   rootDir: string,
   overrideConfig: ESLint.Options['overrideConfig'],
   relPath: string
@@ -17,7 +25,21 @@ export const lintBoundaries = async (
   const eslint = new ESLint({ cwd: rootDir, overrideConfig, overrideConfigFile: true });
   const [result] = await eslint.lintFiles([relPath]);
 
-  return result.messages.filter((m) => {
+  return result.messages;
+};
+
+/**
+ * Run ESLint over `relPath` and return only the `boundaries/*` messages — the
+ * shared harness for the architecture / modularity / characterization tests.
+ */
+export const lintBoundaries = async (
+  rootDir: string,
+  overrideConfig: ESLint.Options['overrideConfig'],
+  relPath: string
+) => {
+  const messages = await lintFixture(rootDir, overrideConfig, relPath);
+
+  return messages.filter((m) => {
     return String(m.ruleId).startsWith('boundaries/');
   });
 };

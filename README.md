@@ -54,9 +54,40 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 | `hsp.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
 | `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the HSP custom rules |
 | `hsp.configs.react` | Extends `typescript` with React and testing-library rules |
+| `hsp.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
+| `hsp.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
+
+### JSX presets: React, Ink, Preact
+
+`withReact`, `withInk`, and `withPreact` all share one set of JSX hygiene rules
+(the `@stylistic/jsx-*` rules, `hsp/no-jsx-ternary`, and
+`perfectionist/sort-jsx-props`), then add framework-specific pieces:
+
+```js
+// Ink CLI (React for the terminal): Node env, no react-refresh, no DOM testing-library.
+import { withInk } from '@hsp-direct-llc/eslint-config';
+
+export default withInk({ tsconfigRootDir: import.meta.dirname });
+```
+
+```js
+// Preact app: browser env, DOM testing-library, fast-refresh (Prefresh) hygiene.
+import { withPreact } from '@hsp-direct-llc/eslint-config';
+
+export default withPreact({ tsconfigRootDir: import.meta.dirname });
+```
+
+- **`withInk`** hoists `react`/`ink` imports and drops the browser-only bits
+  (`react-refresh`, testing-library DOM). Ink tests use `ink-testing-library`,
+  which has no ESLint plugin, so only the standard test-file exemptions apply.
+- **`withPreact`** hoists `preact` imports, wires the framework-agnostic
+  testing-library **DOM** rules (not the React set), and keeps
+  `react-refresh/only-export-components` (Prefresh uses the same export
+  constraint) — disable it for component libraries with
+  `withPreact({ componentLibrary: true })`.
 
 ### Appended blocks
 
