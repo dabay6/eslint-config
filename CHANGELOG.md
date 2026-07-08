@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.3.0...eslint-config-v3.4.0) (2026-07-08)
+
+
+### Features
+
+* **config:** framework presets — withInk + withPreact (shared jsx-rules) ([#41](https://github.com/HSP-Direct-LLC/eslint-config/issues/41)) ([e8db0a5](https://github.com/HSP-Direct-LLC/eslint-config/commit/e8db0a53b39fee880962a37803847c1d358d1fa9))
+
 ## [3.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.2.0...eslint-config-v3.3.0) (2026-07-08)
 
 
