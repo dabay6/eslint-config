@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.4.0...eslint-config-v4.0.0) (2026-07-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/HSP-Direct-LLC/eslint-config/issues/45))
+
+### Features
+
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/HSP-Direct-LLC/eslint-config/issues/45)) ([e41b1ce](https://github.com/HSP-Direct-LLC/eslint-config/commit/e41b1ceb910ce57b98a535a2ecccb2683b7614f4))
+
 ## [3.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.3.0...eslint-config-v3.4.0) (2026-07-08)
 
 
