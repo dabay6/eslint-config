@@ -90,10 +90,11 @@ describe('withBase', () => {
     expect(opts.exceptions).toEqual(['_', 'a', 'b', 'e', 'g', 'i', 'r']);
   });
 
-  test('warns on namespace imports (import-x/no-namespace)', () => {
+  test('warns on namespace imports via custom hsp/no-namespace (stock rule removed)', () => {
     const cfg = withBase();
     const block = cfg.find((c) => { return c.name === 'enterprise/base' });
 
-    expect(block!.rules!['import-x/no-namespace']).toBe('warn');
+    expect(block!.rules!['hsp/no-namespace']).toBe('warn');
+    expect(block!.rules!['import-x/no-namespace']).toBeUndefined();
   });
 });

@@ -9,6 +9,7 @@ import tseslint from 'typescript-eslint';
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 import { biomeCompat } from './biome-compat.ts';
+import { hspPlugin } from './plugin.ts';
 
 /** Default single-character identifiers exempt from the `id-length` rule. */
 const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
@@ -118,6 +119,7 @@ export const withBase = ({
 
       plugins: {
         '@stylistic': stylistic,
+        hsp: hspPlugin,
         unicorn: pluginUnicorn,
       },
 
@@ -213,6 +215,7 @@ export const withBase = ({
         'default-case': 'off',
         'default-param-last': 'off',
         'for-direction': 'off',
+        'hsp/no-namespace': 'warn',
         'id-length': [
           'error',
           {
@@ -228,7 +231,6 @@ export const withBase = ({
             exactCount: true,
           },
         ],
-        'import-x/no-namespace': 'warn',
         'import-x/no-relative-packages': 'error',
         'new-cap': [
           'error',

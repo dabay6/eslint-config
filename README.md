@@ -119,6 +119,7 @@ HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include 
 | `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
 | `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
 | `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
+| `no-namespace` | `base` | **warn** | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
 | `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
 | `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
 | `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
@@ -184,6 +185,14 @@ checked.
 top-level exported `type` or `interface` name must end in `Props`.
 Non-exported helper types are out of scope.
 
+**`hsp/no-namespace`** — new in v4.1, replaces the stock `import-x/no-namespace`
+in the `base` block (same `warn` severity, same JS+TS scope). Flags a namespace
+import (`import * as X`) unless it is type-only (`import type * as X`) — a
+type-only namespace import is erased at compile time (no runtime namespace
+object), so the rule's tree-shaking rationale doesn't apply to it. This exempts
+the `typeof import('x')` idiom (e.g. vitest's
+`importOriginal<typeof import('x')>()`) without an `eslint-disable`.
+
 `no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
 
 ```js
@@ -206,7 +215,6 @@ Beyond the custom `hsp/` rules above, the presets turn on these stock rules to e
 | `@typescript-eslint/naming-convention` | `typescript` | error | Type names and enum members must be PascalCase; variables must be `camelCase`, `PascalCase`, or `UPPER_CASE` (leading underscore allowed; destructured bindings are exempt) |
 | `@typescript-eslint/prefer-enum-initializers` | `typescript` | error | Enum members must have explicit initializers |
 | `@typescript-eslint/prefer-literal-enum-member` | `typescript` | error | Enum members must be literals (bitwise combinations of literals allowed) |
-| `import-x/no-namespace` | `base` | **warn** | Avoid namespace imports (`import * as ns`) |
 
 `@typescript-eslint/naming-convention` — new in v4. `selector: 'typeLike'` covers type aliases, interfaces, classes, and enums; `selector: 'enumMember'` covers enum members; both require `PascalCase`. Plain `variable` bindings allow `camelCase`, `PascalCase` (for components/schemas), or `UPPER_CASE` (for constants), with an optional leading underscore. Destructured variable bindings are exempt from format checking since their name is dictated by the source object/array.
 
@@ -347,6 +355,54 @@ import hsp from '@hsp-direct-llc/eslint-config';
 
 export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
 ```
+
+### `testFiles.project` / `projectOverrides` — secondary tsconfig projects
+
+Both scope a **secondary** `parserOptions.project` to a file subset, for
+consumers whose test files (or some other slice, e.g. `vite-plugins/**/*.ts`)
+are covered by a different `tsconfig*.json` than the main
+`project: './tsconfig.json'`. Each `project` path is resolved relative to
+`tsconfigRootDir` — same resolution as the main block.
+
+Both options target **TypeScript** files: a glob that also matches `.js`/`.mjs`
+files will set `parserOptions.project` on them, but those files keep the
+default (non-type-aware) parser, so the project is effectively ignored for
+them. Scope override globs to `.ts`/`.tsx` (e.g. `vite-plugins/**/*.ts`, not
+`vite-plugins/**`).
+
+> **Gotcha:** the tsconfig named by `project` (or an override's `project`)
+> must `include` every file its globs match — `testFiles.globs` for
+> `testFiles.project`, `files` for each `projectOverrides` entry. A
+> matched-but-not-included file makes typescript-eslint throw a hard parse
+> error, not a warning.
+
+`testFiles.project` scopes to the config's own computed test-file globs (the
+defaults plus any `testFiles.globs`), so you don't restate them:
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({
+  testFiles: { project: 'tsconfig.spec.json' },
+});
+```
+
+`projectOverrides` takes arbitrary `{ files, project }` entries for any other
+file subset (e.g. a Vite config folder that isn't part of the main tsconfig's
+`include`):
+
+```js
+import { withTypescript } from '@hsp-direct-llc/eslint-config';
+
+export default withTypescript({
+  projectOverrides: [{ files: ['vite-plugins/**/*.ts'], project: 'tsconfig.node.json' }],
+});
+```
+
+Both are optional and additive — a file matching neither keeps the main
+`./tsconfig.json`. `projectOverrides` blocks are emitted after the
+`testFiles.project` block, so an explicit override wins for a file that
+matches both.
 
 ## Architectural boundaries
 

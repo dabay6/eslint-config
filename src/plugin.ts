@@ -7,6 +7,7 @@ import namedHookReturnType from './rules/named-hook-return-type.ts';
 import noChildrenProp from './rules/no-children-prop.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
+import noNamespace from './rules/no-namespace.ts';
 import noRelativeParentImport from './rules/no-relative-parent-import.ts';
 import noSchemaOutsideSchemaFile from './rules/no-schema-outside-schema-file.ts';
 import noTypeOutsideTypeFile from './rules/no-type-outside-type-file.ts';
@@ -29,6 +30,7 @@ export const hspPlugin: ESLint.Plugin = {
     'no-children-prop': noChildrenProp,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,
+    'no-namespace': noNamespace,
     'no-relative-parent-import': noRelativeParentImport,
     'no-schema-outside-schema-file': noSchemaOutsideSchemaFile,
     'no-type-outside-type-file': noTypeOutsideTypeFile,

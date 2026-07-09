@@ -88,3 +88,53 @@ describe('withTypescript preset severities', () => {
     expect(selectors).toContain('variable');
   });
 });
+
+describe('withTypescript project overrides (#31)', () => {
+  test('testFiles.project emits an hsp/tsproject-tests block over the test globs', () => {
+    const cfg = withTypescript({ testFiles: { project: 'tsconfig.spec.json' }, tsconfigRootDir: FIXTURES_ROOT });
+    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-tests' }) as {
+      files?: string[];
+      languageOptions?: { parserOptions?: { project?: string } };
+    };
+
+    expect(block).toBeTruthy();
+    expect(block.languageOptions?.parserOptions?.project).toBe('tsconfig.spec.json');
+    expect(block.files).toContain('**/*.test.{ts,tsx}');
+  });
+
+  test('each projectOverrides entry emits an hsp/tsproject-override-<i> block', () => {
+    const cfg = withTypescript({
+      projectOverrides: [{ files: ['vite-plugins/**/*.ts'], project: 'tsconfig.node.json' }],
+      tsconfigRootDir: FIXTURES_ROOT,
+    });
+    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-override-0' }) as {
+      files?: string[];
+      languageOptions?: { parserOptions?: { project?: string } };
+    };
+
+    expect(block).toBeTruthy();
+    expect(block.files).toEqual(['vite-plugins/**/*.ts']);
+    expect(block.languageOptions?.parserOptions?.project).toBe('tsconfig.node.json');
+  });
+
+  test('override blocks come after the hsp/tests block and before hsp/overrides', () => {
+    const cfg = withTypescript({
+      overrides: { 'id-length': 'off' },
+      projectOverrides: [{ files: ['x/**/*.ts'], project: 'tsconfig.x.json' }],
+      testFiles: { project: 'tsconfig.spec.json' },
+      tsconfigRootDir: FIXTURES_ROOT,
+    });
+    const idx = (name: string) => { return cfg.findIndex((c) => { return c.name === name }) };
+
+    expect(idx('hsp/tests')).toBeLessThan(idx('hsp/tsproject-tests'));
+    expect(idx('hsp/tsproject-tests')).toBeLessThan(idx('hsp/tsproject-override-0'));
+    expect(idx('hsp/tsproject-override-0')).toBeLessThan(idx('hsp/overrides'));
+  });
+
+  test('no override blocks when neither option is passed', () => {
+    const cfg = withTypescript({ tsconfigRootDir: FIXTURES_ROOT });
+
+    expect(cfg.some((c) => { return c.name === 'hsp/tsproject-tests' })).toBe(false);
+    expect(cfg.some((c) => { return String(c.name).startsWith('hsp/tsproject-override') })).toBe(false);
+  });
+});

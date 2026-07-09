@@ -13,6 +13,7 @@ describe('plugin index', () => {
         'no-children-prop',
         'no-inline-object-type',
         'no-jsx-ternary',
+        'no-namespace',
         'no-relative-parent-import',
         'no-schema-outside-schema-file',
         'no-type-outside-type-file',

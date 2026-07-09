@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import tsEslint, { configs as tsEslintConfigs } from 'typescript-eslint';
 
+import type { TsProjectBlock } from './types/ts-project-block.type.ts';
 import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
 import type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 
@@ -41,6 +42,7 @@ export const withTypescript = ({
   internalPatterns = [],
   namedGroups = [],
   overrides,
+  projectOverrides = [],
   testFiles,
   tsconfigRootDir = process.cwd(),
   unsafe = true,
@@ -51,6 +53,30 @@ export const withTypescript = ({
       return [rule, 'off'] as const;
     })
   );
+
+  // Secondary tsconfig project scoped to the test files, when requested.
+  let tsProjectTests: TsProjectBlock[] = [];
+
+  if (testFiles?.project != null) {
+    tsProjectTests = [
+      {
+        files: testFileGlobs,
+        languageOptions: { parserOptions: { project: testFiles.project, tsconfigRootDir } },
+        name: 'hsp/tsproject-tests',
+      },
+    ];
+  }
+
+  // Secondary tsconfig project scoped to arbitrary file subsets. Emitted after
+  // the test-file block so an explicit override wins for a file matching both.
+  const tsProjectOverrides: TsProjectBlock[] = projectOverrides.map((override, index) => {
+    return {
+      files: override.files,
+      languageOptions: { parserOptions: { project: override.project, tsconfigRootDir } },
+      name: `hsp/tsproject-override-${index}`,
+    };
+  });
+
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
   // read tsconfig to get path aliases
   const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
@@ -228,6 +254,8 @@ export const withTypescript = ({
         ...testFileOff,
       },
     },
+    ...tsProjectTests,
+    ...tsProjectOverrides,
     // Turn the no-unsafe-* family off when opted out. Placed before the final
     // overrides block so a consumer can still re-enable an individual rule via
     // `overrides` (last-wins).
