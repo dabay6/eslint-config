@@ -1,7 +1,7 @@
 import type { Rule } from 'eslint';
 
-import type { NamedDecl } from '@/rules/types/named-decl.type.ts';
-import type { NoTypeSuffixRuleOption } from '@/rules/types/no-type-suffix-rule-option.type.ts';
+import type { NamedDecl } from './types/named-decl.type.ts';
+import type { NoTypeSuffixRuleOption } from './types/no-type-suffix-rule-option.type.ts';
 
 /**
  * Type and interface names must not end with the redundant `Type` suffix

@@ -8,16 +8,21 @@ describe('plugin index', () => {
       [
         'descriptive-generic-name',
         'dts-in-typings',
+        'hook-naming',
         'named-hook-return-type',
+        'no-children-prop',
         'no-inline-object-type',
         'no-jsx-ternary',
         'no-relative-parent-import',
+        'no-schema-outside-schema-file',
         'no-type-outside-type-file',
         'no-type-suffix-in-name',
         'one-type-per-type-file',
+        'props-name-suffix',
         'require-jsdoc-internal',
         'require-jsdoc-public',
         'schema-one-per-file',
+        'type-file-in-types-folder',
       ].sort()
     );
   });

@@ -1,13 +1,10 @@
 import type { Rule } from 'eslint';
 
-import type { FnDeclNode } from '@/rules/types/fn-decl-node.type.ts';
-import type { FnNode } from '@/rules/types/fn-node.type.ts';
-import type { VarDeclParent } from '@/rules/types/var-decl-parent.type.ts';
+import type { FnDeclNode } from './types/fn-decl-node.type.ts';
+import type { FnNode } from './types/fn-node.type.ts';
+import type { VarDeclParent } from './types/var-decl-parent.type.ts';
 
-/** Returns true when `name` matches the React hook naming convention (`useX…`). */
-const isHookName = (name: string | undefined): boolean => {
-  return typeof name === 'string' && /^use[A-Z]/.test(name);
-};
+import { isHookName } from './hook-name.ts';
 
 /**
  * A React hook's return type must be a named type, not an inline object literal

@@ -123,6 +123,16 @@ export const withTypescript = ({
         // TYPESCRIPT
         '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
         '@typescript-eslint/consistent-type-imports': 'error',
+        '@typescript-eslint/naming-convention': [
+          'error',
+          { format: ['PascalCase'], selector: 'typeLike' },
+          { format: ['PascalCase'], selector: 'enumMember' },
+          // Destructured bindings are named by their source; do not enforce a format.
+          { format: null, modifiers: ['destructured'], selector: 'variable' },
+          // Variables are camelCase, PascalCase (components/schemas), or UPPER_CASE
+          // (constants); leading underscore allowed. Deliberately lenient to avoid noise.
+          { format: ['camelCase', 'PascalCase', 'UPPER_CASE'], leadingUnderscore: 'allow', selector: 'variable' },
+        ],
         // migrated to biome
         '@typescript-eslint/no-empty-function': 'off',
         '@typescript-eslint/no-explicit-any': 'off',
@@ -172,15 +182,18 @@ export const withTypescript = ({
         // HSP custom rules
         'hsp/descriptive-generic-name': 'error',
         'hsp/dts-in-typings': 'error',
+        'hsp/hook-naming': 'error',
         'hsp/named-hook-return-type': 'error',
         'hsp/no-inline-object-type': 'error',
         'hsp/no-relative-parent-import': 'error',
+        'hsp/no-schema-outside-schema-file': 'error',
         'hsp/no-type-outside-type-file': 'error',
         'hsp/no-type-suffix-in-name': 'error',
         'hsp/one-type-per-type-file': 'error',
         'hsp/require-jsdoc-internal': 'warn',
         'hsp/require-jsdoc-public': 'error',
         'hsp/schema-one-per-file': 'error',
+        'hsp/type-file-in-types-folder': 'error',
         // eslint-import-resolver-typescript v4 does not apply customConditions when
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these
@@ -201,6 +214,7 @@ export const withTypescript = ({
       name: 'hsp/tests',
       rules: {
         'hsp/no-inline-object-type': 'off',
+        'hsp/no-schema-outside-schema-file': 'off',
         'hsp/no-type-outside-type-file': 'off',
         'hsp/require-jsdoc-internal': 'off',
         'hsp/require-jsdoc-public': 'off',

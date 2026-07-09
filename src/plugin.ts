@@ -2,16 +2,21 @@ import type { ESLint } from 'eslint';
 
 import descriptiveGenericName from './rules/descriptive-generic-name.ts';
 import dtsInTypings from './rules/dts-in-typings.ts';
+import hookNaming from './rules/hook-naming.ts';
 import namedHookReturnType from './rules/named-hook-return-type.ts';
+import noChildrenProp from './rules/no-children-prop.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
 import noRelativeParentImport from './rules/no-relative-parent-import.ts';
+import noSchemaOutsideSchemaFile from './rules/no-schema-outside-schema-file.ts';
 import noTypeOutsideTypeFile from './rules/no-type-outside-type-file.ts';
 import noTypeSuffixInName from './rules/no-type-suffix-in-name.ts';
 import oneTypePerTypeFile from './rules/one-type-per-type-file.ts';
+import propsNameSuffix from './rules/props-name-suffix.ts';
 import requireJsdocInternal from './rules/require-jsdoc-internal.ts';
 import requireJsdocPublic from './rules/require-jsdoc-public.ts';
 import schemaOnePerFile from './rules/schema-one-per-file.ts';
+import typeFileInTypesFolder from './rules/type-file-in-types-folder.ts';
 
 /** The HSP custom-rules plugin (namespaced `hsp/` by the configs). */
 export const hspPlugin: ESLint.Plugin = {
@@ -19,15 +24,20 @@ export const hspPlugin: ESLint.Plugin = {
   rules: {
     'descriptive-generic-name': descriptiveGenericName,
     'dts-in-typings': dtsInTypings,
+    'hook-naming': hookNaming,
     'named-hook-return-type': namedHookReturnType,
+    'no-children-prop': noChildrenProp,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,
     'no-relative-parent-import': noRelativeParentImport,
+    'no-schema-outside-schema-file': noSchemaOutsideSchemaFile,
     'no-type-outside-type-file': noTypeOutsideTypeFile,
     'no-type-suffix-in-name': noTypeSuffixInName,
     'one-type-per-type-file': oneTypePerTypeFile,
+    'props-name-suffix': propsNameSuffix,
     'require-jsdoc-internal': requireJsdocInternal,
     'require-jsdoc-public': requireJsdocPublic,
     'schema-one-per-file': schemaOnePerFile,
+    'type-file-in-types-folder': typeFileInTypesFolder,
   },
 };

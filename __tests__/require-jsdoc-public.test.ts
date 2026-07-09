@@ -56,6 +56,16 @@ ruleTester.run('require-jsdoc-public', rule, {
       ].join('\n'),
       errors: [{ messageId: 'missingPublic' }],
     },
+    // Exported type alias — public-tier, no doc
+    { code: 'export type Foo = { a: string };', errors: [{ messageId: 'missingPublic' }], filename: 'foo.type.ts' },
+    // Exported interface — public-tier, no doc
+    { code: 'export interface Bar { a: string }', errors: [{ messageId: 'missingPublic' }], filename: 'bar.type.ts' },
+    // Exported …Schema const — public-tier, no doc
+    {
+      code: 'export const FooSchema = z.object({});',
+      errors: [{ messageId: 'missingPublic' }],
+      filename: 'foo.schema.ts',
+    },
   ],
   valid: [
     // Documented exported function
@@ -103,5 +113,14 @@ ruleTester.run('require-jsdoc-public', rule, {
         '/** doc */ export function add(a: number | string, b: number | string): number | string { return a; }',
       ].join('\n'),
     },
+    // Documented exported type alias
+    { code: '/** doc */\nexport type Foo = { a: string };', filename: 'foo.type.ts' },
+    // Non-exported type alias — internal-tier, not public
+    { code: 'type Foo = { a: string };', filename: 'foo.type.ts' },
+    // Plain exported const — internal-tier, not public
+    { code: 'export const MAX = 5;', filename: 'foo.ts' },
+    // Ambient .d.ts files are exempt (consistent with no-type-outside-type-file /
+    // no-inline-object-type) — would otherwise error as an undocumented exported type.
+    { code: 'export type Foo = { a: string };', filename: 'globals.d.ts' },
   ],
 });

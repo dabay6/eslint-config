@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { withTypescript } from '@/typescript.ts';
 
 /**
- * Resolve severity codes for the five v3 HSP-convention rules in the preset.
+ * Resolve severity codes for the HSP-convention rules wired into the preset.
  *
  * `calculateConfigForFile` only needs a path with the right extension — the
  * file need not exist. We use paths under `src/` (not under `__tests__/`) so
@@ -41,11 +41,14 @@ describe('withTypescript preset severities', () => {
     const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'plugin.ts'));
 
     // Severity codes: 2 = error, 1 = warn, 0 = off
+    expect(r['hsp/hook-naming']).toEqual([2]);
     expect(r['hsp/no-inline-object-type']).toEqual([2]);
     expect(r['hsp/no-type-outside-type-file']).toEqual([2]);
     expect(r['hsp/no-relative-parent-import']).toEqual([2]);
+    expect(r['hsp/no-schema-outside-schema-file']).toEqual([2]);
     expect(r['hsp/require-jsdoc-public']).toEqual([2]);
     expect(r['hsp/require-jsdoc-internal']).toEqual([1]); // warn, not error
+    expect(r['hsp/type-file-in-types-folder']).toEqual([2]);
   });
 
   test('turns type-hygiene / JSDoc rules off in *.test.ts; no-relative-parent-import stays error', async () => {
@@ -59,12 +62,29 @@ describe('withTypescript preset severities', () => {
     // Hypothetical test file path (need not exist; extension drives glob matching).
     const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'foo.test.ts'));
 
-    // The hsp/tests block turns these four off in test files:
+    // The hsp/tests block turns these off in test files:
     expect(r['hsp/no-inline-object-type']).toEqual([0]);
+    expect(r['hsp/no-schema-outside-schema-file']).toEqual([0]);
     expect(r['hsp/no-type-outside-type-file']).toEqual([0]);
     expect(r['hsp/require-jsdoc-public']).toEqual([0]);
     expect(r['hsp/require-jsdoc-internal']).toEqual([0]);
     // no-relative-parent-import is NOT in the tests-off block — stays error:
     expect(r['hsp/no-relative-parent-import']).toEqual([2]);
+  });
+
+  test('wires @typescript-eslint/naming-convention with typeLike/enumMember/variable selectors', async () => {
+    const eslint = new ESLint({
+      overrideConfig: withTypescript({ tsconfigRootDir: FIXTURES_ROOT }) as ESLint.Options['overrideConfig'],
+      overrideConfigFile: true,
+    });
+    const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'plugin.ts'));
+    const nc = r['@typescript-eslint/naming-convention'];
+
+    expect(nc[0]).toBe(2); // error
+    const selectors = (nc.slice(1) as Array<{ selector: string }>).map((s) => { return s.selector });
+
+    expect(selectors).toContain('typeLike');
+    expect(selectors).toContain('enumMember');
+    expect(selectors).toContain('variable');
   });
 });

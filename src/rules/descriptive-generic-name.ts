@@ -1,8 +1,9 @@
 import type { Rule } from 'eslint';
 
-import type { DescriptiveGenericRuleOption } from '@/rules/types/descriptive-generic-rule-option.type.ts';
-import type { TypeParamNode } from '@/rules/types/type-param-node.type.ts';
+import type { DescriptiveGenericRuleOption } from './types/descriptive-generic-rule-option.type.ts';
+import type { TypeParamNode } from './types/type-param-node.type.ts';
 
+/** Default allowed generic-name pattern (T-prefixed PascalCase). */
 const DEFAULT_PATTERN = '^T[A-Z][A-Za-z]+$';
 
 /** Conventional descriptive names for common single-letter generics. */

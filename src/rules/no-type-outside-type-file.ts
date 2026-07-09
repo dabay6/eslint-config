@@ -1,6 +1,6 @@
 import type { Rule } from 'eslint';
 
-import type { TsAstNode } from '@/rules/types/ts-ast-node.type.ts';
+import type { TsAstNode } from './types/ts-ast-node.type.ts';
 
 /**
  * Any top-level type or interface must live in its own `.type.ts` file

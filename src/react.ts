@@ -7,6 +7,7 @@ import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithReactOptions } from './types/with-react-options.type.ts';
 
 import { jsxRules } from './jsx-rules.ts';
+import { hspPlugin } from './plugin.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 import { withTypescript } from './typescript.ts';
 
@@ -52,12 +53,28 @@ export const withReact = ({
       // react-refresh (HMR correctness): the plugin is registered by
       // reactRefresh.configs.vite() above; we only tune the rule + React settings.
       rules: {
+        'hsp/no-children-prop': 'error',
         'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       },
       settings: {
         react: {
           version: 'detect',
         },
+      },
+    },
+    {
+      files: ['**/*.props.ts'],
+      name: 'hsp/react-props',
+      plugins: { hsp: hspPlugin },
+      rules: {
+        'hsp/props-name-suffix': 'error',
+      },
+    },
+    {
+      files: TEST_GLOBS,
+      name: 'hsp/react-props-tests-off',
+      rules: {
+        'hsp/props-name-suffix': 'off',
       },
     }
   );

@@ -1,6 +1,6 @@
 import type { Rule } from 'eslint';
 
-import type { Ternary } from '@/rules/types/ternary.type.ts';
+import type { Ternary } from './types/ternary.type.ts';
 
 /**
  * Do not use a ternary to render JSX (rules/react.md "No Ternaries for JSX

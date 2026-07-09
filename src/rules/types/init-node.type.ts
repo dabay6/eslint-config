@@ -1,4 +1,4 @@
-import type { InitValue } from '@/rules/types/init-value.type.ts';
+import type { InitValue } from './init-value.type.ts';
 
 /**
  * Minimal shape for nodes that may have an `init` (VariableDeclarator)

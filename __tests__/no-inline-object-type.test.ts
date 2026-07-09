@@ -86,6 +86,15 @@ ruleTester.run('no-inline-object-type', rule, {
       code: 'class C { x: { a: number } }',
       errors: [{ data: { position: 'a type annotation' }, messageId: 'inline' }],
     },
+    // Destructured-parameter type annotation — value position, must be flagged.
+    {
+      code: 'const fn = ({ bar }: { bar: string }) => bar;',
+      errors: [{ data: { position: 'a type annotation' }, messageId: 'inline' }],
+    },
+    {
+      code: 'function d([a]: { a: number }[]) { return a; }',
+      errors: [{ messageId: 'inline' }],
+    },
   ],
   valid: [
     'const x = y as Foo;',

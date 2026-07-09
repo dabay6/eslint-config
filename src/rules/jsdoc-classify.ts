@@ -1,10 +1,11 @@
 import type { Rule, SourceCode } from 'eslint';
 
-import type { AccessibilityNode } from '@/rules/types/accessibility-node.type.ts';
-import type { CommentToken } from '@/rules/types/comment-token.type.ts';
-import type { InitNode } from '@/rules/types/init-node.type.ts';
-import type { MethodNode } from '@/rules/types/method-node.type.ts';
-import type { ParentNode } from '@/rules/types/parent-node.type.ts';
+import type { AccessibilityNode } from './types/accessibility-node.type.ts';
+import type { CommentToken } from './types/comment-token.type.ts';
+import type { InitNode } from './types/init-node.type.ts';
+import type { MethodNode } from './types/method-node.type.ts';
+import type { NamedDecl } from './types/named-decl.type.ts';
+import type { ParentNode } from './types/parent-node.type.ts';
 
 /** Returns true if `node`'s first ancestor of a function-body kind is absent. */
 const isModuleTopLevel = (node: Rule.Node): boolean => {
@@ -27,6 +28,28 @@ const isModuleTopLevel = (node: Rule.Node): boolean => {
   }
 
   return true;
+};
+
+/**
+ * Returns true when a `VariableDeclarator` belongs to a top-level `const`/`let`
+ * statement — its parent `VariableDeclaration` sits directly under `Program` or
+ * an `ExportNamedDeclaration`. This excludes for-loop heads (`for (const x of xs)`)
+ * and other non-statement declarator positions, which `isModuleTopLevel` alone
+ * would misclassify as documentable.
+ *
+ * @param node - The `VariableDeclarator` rule node to test.
+ * @returns True if the declarator is part of a top-level variable statement.
+ */
+const isTopLevelVarStatement = (node: Rule.Node): boolean => {
+  const declaration = (node as unknown as ParentNode).parent;
+
+  if (declaration?.type !== 'VariableDeclaration') {
+    return false;
+  }
+
+  const grandparentType = declaration.parent?.type;
+
+  return grandparentType === 'Program' || grandparentType === 'ExportNamedDeclaration';
 };
 
 /**
@@ -93,6 +116,52 @@ export const isDocumentableFunction = (node: Rule.Node): boolean => {
   return false;
 };
 
+/**
+ * Returns true when the node is a documentable non-function declaration:
+ * a top-level `TSTypeAliasDeclaration`, a top-level `TSInterfaceDeclaration`,
+ * or a top-level `VariableDeclarator` whose init is NOT a function/arrow
+ * (function inits are covered by {@link isDocumentableFunction}).
+ *
+ * @param node - The ESLint rule node to test.
+ * @returns True if the node is a documentable non-function declaration.
+ */
+export const isDocumentableDeclaration = (node: Rule.Node): boolean => {
+  const nodeType = node.type as string;
+
+  if (nodeType === 'TSTypeAliasDeclaration' || nodeType === 'TSInterfaceDeclaration') {
+    return isModuleTopLevel(node);
+  }
+
+  if (nodeType === 'VariableDeclarator') {
+    const initType = (node as unknown as InitNode).init?.type;
+    const isArrowOrFn = initType === 'ArrowFunctionExpression' || initType === 'FunctionExpression';
+
+    if (isArrowOrFn) return false;
+
+    // Only genuine top-level `const`/`let` statements are documentable — not
+    // for-loop heads (`for (const x of xs)`), which are at module scope but
+    // must not require JSDoc.
+    return isTopLevelVarStatement(node);
+  }
+
+  return false;
+};
+
+/**
+ * Returns true when the node is a `VariableDeclarator` whose name carries the
+ * HSP `Schema` suffix (a Zod schema const).
+ *
+ * @param node - The ESLint rule node to test.
+ * @returns True if the node is a `…Schema`-named variable declarator.
+ */
+export const isSchemaConst = (node: Rule.Node): boolean => {
+  if (node.type !== 'VariableDeclarator') return false;
+
+  const name = (node as unknown as NamedDecl).id?.name;
+
+  return typeof name === 'string' && name.endsWith('Schema');
+};
+
 /** Walks up to find if a VariableDeclarator's enclosing declaration is exported. */
 const isVarDeclaratorExported = (node: Rule.Node): boolean => {
   const parent = (node as unknown as ParentNode).parent; // VariableDeclaration
@@ -119,7 +188,7 @@ const isVarDeclaratorExported = (node: Rule.Node): boolean => {
  * @returns True if the node is publicly visible.
  */
 export const isPublic = (node: Rule.Node): boolean => {
-  const nodeType = node.type;
+  const nodeType = node.type as string;
 
   if (nodeType === 'FunctionDeclaration') {
     const parent = (node as unknown as ParentNode).parent;
@@ -135,6 +204,12 @@ export const isPublic = (node: Rule.Node): boolean => {
     const acc = (node as unknown as AccessibilityNode).accessibility;
 
     return acc !== 'private' && acc !== 'protected';
+  }
+
+  if (nodeType === 'TSTypeAliasDeclaration' || nodeType === 'TSInterfaceDeclaration') {
+    const parent = (node as unknown as ParentNode).parent;
+
+    return parent?.type === 'ExportNamedDeclaration';
   }
 
   return false;

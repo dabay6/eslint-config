@@ -51,6 +51,21 @@ describe('withReact', () => {
     expect(block!.plugins?.hsp).toBeTruthy();
   });
 
+  test('wires no-children-prop at error in the tsx block', () => {
+    const cfg = withReact({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.rules?.['hsp/no-children-prop'] === 'error' });
+
+    expect(block).toBeTruthy();
+  });
+
+  test('wires props-name-suffix at error for *.props.ts', () => {
+    const cfg = withReact({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.rules?.['hsp/props-name-suffix'] === 'error' });
+
+    expect(block).toBeTruthy();
+    expect(block!.files).toContain('**/*.props.ts');
+  });
+
   test('formatter "biome" disables formatter-owned stylistic rules', () => {
     expectFormatterStylisticOff(withReact({ formatter: 'biome', tsconfigRootDir: ROOT }));
   });

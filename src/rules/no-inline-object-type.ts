@@ -1,9 +1,8 @@
 import type { Rule } from 'eslint';
 
-import type { TsAstNode } from '@/rules/types/ts-ast-node.type.ts';
+import type { TsAstNode } from './types/ts-ast-node.type.ts';
 
-// Type-member signature node types — inline object shapes inside a type or interface
-// body are legitimate and must not be flagged.
+/** Type-member signature node types — inline object shapes must not be flagged. */
 const TYPE_MEMBER_PARENTS = new Set([
   'TSCallSignatureDeclaration',
   'TSConstructSignatureDeclaration',
@@ -12,9 +11,11 @@ const TYPE_MEMBER_PARENTS = new Set([
   'TSPropertySignature',
 ]);
 
-// Function-like value node types whose TSTypeAnnotation child is a return-type annotation.
-// TSFunctionType is intentionally excluded: it is a *type-level* construct (e.g.
-// `type F = () => { a: number }`) and its return position is not a value position.
+/**
+ * Function-like value node types whose TSTypeAnnotation child is a return-type annotation.
+ * TSFunctionType is intentionally excluded: it is a *type-level* construct (e.g.
+ * `type F = () => { a: number }`) and its return position is not a value position.
+ */
 const FUNCTION_NODES = new Set(['ArrowFunctionExpression', 'FunctionDeclaration', 'FunctionExpression']);
 
 /**
@@ -95,6 +96,8 @@ const rule: Rule.RuleModule = {
         if (parent.type === 'TSTypeAnnotation') {
           // Only fire in value positions:
           // - parent of the annotation is an Identifier (variable / parameter),
+          // - parent of the annotation is a destructuring pattern (destructured
+          //   variable / parameter, e.g. `({ x }: { x: string }) => {}`),
           // - parent of the annotation is a function node (return type).
           // Do NOT fire when the annotation belongs to a type-member signature
           // (property shape inside a type alias or interface body).
@@ -111,6 +114,9 @@ const rule: Rule.RuleModule = {
           if (
             annotationParent.type === 'Identifier' ||
             annotationParent.type === 'PropertyDefinition' ||
+            annotationParent.type === 'ObjectPattern' ||
+            annotationParent.type === 'ArrayPattern' ||
+            annotationParent.type === 'RestElement' ||
             FUNCTION_NODES.has(annotationParent.type)
           ) {
             context.report({

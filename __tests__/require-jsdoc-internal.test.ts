@@ -51,6 +51,12 @@ ruleTester.run('require-jsdoc-internal', rule, {
       ].join('\n'),
       errors: [{ messageId: 'missingInternal' }],
     },
+    // Non-exported type alias — internal-tier, no doc
+    { code: 'type Foo = { a: string };', errors: [{ messageId: 'missingInternal' }], filename: 'foo.type.ts' },
+    // Plain exported const — internal-tier regardless of export, no doc
+    { code: 'export const MAX = 5;', errors: [{ messageId: 'missingInternal' }], filename: 'foo.ts' },
+    // Plain non-exported const — internal-tier, no doc
+    { code: 'const helper = 5;', errors: [{ messageId: 'missingInternal' }], filename: 'foo.ts' },
   ],
   valid: [
     // Documented non-exported function
@@ -61,14 +67,19 @@ ruleTester.run('require-jsdoc-internal', rule, {
     { code: 'export function f() {}' },
     // Exported arrow — public, not internal
     { code: 'export const g = () => {};' },
-    // Inline callback arrow — not documentable
-    { code: 'const arr = [1, 2]; arr.map(x => x);' },
+    // Inline callback arrow — not documentable; the outer plain top-level const
+    // IS documentable under the new tier, so it carries a doc here.
+    { code: '/** doc */\nconst arr = [1, 2];\narr.map(x => x);' },
+    // Module-scope loop variables are not top-level statements — no JSDoc required.
+    { code: 'for (const x of [1]) { void x; }' },
+    { code: 'for (let i = 0; i < 1; i += 1) { void i; }' },
     // Getter — exempt
     { code: 'class Svc { get val() { return 1; } }' },
     // Setter — exempt
     { code: 'class Svc { set val(v: number) {} }' },
-    // Object shorthand method — exempt
-    { code: 'const obj = { foo() {} };' },
+    // Object shorthand method — exempt; the outer plain top-level const IS
+    // documentable under the new tier, so it carries a doc here.
+    { code: '/** doc */\nconst obj = { foo() {} };' },
     // Documented private method
     { code: 'class Svc { /** doc */ private p() {} }' },
     // Public class method is handled by require-jsdoc-public, not this rule
@@ -84,5 +95,15 @@ ruleTester.run('require-jsdoc-internal', rule, {
         'async function first() {}',
       ].join('\n'),
     },
+    // Exported type alias is public-tier, handled by require-jsdoc-public, not this rule
+    { code: 'export type Foo = { a: string };', filename: 'foo.type.ts' },
+    // Exported …Schema const is public-tier, handled by require-jsdoc-public, not this rule
+    { code: 'export const FooSchema = z.object({});', filename: 'foo.schema.ts' },
+    // Documented plain exported const
+    { code: '/** doc */\nexport const MAX = 5;', filename: 'foo.ts' },
+    // Ambient .d.ts files are exempt (consistent with no-type-outside-type-file /
+    // no-inline-object-type) — would otherwise warn as an undocumented non-exported
+    // type and an undocumented plain const.
+    { code: 'type Foo = { a: string };\nexport const MAX = 5;', filename: 'globals.d.ts' },
   ],
 });

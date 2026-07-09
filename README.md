@@ -112,24 +112,30 @@ HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include 
 
 | Rule | Wired in | Severity | What it enforces |
 |------|----------|----------|------------------|
-| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
-| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file declares at most one type |
-| `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
-| `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
-| `require-jsdoc-public` | `typescript` | error | Exported functions and public class methods must have a JSDoc block comment |
-| `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions and private/protected class methods must have a JSDoc block comment |
-| `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
-| `dts-in-typings` | `typescript` | error | Ambient `.d.ts` files must live in a `typings/` directory |
-| `schema-one-per-file` | `typescript` | error | A `*.schema.ts` file declares at most one `…Schema` |
-| `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
 | `descriptive-generic-name` | `typescript` | error | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
+| `dts-in-typings` | `typescript` | error | Ambient `.d.ts` files must live in a `typings/` directory |
+| `hook-naming` | `typescript` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix; exported hooks must be `use`-prefixed |
+| `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
+| `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
+| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
 | `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
+| `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
+| `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
+| `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
+| `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
+| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file declares at most one type |
+| `props-name-suffix` | `react` | error | In a `*.props.ts` file, exported type/interface names must end in `Props` |
+| `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions/methods, non-exported types, interfaces, and `…Schema` consts, and plain top-level consts/variables must have a JSDoc block comment |
+| `require-jsdoc-public` | `typescript` | error | Exported functions, public class methods, exported types/interfaces, and exported `…Schema` consts must have a JSDoc block comment |
+| `schema-one-per-file` | `typescript` | error | A `*.schema.ts` file declares at most one `…Schema` |
+| `type-file-in-types-folder` | `typescript` | error | A `*.type.ts` file must live under a `types/` folder (any depth) |
 
 ### Test-file exemptions
 
 In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules are turned **off** automatically:
-`no-inline-object-type`, `no-type-outside-type-file`, `require-jsdoc-public`, `require-jsdoc-internal`.
-`no-relative-parent-import` remains **on** in test files.
+`no-inline-object-type`, `no-schema-outside-schema-file`, `no-type-outside-type-file`, `require-jsdoc-public`,
+`require-jsdoc-internal` (via the `typescript` preset), and `props-name-suffix` (via the `react` preset).
+`no-relative-parent-import`, `no-children-prop`, `hook-naming`, and `type-file-in-types-folder` remain **on** in test files.
 
 ### Rule notes
 
@@ -145,12 +151,38 @@ top-level named type or interface. Renamed from `no-exported-type-outside-type-f
 and re-exports. Dynamic `import('../…')` expressions are intentionally exempt as
 a bundler carve-out.
 
-**`require-jsdoc-public` / `require-jsdoc-internal`** — new in v3. "Documentable"
-covers: top-level `FunctionDeclaration`, class `MethodDefinition` of kind
-`method`/`constructor`, and `VariableDeclarator`/`PropertyDefinition` whose init
-is an arrow or function expression. Getters, setters, object-literal shorthand
-methods, and function overload signatures are exempt. `require-jsdoc-internal`
-is wired at `warn` (not `error`) to allow gradual adoption.
+**`require-jsdoc-public` / `require-jsdoc-internal`** — new in v3, extended in
+v4. "Documentable" covers: top-level `FunctionDeclaration`, class
+`MethodDefinition` of kind `method`/`constructor`, and
+`VariableDeclarator`/`PropertyDefinition` whose init is an arrow or function
+expression. Getters, setters, object-literal shorthand methods, and function
+overload signatures are exempt. As of v4, "documentable" also covers top-level
+`TSTypeAliasDeclaration`/`TSInterfaceDeclaration` and top-level `…Schema`
+consts: exported types/interfaces/schemas are `require-jsdoc-public` (error),
+non-exported ones are `require-jsdoc-internal` (warn). Plain top-level
+consts/variables (non-schema, non-function) are always `require-jsdoc-internal`
+(warn), regardless of export status. `require-jsdoc-internal` is wired at
+`warn` (not `error`) to allow gradual adoption.
+
+**`hsp/no-children-prop`** — new in v4 (React). Flags any JSX attribute named
+`children`; nest children between the tags instead of passing them as a prop.
+
+**`hsp/no-schema-outside-schema-file`** — new in v4. A top-level exported
+`…Schema` const found in any file that is not `*.schema.ts` is flagged; move it
+into its own `*.schema.ts` file. The inverse of `schema-one-per-file`.
+
+**`hsp/type-file-in-types-folder`** — new in v4. A `*.type.ts` file must live
+under a `types/` folder at any depth (`types/`, `types/math/`, etc.).
+
+**`hsp/hook-naming`** — new in v4. Active only in `*.hook.ts` files: the
+filename stem must not start with the redundant `use` prefix (`useAuth.hook.ts`
+→ `auth.hook.ts`), and every top-level exported function or arrow/function
+const must be `use`-prefixed. Non-function exports (types, constants) are not
+checked.
+
+**`hsp/props-name-suffix`** — new in v4 (React). In a `*.props.ts` file, every
+top-level exported `type` or `interface` name must end in `Props`.
+Non-exported helper types are out of scope.
 
 `no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
 
@@ -171,9 +203,12 @@ Beyond the custom `hsp/` rules above, the presets turn on these stock rules to e
 | Rule | Wired in | Severity | Convention |
 |------|----------|----------|------------|
 | `@typescript-eslint/consistent-type-imports` | `typescript` | error | Type-only imports must use `import type` (autofixable) |
+| `@typescript-eslint/naming-convention` | `typescript` | error | Type names and enum members must be PascalCase; variables must be `camelCase`, `PascalCase`, or `UPPER_CASE` (leading underscore allowed; destructured bindings are exempt) |
 | `@typescript-eslint/prefer-enum-initializers` | `typescript` | error | Enum members must have explicit initializers |
 | `@typescript-eslint/prefer-literal-enum-member` | `typescript` | error | Enum members must be literals (bitwise combinations of literals allowed) |
 | `import-x/no-namespace` | `base` | **warn** | Avoid namespace imports (`import * as ns`) |
+
+`@typescript-eslint/naming-convention` — new in v4. `selector: 'typeLike'` covers type aliases, interfaces, classes, and enums; `selector: 'enumMember'` covers enum members; both require `PascalCase`. Plain `variable` bindings allow `camelCase`, `PascalCase` (for components/schemas), or `UPPER_CASE` (for constants), with an optional leading underscore. Destructured variable bindings are exempt from format checking since their name is dictated by the source object/array.
 
 ## Using a formatter (Biome)
 

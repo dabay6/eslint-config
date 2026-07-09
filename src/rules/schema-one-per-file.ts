@@ -1,12 +1,13 @@
 import type { Rule } from 'eslint';
 
-import type { ExportDecl } from '@/rules/types/export-decl.type.ts';
+import { forEachSchemaExport } from './schema-exports.ts';
 
 /**
  * A `.schema.ts` file may declare at most one Zod schema (rules/typescript.md
  * §Types — one schema, plus its inferred type, per file). Schemas are matched
  * by the HSP `Schema` naming suffix; the 2nd+ top-level exported `…Schema`
- * const is reported. The inferred `type` alias is not counted.
+ * const is reported (whether exported inline or re-exported via a specifier).
+ * The inferred `type` alias is not counted.
  */
 const rule: Rule.RuleModule = {
   create(context) {
@@ -18,22 +19,13 @@ const rule: Rule.RuleModule = {
 
     return {
       ExportNamedDeclaration(node) {
-        const exportDecl = node as unknown as ExportDecl;
+        forEachSchemaExport(node, (_name, idNode) => {
+          count += 1;
 
-        if (exportDecl.parent?.type !== 'Program' || exportDecl.declaration?.type !== 'VariableDeclaration') {
-          return;
-        }
-        for (const declarator of exportDecl.declaration.declarations ?? []) {
-          const name = declarator.id?.name;
-
-          if (typeof name === 'string' && name.endsWith('Schema')) {
-            count += 1;
-
-            if (count > 1) {
-              context.report({ messageId: 'extraSchema', node: declarator.id as unknown as Rule.Node });
-            }
+          if (count > 1) {
+            context.report({ messageId: 'extraSchema', node: idNode });
           }
-        }
+        });
       },
     };
   },
