@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.0.0...eslint-config-v4.1.0) (2026-07-09)
+
+
+### Features
+
+* add hsp/no-namespace and tsconfig project overrides ([#44](https://github.com/HSP-Direct-LLC/eslint-config/issues/44), [#31](https://github.com/HSP-Direct-LLC/eslint-config/issues/31)) ([#47](https://github.com/HSP-Direct-LLC/eslint-config/issues/47)) ([56c8cf5](https://github.com/HSP-Direct-LLC/eslint-config/commit/56c8cf53e2c7669cab73d4d0ec7e831c229c854e))
+
 ## [4.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.4.0...eslint-config-v4.0.0) (2026-07-09)
 
 
