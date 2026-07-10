@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.1.0...eslint-config-v4.2.0) (2026-07-10)
+
+
+### Features
+
+* add withWorkspace monorepo boundary factory ([#37](https://github.com/HSP-Direct-LLC/eslint-config/issues/37)) ([#49](https://github.com/HSP-Direct-LLC/eslint-config/issues/49)) ([3abd4ab](https://github.com/HSP-Direct-LLC/eslint-config/commit/3abd4ab8f61d68f55c50ebff76953f5b01962ec7))
+
 ## [4.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.0.0...eslint-config-v4.1.0) (2026-07-09)
 
 
