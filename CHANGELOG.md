@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.2.0...eslint-config-v4.3.0) (2026-07-10)
+
+
+### Features
+
+* withWorkspace tsconfigPath + wider deep-import globs ([#37](https://github.com/HSP-Direct-LLC/eslint-config/issues/37)) ([#51](https://github.com/HSP-Direct-LLC/eslint-config/issues/51)) ([6ad3699](https://github.com/HSP-Direct-LLC/eslint-config/commit/6ad3699f7a079fc81e980ede73ebc4159843191d))
+
 ## [4.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.1.0...eslint-config-v4.2.0) (2026-07-10)
 
 
