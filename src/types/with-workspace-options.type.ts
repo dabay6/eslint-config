@@ -16,4 +16,10 @@ export type WithWorkspaceOptions = {
   rootDir: string;
   /** Import-name prefix (e.g. `'@enterprise'`), used ONLY by the part-B public-name rule. */
   scope?: string;
+  /**
+   * Path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to
+   * their source, for boundaries classification. A relative path resolves under
+   * `rootDir`; an absolute path is used as-is. Default `<rootDir>/tsconfig.json`.
+   */
+  tsconfigPath?: string;
 };

@@ -6,8 +6,17 @@ import type { WithWorkspaceOptions } from './types/with-workspace-options.type.t
 
 import { boundariesBlock } from './boundaries-block.ts';
 
-/** File extensions the workspace-imports companion block applies `no-restricted-imports` to. */
-const TS_FILES = ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'];
+/** File globs the workspace-imports companion block applies `no-restricted-imports` to (JS + TS). */
+const IMPORT_RULE_FILES = [
+  '**/*.ts',
+  '**/*.tsx',
+  '**/*.cts',
+  '**/*.mts',
+  '**/*.js',
+  '**/*.jsx',
+  '**/*.cjs',
+  '**/*.mjs',
+];
 
 /** Normalize a {@link PackageSpec} to its object form. */
 const normalize = (spec: PackageSpec): Exclude<PackageSpec, string[]> => {
@@ -93,7 +102,7 @@ const publicApiImportsBlock = (scope: string) => {
   // tseslint.config() is deprecated in favour of defineConfig(); runtime identical (see boundaries-block.ts).
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
-    files: TS_FILES,
+    files: IMPORT_RULE_FILES,
     name: 'hsp/workspace-imports',
     rules: {
       'no-restricted-imports': [
@@ -132,6 +141,7 @@ export const withWorkspace = ({
   publicApiImports,
   rootDir,
   scope,
+  tsconfigPath,
 }: WithWorkspaceOptions) => {
   const emitPublicApi = publicApiImports ?? Boolean(scope);
 
@@ -139,15 +149,15 @@ export const withWorkspace = ({
     throw new Error('withWorkspace: `publicApiImports` requires `scope` to be set.');
   }
 
+  const resolverProject =
+    tsconfigPath == null
+      ? path.join(rootDir, 'tsconfig.json')
+      : path.isAbsolute(tsconfigPath)
+        ? tsconfigPath
+        : path.join(rootDir, tsconfigPath);
+
   const { elements, rules } = buildGraph(graph, packagesRoot, crossCutting);
-  const blocks = boundariesBlock({
-    elements,
-    ignore,
-    name: 'hsp/workspace',
-    resolverProject: path.join(rootDir, 'tsconfig.json'),
-    rootDir,
-    rules,
-  });
+  const blocks = boundariesBlock({ elements, ignore, name: 'hsp/workspace', resolverProject, rootDir, rules });
 
   if (emitPublicApi && scope != null) {
     return [...blocks, ...publicApiImportsBlock(scope)];

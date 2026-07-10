@@ -1,6 +1,12 @@
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import { withWorkspace } from '@/workspace.ts';
+
+type BoundaryElement = { mode: string; pattern: string[]; type: string };
+type DependenciesRule = [string, { rules: unknown[] }];
+type ImportResolverSettings = { typescript: { project: string } };
+type NoRestrictedImportsOption = [string, { patterns: Array<{ group: string[] }> }];
 
 const ROOT = process.cwd();
 const base = { rootDir: ROOT, scope: '@ent' };
@@ -8,11 +14,11 @@ const base = { rootDir: ROOT, scope: '@ent' };
 /** The hsp/workspace block's boundaries elements + dependency rules. */
 const boundaries = (cfg: ReturnType<typeof withWorkspace>) => {
   const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
-  const deps = (block.rules!['boundaries/dependencies'] as [string, { rules: unknown[] }])[1].rules;
+  const deps = (block.rules!['boundaries/dependencies'] as DependenciesRule)[1].rules;
 
   return {
     deps,
-    elements: block.settings!['boundaries/elements'] as Array<{ mode: string; pattern: string[]; type: string }>,
+    elements: block.settings!['boundaries/elements'] as BoundaryElement[],
   };
 };
 
@@ -64,7 +70,7 @@ describe('withWorkspace generator', () => {
   test('sets import/resolver to <rootDir>/tsconfig.json', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
     const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
-    const resolver = block.settings!['import/resolver'] as { typescript: { project: string } };
+    const resolver = block.settings!['import/resolver'] as ImportResolverSettings;
 
     expect(resolver.typescript.project).toContain('tsconfig.json');
   });
@@ -72,7 +78,7 @@ describe('withWorkspace generator', () => {
   test('publicApiImports defaults on when scope is given → hsp/workspace-imports with a group', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
     const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
-    const opt = (block.rules!['no-restricted-imports'] as [string, { patterns: Array<{ group: string[] }> }])[1];
+    const opt = (block.rules!['no-restricted-imports'] as NoRestrictedImportsOption)[1];
 
     expect(opt.patterns[0].group).toEqual(['@ent/*/*', '@ent/*/**']);
   });
@@ -103,5 +109,39 @@ describe('withWorkspace generator', () => {
     expect(() => {
       return withWorkspace({ graph: { core: ['core'] }, rootDir: process.cwd(), scope: '@ent' });
     }).toThrow(/withWorkspace/);
+  });
+
+  test('tsconfigPath omitted → resolver project is <rootDir>/tsconfig.json', () => {
+    const cfg = withWorkspace({ ...base, graph: { core: [] } });
+    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
+
+    expect(project).toBe(path.join(ROOT, 'tsconfig.json'));
+  });
+
+  test('relative tsconfigPath resolves under rootDir', () => {
+    const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.eslint.json' });
+    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
+
+    expect(project).toBe(path.join(ROOT, 'tsconfig.eslint.json'));
+  });
+
+  test('absolute tsconfigPath is used verbatim', () => {
+    const abs = path.resolve(ROOT, 'packages', 'tsconfig.base.json');
+    const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: abs });
+    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
+
+    expect(project).toBe(abs);
+  });
+
+  test('publicApiImports block globs cover both TS and JS files', () => {
+    const cfg = withWorkspace({ ...base, graph: { core: [] } });
+    const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
+
+    expect(block.files).toContain('**/*.ts');
+    expect(block.files).toContain('**/*.js');
+    expect(block.files).toContain('**/*.mjs');
   });
 });
