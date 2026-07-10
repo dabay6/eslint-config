@@ -470,3 +470,68 @@ sub-folders are private to it. Two folders are special:
 | `typings` | `src/typings/**` | any public root + `types` | no one |
 | `module` | `src/(*)/*` | any module root, `types`, own internals | anyone |
 | `module-internal` | `src/(*)/(*)/**` | any module root, `types`, own siblings | only its own module |
+
+### `withWorkspace` — monorepo cross-package graph
+
+```js
+import { withReact, withWorkspace } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...withReact({ tsconfigRootDir: import.meta.dirname }),
+  ...withWorkspace({
+    rootDir: import.meta.dirname,
+    scope: '@enterprise',
+    packagesRoot: 'clients/packages',
+    crossCutting: ['test-utils'],
+    graph: {
+      app: { path: 'clients/apps/*', canImport: ['ui', 'api', 'hooks', 'core', 'types'] },
+      ui: ['hooks', 'core', 'types'],
+      api: ['types'],
+      hooks: ['core', 'types'],
+      core: ['types'],
+      types: [],
+      'test-utils': ['ui', 'hooks', 'core', 'types'],
+    },
+  }),
+];
+```
+
+Unlike `withArchitecture`/`withModularity` (which govern folders *within* one
+package), `withWorkspace` governs a one-way dependency graph *between* the
+packages of a monorepo — the datastream-style `withPackages`/`boundaries`
+concern. `graph` is a `Record<string, PackageSpec>` keyed by package name, with
+no default — every consumer supplies its own. Each value is a `PackageSpec`:
+
+| Form | Meaning |
+|------|---------|
+| `string[]` | a bare `canImport` allow-list; the package's source is matched at the default path `${packagesRoot}/${name}/**` |
+| `{ canImport: string[]; path?: string \| string[] }` | same allow-list, with `path` overriding the source glob(s) — e.g. an `app` package that lives under `clients/apps/*` rather than `packagesRoot` |
+
+Other options:
+
+| Option | Meaning |
+|--------|---------|
+| `rootDir` | anchors `boundaries/root-path`; every `path`/default pattern resolves under it (required) |
+| `packagesRoot` | where packages live, relative to `rootDir`; builds the default per-package pattern `${packagesRoot}/${name}/**`. Default `'packages'` |
+| `crossCutting` | package names (e.g. `['test-utils']`) auto-appended to every *other* package's allow-list, deduped; a cross-cutting package keeps only its own list, not itself |
+| `scope` | the import-name prefix (e.g. `'@enterprise'`) — used only by the `publicApiImports` companion block below |
+| `publicApiImports` | emit an `hsp/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
+| `ignore` | import patterns boundaries treats as external. Default `[]` |
+
+**Matching is path-based, not import-name-based.** `eslint-plugin-boundaries`
+classifies every element by the *file path* it resolves to — it never matches
+against the raw import specifier. So a package's `pattern` is always a source-directory
+glob (`clients/packages/ui/**`, or a `path` override), and a same-package
+dependency is always allowed regardless of the graph (a same-package
+"internal" dependency, skipped by boundaries' `checkInternals` default) — only
+cross-package edges are checked against `canImport`.
+
+> **Resolver precondition:** for a scoped import like `@enterprise/ui` to be
+> governed by the graph at all, it must first **resolve** to a file inside the
+> matched `ui` package's source — otherwise boundaries can't classify the
+> target and the rule silently won't fire. `withWorkspace` points
+> `import/resolver` at `<rootDir>/tsconfig.json`, so resolution succeeds only
+> if that tsconfig's `paths` (or a workspace tool it defers to, e.g. pnpm/Yarn
+> workspace linking) maps `@enterprise/<pkg>` to the package's source. A
+> relative intra-package import needs no such mapping — plain Node/TS module
+> resolution already lands inside the same package.

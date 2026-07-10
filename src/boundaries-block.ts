@@ -15,7 +15,14 @@ import type { BoundariesBlockOptions } from './types/boundaries-block-options.ty
  * @param options - Block name, root dir, ignore patterns, and pre-built elements/rules.
  * @returns A typescript-eslint flat-config array containing one block.
  */
-export const boundariesBlock = ({ elements, ignore, name, rootDir, rules }: BoundariesBlockOptions) => {
+export const boundariesBlock = ({
+  elements,
+  ignore,
+  name,
+  resolverProject,
+  rootDir,
+  rules,
+}: BoundariesBlockOptions) => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
@@ -30,6 +37,9 @@ export const boundariesBlock = ({ elements, ignore, name, rootDir, rules }: Boun
       'boundaries/elements': elements,
       'boundaries/ignore': ignore,
       'boundaries/root-path': rootDir,
+      ...(resolverProject == null
+        ? {}
+        : { 'import/resolver': { typescript: { alwaysTryTypes: true, project: resolverProject } } }),
     },
   });
 };

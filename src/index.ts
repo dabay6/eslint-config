@@ -30,7 +30,9 @@ export type { WithModularityOptions } from './types/with-modularity-options.type
 export type { WithPreactOptions } from './types/with-preact-options.type.ts';
 export type { WithReactOptions } from './types/with-react-options.type.ts';
 export type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
+export type { WithWorkspaceOptions } from './types/with-workspace-options.type.ts';
 export { withTypescript } from './typescript.ts';
+export { withWorkspace } from './workspace.ts';
 
 /**
  * The ready-to-spread config presets. Kept as a standalone `const` so its

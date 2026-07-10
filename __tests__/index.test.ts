@@ -117,4 +117,10 @@ describe('plugin index', () => {
     expect(typeof mod.withModularity).toBe('function');
     expect(typeof mod.HSP_ARCHITECTURE_LAYERS).toBe('object');
   });
+
+  test('exposes the withWorkspace factory', async () => {
+    const mod = await import('@/index.ts');
+
+    expect(typeof mod.withWorkspace).toBe('function');
+  });
 });

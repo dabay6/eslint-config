@@ -1,0 +1,19 @@
+import type { PackageSpec } from './package-spec.type.ts';
+
+/** Options for {@link withWorkspace}. */
+export type WithWorkspaceOptions = {
+  /** Package names auto-appended to every OTHER package's allow-list (e.g. `['test-utils']`). Default `[]`. */
+  crossCutting?: string[];
+  /** The package dependency graph. REQUIRED — no default. Key = package name (and default source dir). */
+  graph: Record<string, PackageSpec>;
+  /** Import patterns treated as external (boundaries ignores them). Default `[]`. */
+  ignore?: string[];
+  /** Where packages live, relative to `rootDir`; builds the default per-package pattern. Default `'packages'`. */
+  packagesRoot?: string;
+  /** Emit the deep-import companion block. Default `Boolean(scope)`. Throws if `true` without `scope`. */
+  publicApiImports?: boolean;
+  /** Anchors `boundaries/root-path`; `path` patterns resolve under it. */
+  rootDir: string;
+  /** Import-name prefix (e.g. `'@enterprise'`), used ONLY by the part-B public-name rule. */
+  scope?: string;
+};

@@ -6,6 +6,14 @@ export type BoundariesBlockOptions = {
   ignore: string[];
   /** Config block name, e.g. `'hsp/architecture'`. */
   name: string;
+  /**
+   * Absolute path to the tsconfig used to resolve scoped-package imports (e.g.
+   * `@ent/core`) to their source file. When set, adds the `import/resolver`
+   * typescript setting, which governs how ALL imports resolve to file paths
+   * (needed for folder-based workspace element matching too), regardless of
+   * the `boundaries/elements` `mode` in use.
+   */
+  resolverProject?: string;
   /** Anchors `boundaries/root-path` (absolute). */
   rootDir: string;
   /** The `rules` array for `boundaries/dependencies` (each entry: `{ from, allow }` with object selectors). */
