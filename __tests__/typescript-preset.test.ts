@@ -42,6 +42,7 @@ describe('withTypescript preset severities', () => {
 
     // Severity codes: 2 = error, 1 = warn, 0 = off
     expect(r['hsp/hook-naming']).toEqual([2]);
+    expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([2]);
     expect(r['hsp/no-inline-object-type']).toEqual([2]);
     expect(r['hsp/no-type-outside-type-file']).toEqual([2]);
     expect(r['hsp/no-relative-parent-import']).toEqual([2]);
@@ -49,6 +50,7 @@ describe('withTypescript preset severities', () => {
     expect(r['hsp/require-jsdoc-public']).toEqual([2]);
     expect(r['hsp/require-jsdoc-internal']).toEqual([1]); // warn, not error
     expect(r['hsp/type-file-in-types-folder']).toEqual([2]);
+    expect(r['hsp/schema-file-in-schemas-folder']).toEqual([2]);
   });
 
   test('turns type-hygiene / JSDoc rules off in *.test.ts; no-relative-parent-import stays error', async () => {
@@ -63,6 +65,7 @@ describe('withTypescript preset severities', () => {
     const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'foo.test.ts'));
 
     // The hsp/tests block turns these off in test files:
+    expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([0]);
     expect(r['hsp/no-inline-object-type']).toEqual([0]);
     expect(r['hsp/no-schema-outside-schema-file']).toEqual([0]);
     expect(r['hsp/no-type-outside-type-file']).toEqual([0]);

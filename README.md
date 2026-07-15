@@ -57,8 +57,21 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 | `hsp.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
 | `hsp.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
+| `hsp.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
+
+### Zod schema linting (opt-in)
+
+```js
+import hsp, { withZod } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...hsp.configs.typescript,
+  ...hsp.configs.zod,            // Zod v4 (default)
+  // ...withZod({ version: 3 }), // for a Zod v3 project
+];
+```
 
 ### JSX presets: React, Ink, Preact
 

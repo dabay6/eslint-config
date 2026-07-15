@@ -210,6 +210,7 @@ export const withTypescript = ({
         'hsp/dts-in-typings': 'error',
         'hsp/hook-naming': 'error',
         'hsp/named-hook-return-type': 'error',
+        'hsp/no-inferred-type-from-private-schema': 'error',
         'hsp/no-inline-object-type': 'error',
         'hsp/no-relative-parent-import': 'error',
         'hsp/no-schema-outside-schema-file': 'error',
@@ -218,6 +219,7 @@ export const withTypescript = ({
         'hsp/one-type-per-type-file': 'error',
         'hsp/require-jsdoc-internal': 'warn',
         'hsp/require-jsdoc-public': 'error',
+        'hsp/schema-file-in-schemas-folder': 'error',
         'hsp/schema-one-per-file': 'error',
         'hsp/type-file-in-types-folder': 'error',
         // eslint-import-resolver-typescript v4 does not apply customConditions when
@@ -239,6 +241,7 @@ export const withTypescript = ({
       files: testFileGlobs,
       name: 'hsp/tests',
       rules: {
+        'hsp/no-inferred-type-from-private-schema': 'off',
         'hsp/no-inline-object-type': 'off',
         'hsp/no-schema-outside-schema-file': 'off',
         'hsp/no-type-outside-type-file': 'off',

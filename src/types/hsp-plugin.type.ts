@@ -9,6 +9,7 @@ import type { withReact } from '@/react.ts';
 import type { createRelaxTests } from '@/relax-tests.ts';
 import type { withTailwind } from '@/tailwind.ts';
 import type { withTypescript } from '@/typescript.ts';
+import type { withZod } from '@/zod.ts';
 
 /**
  * The HSP shared ESLint plugin's default-export shape: a standard
@@ -37,5 +38,7 @@ export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
     tailwind: ReturnType<typeof withTailwind>;
     /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
     typescript: ReturnType<typeof withTypescript>;
+    /** Adds eslint-plugin-zod correctness rules (+ v4 rules by default). Spread after a preset. */
+    zod: ReturnType<typeof withZod>;
   };
 };

@@ -11,6 +11,7 @@ describe('plugin index', () => {
         'hook-naming',
         'named-hook-return-type',
         'no-children-prop',
+        'no-inferred-type-from-private-schema',
         'no-inline-object-type',
         'no-jsx-ternary',
         'no-namespace',
@@ -22,6 +23,7 @@ describe('plugin index', () => {
         'props-name-suffix',
         'require-jsdoc-internal',
         'require-jsdoc-public',
+        'schema-file-in-schemas-folder',
         'schema-one-per-file',
         'type-file-in-types-folder',
       ].sort()
@@ -68,6 +70,7 @@ describe('plugin index', () => {
         'relaxTests',
         'tailwind',
         'typescript',
+        'zod',
       ])
     );
   });
@@ -122,5 +125,12 @@ describe('plugin index', () => {
     const mod = await import('@/index.ts');
 
     expect(typeof mod.withWorkspace).toBe('function');
+  });
+
+  test('exposes withZod and configs.zod', async () => {
+    const mod = await import('@/index.ts');
+
+    expect(typeof mod.withZod).toBe('function');
+    expect(hsp.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
   });
 });

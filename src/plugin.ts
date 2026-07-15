@@ -5,6 +5,7 @@ import dtsInTypings from './rules/dts-in-typings.ts';
 import hookNaming from './rules/hook-naming.ts';
 import namedHookReturnType from './rules/named-hook-return-type.ts';
 import noChildrenProp from './rules/no-children-prop.ts';
+import noInferredTypeFromPrivateSchema from './rules/no-inferred-type-from-private-schema.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
 import noNamespace from './rules/no-namespace.ts';
@@ -16,6 +17,7 @@ import oneTypePerTypeFile from './rules/one-type-per-type-file.ts';
 import propsNameSuffix from './rules/props-name-suffix.ts';
 import requireJsdocInternal from './rules/require-jsdoc-internal.ts';
 import requireJsdocPublic from './rules/require-jsdoc-public.ts';
+import schemaFileInSchemasFolder from './rules/schema-file-in-schemas-folder.ts';
 import schemaOnePerFile from './rules/schema-one-per-file.ts';
 import typeFileInTypesFolder from './rules/type-file-in-types-folder.ts';
 
@@ -28,6 +30,7 @@ export const hspPlugin: ESLint.Plugin = {
     'hook-naming': hookNaming,
     'named-hook-return-type': namedHookReturnType,
     'no-children-prop': noChildrenProp,
+    'no-inferred-type-from-private-schema': noInferredTypeFromPrivateSchema,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,
     'no-namespace': noNamespace,
@@ -39,6 +42,7 @@ export const hspPlugin: ESLint.Plugin = {
     'props-name-suffix': propsNameSuffix,
     'require-jsdoc-internal': requireJsdocInternal,
     'require-jsdoc-public': requireJsdocPublic,
+    'schema-file-in-schemas-folder': schemaFileInSchemasFolder,
     'schema-one-per-file': schemaOnePerFile,
     'type-file-in-types-folder': typeFileInTypesFolder,
   },

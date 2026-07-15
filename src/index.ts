@@ -10,6 +10,7 @@ import { withReact } from './react.ts';
 import { createRelaxTests } from './relax-tests.ts';
 import { withTailwind } from './tailwind.ts';
 import { withTypescript } from './typescript.ts';
+import { withZod } from './zod.ts';
 
 export { HSP_ARCHITECTURE_LAYERS, withArchitecture } from './architecture.ts';
 export { withBase } from './base.ts';
@@ -31,8 +32,10 @@ export type { WithPreactOptions } from './types/with-preact-options.type.ts';
 export type { WithReactOptions } from './types/with-react-options.type.ts';
 export type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
 export type { WithWorkspaceOptions } from './types/with-workspace-options.type.ts';
+export type { WithZodOptions } from './types/with-zod-options.type.ts';
 export { withTypescript } from './typescript.ts';
 export { withWorkspace } from './workspace.ts';
+export { withZod } from './zod.ts';
 
 /**
  * The ready-to-spread config presets. Kept as a standalone `const` so its
@@ -75,6 +78,10 @@ const configs = {
   /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
   get typescript() {
     return withTypescript();
+  },
+  /** Opt-in: adds eslint-plugin-zod correctness rules (+ v4 rules by default). Spread after a preset. */
+  get zod() {
+    return withZod();
   },
 };
 
