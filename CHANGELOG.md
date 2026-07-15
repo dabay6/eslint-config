@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.3.0...eslint-config-v4.4.0) (2026-07-15)
+
+
+### Features
+
+* Zod schema rules + opt-in eslint-plugin-zod adoption ([#53](https://github.com/HSP-Direct-LLC/eslint-config/issues/53)) ([310796a](https://github.com/HSP-Direct-LLC/eslint-config/commit/310796a49e49b851c9e920da90cdbd2ce942e090))
+
 ## [4.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.2.0...eslint-config-v4.3.0) (2026-07-10)
 
 
