@@ -1,5 +1,4 @@
-import type { Rule } from 'eslint';
-import path from 'node:path';
+import { createFolderRule } from './create-folder-rule.ts';
 
 /**
  * A `*.type.ts` file must live under a `types/` directory at any depth, so
@@ -7,37 +6,10 @@ import path from 'node:path';
  * `no-type-outside-type-file` enforces the `.type.ts` extension; this rule
  * enforces the folder placement. Reports once, on the `Program` node.
  */
-const rule: Rule.RuleModule = {
-  create(context) {
-    const filename = context.filename;
-
-    if (!filename.endsWith('.type.ts')) {
-      return {};
-    }
-
-    // Anchor below the project root so a `types` directory ABOVE the checkout
-    // (e.g. a parent folder named `types`) cannot spuriously satisfy the rule.
-    const relative = path.relative(context.cwd, filename);
-    const segments = relative.split(/[/\\]/).slice(0, -1);
-    const inTypesFolder = segments.includes('types');
-
-    return {
-      Program(node) {
-        if (!inTypesFolder) {
-          context.report({ messageId: 'notInTypesFolder', node });
-        }
-      },
-    };
-  },
-  meta: {
-    docs: { description: 'A .type.ts file must live under a types/ folder' },
-    messages: {
-      notInTypesFolder:
-        'A `.type.ts` file must live under a `types/` folder (any depth); move it into a `types/` directory.',
-    },
-    schema: [],
-    type: 'problem',
-  },
-};
-
-export default rule;
+export default createFolderRule({
+  description: 'A .type.ts file must live under a types/ folder',
+  extension: '.type.ts',
+  folder: 'types',
+  message: 'A `.type.ts` file must live under a `types/` folder (any depth); move it into a `types/` directory.',
+  messageId: 'notInTypesFolder',
+});
