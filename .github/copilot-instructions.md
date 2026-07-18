@@ -86,6 +86,26 @@ Use `fix` only for bug fixes — not cleanup or refactoring. If a file is rename
 
 ---
 
+# Code Review Instructions
+
+Focus review comments on the modified code in the target diff and on substantive problems.
+
+## Diff scope
+
+- Comment only on the code this pull request actually changes (the target diff). Do not provide feedback or flag issues on surrounding, unchanged code blocks.
+- You MAY pull in broader repository or tool context to *understand* a change, but only *review*, and only comment on, the lines the diff modifies.
+- When re-reviewing after a new push, prioritize the newly changed lines and avoid repeating comments you already made on unchanged code.
+
+## By file type
+
+- **Planning documents** (`docs/plans/**`, `docs/specs/**`, `docs/research/**`) are point-in-time historical records, **not** specifications of the shipped code. Do **not** comment on their wording, formatting, or any divergence between a plan/spec and the code that shipped — specs are tweaked while planning and code is tweaked during review, and neither requires updating the plan. Comment **only** when a statement is factually misleading to someone implementing from it, or describes unsafe behavior.
+- **Operational instruction files** (`skills/**`, `agents/**`, `hooks/**`) express shipped behavior as instructions. Review them for **substance** — does an instruction describe unsafe or incorrect behavior? — not for wording, phrasing, or style.
+- **Code** (everything else) — review normally.
+
+A comment is worth making only if it identifies behavior that is wrong, unsafe, or would mislead someone acting on it. Do not comment on wording, phrasing, formatting, "could be more explicit," or plan/spec-vs-code synchronization.
+
+---
+
 ## JSDoc
 
 Every function, type, Zod schema, constant, and exported variable carries JSDoc — whether exported or internal. The bar applies to trivial helpers too: a one-line `sum(a, b)` still gets a JSDoc block, even if the summary is a single sentence. Brevity comes from concise summaries, not from skipping the doc.
