@@ -5,6 +5,63 @@ import type { TypeAliasNode } from './types/type-alias-node.type.ts';
 import type { VarDeclNode } from './types/var-decl-node.type.ts';
 
 /**
+ * True when the alias is an inline `export type Foo = …` (parent is an
+ * `ExportNamedDeclaration` directly under `Program`). A type alias exported later
+ * via a specifier (`export { Foo }`) is intentionally NOT treated as exported —
+ * under-reporting only; the HSP convention uses inline `export type`.
+ */
+const isExportedTypeAlias = (alias: TypeAliasNode): boolean => {
+  return alias.parent?.type === 'ExportNamedDeclaration' && alias.parent.parent?.type === 'Program';
+};
+
+/**
+ * True when a qualified-name method is one of Zod's type-inference members
+ * (`z.infer` / `z.output` / `z.input`).
+ */
+const isZodInferMethod = (name?: string): boolean => {
+  return name === 'infer' || name === 'output' || name === 'input';
+};
+
+/**
+ * True when a type-alias annotation is `z.infer<typeof X>` (also `z.output` /
+ * `z.input`) — i.e. a `TSTypeReference` to the qualified name `z.infer|output|input`
+ * whose first type argument is a `typeof` query (`TSTypeQuery`). Only the first type
+ * argument is checked; additional type arguments are not verified. Assumes the HSP
+ * convention `import { z } from 'zod'` (namespace `z`).
+ */
+const isZodInferReference = (annotation: TypeAliasNode['typeAnnotation']): boolean => {
+  const typeName = annotation?.typeName;
+  const isZodInfer =
+    typeName?.type === 'TSQualifiedName' && typeName.left?.name === 'z' && isZodInferMethod(typeName.right?.name);
+
+  if (annotation?.type !== 'TSTypeReference' || !isZodInfer) {
+    return false;
+  }
+
+  return annotation.typeArguments?.params?.[0]?.type === 'TSTypeQuery';
+};
+
+/**
+ * True when a `const` declaration is an inline `export const …` (parent is an
+ * `ExportNamedDeclaration` directly under `Program`).
+ */
+const isInlineExportedConst = (decl: VarDeclNode): boolean => {
+  return decl.parent?.type === 'ExportNamedDeclaration' && decl.parent.parent?.type === 'Program';
+};
+
+/**
+ * True when a declaration is a top-level `const` — declared directly under
+ * `Program`, or inline-exported (`export const …`) at the top level.
+ */
+const isTopLevelConstDeclaration = (decl: VarDeclNode): boolean => {
+  if (decl.kind !== 'const') {
+    return false;
+  }
+
+  return decl.parent?.type === 'Program' || isInlineExportedConst(decl);
+};
+
+/**
  * In a `.schema.ts` file, an exported type alias of the form
  * `z.infer<typeof X>` (also `z.output` / `z.input`) is reported when `X` is a
  * locally-declared const that is NOT exported. Combined with `schema-one-per-file`,
@@ -72,31 +129,12 @@ const rule: Rule.RuleModule = {
 
       TSTypeAliasDeclaration(node: Rule.Node) {
         const alias = node as unknown as TypeAliasNode;
-        const parent = alias.parent;
-        // Only inline `export type Foo = …` is treated as exported; a type alias exported
-        // later via a specifier (`export { Foo }`) is intentionally not detected — under-reporting
-        // only, and the HSP convention uses inline `export type`.
-        const exportedAlias = parent?.type === 'ExportNamedDeclaration' && parent.parent?.type === 'Program';
 
-        if (!exportedAlias) {
+        if (!isExportedTypeAlias(alias)) {
           return;
         }
 
-        const annotation = alias.typeAnnotation;
-        const typeName = annotation?.typeName;
-        const method = typeName?.right?.name;
-        const isZodInfer =
-          typeName?.type === 'TSQualifiedName' &&
-          typeName.left?.name === 'z' &&
-          (method === 'infer' || method === 'output' || method === 'input');
-
-        if (annotation?.type !== 'TSTypeReference' || !isZodInfer) {
-          return;
-        }
-
-        const arg = annotation.typeArguments?.params?.[0];
-
-        if (arg?.type !== 'TSTypeQuery') {
+        if (!isZodInferReference(alias.typeAnnotation)) {
           return;
         }
 
@@ -106,17 +144,11 @@ const rule: Rule.RuleModule = {
       VariableDeclaration(node) {
         const decl = node as unknown as VarDeclNode;
 
-        if (decl.kind !== 'const') {
+        if (!isTopLevelConstDeclaration(decl)) {
           return;
         }
 
-        const parentType = decl.parent?.type;
-        const inlineExport = parentType === 'ExportNamedDeclaration' && decl.parent?.parent?.type === 'Program';
-        const topLevel = parentType === 'Program' || inlineExport;
-
-        if (!topLevel) {
-          return;
-        }
+        const inlineExport = isInlineExportedConst(decl);
 
         for (const declarator of decl.declarations ?? []) {
           const name = declarator.id?.name;
