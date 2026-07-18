@@ -101,7 +101,9 @@ export const isDocumentableFunction = (node: Rule.Node): boolean => {
     const initType = declaratorNode.init?.type;
     const isArrowOrFn = initType === 'ArrowFunctionExpression' || initType === 'FunctionExpression';
 
-    if (!isArrowOrFn) return false;
+    if (!isArrowOrFn) {
+      return false;
+    }
 
     return isModuleTopLevel(node);
   }
@@ -136,7 +138,9 @@ export const isDocumentableDeclaration = (node: Rule.Node): boolean => {
     const initType = (node as unknown as InitNode).init?.type;
     const isArrowOrFn = initType === 'ArrowFunctionExpression' || initType === 'FunctionExpression';
 
-    if (isArrowOrFn) return false;
+    if (isArrowOrFn) {
+      return false;
+    }
 
     // Only genuine top-level `const`/`let` statements are documentable — not
     // for-loop heads (`for (const x of xs)`), which are at module scope but
@@ -155,7 +159,9 @@ export const isDocumentableDeclaration = (node: Rule.Node): boolean => {
  * @returns True if the node is a `…Schema`-named variable declarator.
  */
 export const isSchemaConst = (node: Rule.Node): boolean => {
-  if (node.type !== 'VariableDeclarator') return false;
+  if (node.type !== 'VariableDeclarator') {
+    return false;
+  }
 
   const name = (node as unknown as NamedDecl).id?.name;
 
@@ -166,7 +172,9 @@ export const isSchemaConst = (node: Rule.Node): boolean => {
 const isVarDeclaratorExported = (node: Rule.Node): boolean => {
   const parent = (node as unknown as ParentNode).parent; // VariableDeclaration
 
-  if (parent?.type !== 'VariableDeclaration') return false;
+  if (parent?.type !== 'VariableDeclaration') {
+    return false;
+  }
 
   const grandparent = parent.parent;
 

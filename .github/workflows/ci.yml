@@ -10,9 +10,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Least privilege: the workflow only reads the repo.
+# Least privilege: read the repo, plus read GitHub Packages so `npm ci` can
+# resolve the internal `@hsp-direct-llc/*` scoped dependencies.
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
@@ -27,6 +29,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      # Auth for the @hsp-direct-llc scope (GitHub Packages). The project .npmrc
+      # maps only that scope to npm.pkg.github.com; the default registry stays
+      # npmjs, so public deps are unaffected.
+      - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       - run: npm run build
 
@@ -42,6 +48,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       - run: npm run typecheck
 
@@ -57,6 +64,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       # The dogfood eslint config imports the built dist, so build before linting.
       - run: npm run build
@@ -74,6 +82,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
+      - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       - run: npm test
 
@@ -87,6 +96,7 @@ jobs:
         with:
           node-version: 22.x
           cache: npm
+      - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       # On PRs, lint the whole PR commit range. On push (e.g. to main) there is
       # no PR range — succeed without linting so the aggregate `ci` gate (which

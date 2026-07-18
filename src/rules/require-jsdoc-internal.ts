@@ -26,10 +26,14 @@ const rule: Rule.RuleModule = {
   create(context) {
     // Ambient declaration files carry vendor/global type shims we don't own; do not
     // require JSDoc there (consistent with no-type-outside-type-file / no-inline-object-type).
-    if (context.filename.endsWith('.d.ts')) return {};
+    if (context.filename.endsWith('.d.ts')) {
+      return {};
+    }
 
     const check = (node: Rule.Node) => {
-      if (hasJsDoc(node, context.sourceCode)) return;
+      if (hasJsDoc(node, context.sourceCode)) {
+        return;
+      }
 
       // Functions/methods: internal = not public (existing behavior).
       if (isDocumentableFunction(node)) {
@@ -40,7 +44,9 @@ const rule: Rule.RuleModule = {
         return;
       }
 
-      if (!isDocumentableDeclaration(node)) return;
+      if (!isDocumentableDeclaration(node)) {
+        return;
+      }
 
       const nodeType = node.type as string;
       const isTypeOrInterface = nodeType === 'TSTypeAliasDeclaration' || nodeType === 'TSInterfaceDeclaration';

@@ -25,7 +25,9 @@ const isFnExported = (node: Rule.Node): boolean => {
 const isVarExported = (node: Rule.Node): boolean => {
   const varDecl = (node as unknown as ParentNode).parent; // VariableDeclaration
 
-  if (varDecl?.type !== 'VariableDeclaration') return false;
+  if (varDecl?.type !== 'VariableDeclaration') {
+    return false;
+  }
 
   return varDecl.parent?.type === 'ExportNamedDeclaration';
 };
@@ -107,7 +109,9 @@ const rule: Rule.RuleModule = {
       VariableDeclarator(node) {
         const initType = (node as unknown as InitNode).init?.type;
 
-        if (initType !== 'ArrowFunctionExpression' && initType !== 'FunctionExpression') return;
+        if (initType !== 'ArrowFunctionExpression' && initType !== 'FunctionExpression') {
+          return;
+        }
 
         declarations.push(node);
       },

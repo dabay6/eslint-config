@@ -60,7 +60,8 @@
     "typescript-eslint": "8.62.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.4.15",
+    "@biomejs/biome": "2.5.4",
+    "@hsp-direct-llc/biome-config": "1.0.0",
     "@commitlint/cli": "21.2.0",
     "@commitlint/config-conventional": "21.2.0",
     "@commitlint/types": "21.2.0",
