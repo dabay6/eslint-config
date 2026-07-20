@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.4.0...eslint-config-v4.5.0) (2026-07-20)
+
+
+### Features
+
+* add withHtml preset for htmx/HTML linting ([#62](https://github.com/HSP-Direct-LLC/eslint-config/issues/62)) ([d6122a1](https://github.com/HSP-Direct-LLC/eslint-config/commit/d6122a1b739bfb83225c005f92612efd42c7ec72))
+
 ## [4.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.3.0...eslint-config-v4.4.0) (2026-07-15)
 
 
