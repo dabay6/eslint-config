@@ -2,6 +2,7 @@ import type { ESLint } from 'eslint';
 
 import type { withBase } from '@/base.ts';
 import type { createBiomeCompat } from '@/biome-compat.ts';
+import type { withHtml } from '@/html.ts';
 import type { withInk } from '@/ink.ts';
 import type { createDisableUnsafe } from '@/no-unsafe.ts';
 import type { withPreact } from '@/preact.ts';
@@ -26,6 +27,8 @@ export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
     biomeCompat: ReturnType<typeof createBiomeCompat>;
     /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
     disableUnsafe: ReturnType<typeof createDisableUnsafe>;
+    /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with HSP attribute/correctness rules. */
+    html: ReturnType<typeof withHtml>;
     /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
     ink: ReturnType<typeof withInk>;
     /** Extends `typescript` for Preact: shared JSX rules + DOM testing-library + fast-refresh hygiene. */

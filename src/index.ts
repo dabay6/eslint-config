@@ -2,6 +2,7 @@ import type { HspPlugin } from './types/hsp-plugin.type.ts';
 
 import { withBase } from './base.ts';
 import { createBiomeCompat } from './biome-compat.ts';
+import { withHtml } from './html.ts';
 import { withInk } from './ink.ts';
 import { createDisableUnsafe } from './no-unsafe.ts';
 import { hspPlugin } from './plugin.ts';
@@ -15,6 +16,7 @@ import { withZod } from './zod.ts';
 export { HSP_ARCHITECTURE_LAYERS, withArchitecture } from './architecture.ts';
 export { withBase } from './base.ts';
 export { BIOME_OWNED_STYLISTIC_RULES, biomeCompat } from './biome-compat.ts';
+export { withHtml } from './html.ts';
 export { withInk } from './ink.ts';
 export { withModularity } from './modularity.ts';
 export { disableUnsafe, NO_UNSAFE_RULES } from './no-unsafe.ts';
@@ -26,6 +28,7 @@ export type { LayerSpec } from './types/layer-spec.type.ts';
 export type { NamedImportGroup } from './types/named-import-group.type.ts';
 export type { WithArchitectureOptions } from './types/with-architecture-options.type.ts';
 export type { WithBaseOptions } from './types/with-base-options.type.ts';
+export type { WithHtmlOptions } from './types/with-html-options.type.ts';
 export type { WithInkOptions } from './types/with-ink-options.type.ts';
 export type { WithModularityOptions } from './types/with-modularity-options.type.ts';
 export type { WithPreactOptions } from './types/with-preact-options.type.ts';
@@ -54,6 +57,10 @@ const configs = {
   /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
   get disableUnsafe() {
     return createDisableUnsafe();
+  },
+  /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with HSP attribute/correctness rules. */
+  get html() {
+    return withHtml();
   },
   /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
   get ink() {

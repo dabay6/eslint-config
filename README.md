@@ -58,6 +58,7 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 | `hsp.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
 | `hsp.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
+| `hsp.configs.html` | Opt-in: lints plain `.html` templates and `html` templates (htmx) — attribute order/formatting + fragment-safe HTML correctness |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
 
@@ -101,6 +102,39 @@ export default withPreact({ tsconfigRootDir: import.meta.dirname });
   `react-refresh/only-export-components` (Prefresh uses the same export
   constraint) — disable it for component libraries with
   `withPreact({ componentLibrary: true })`.
+
+### `withHtml` (opt-in, HTML/htmx)
+
+Lints plain `.html` templates and `html` tagged-template literals. Standalone —
+spread after your JS/TS preset:
+
+```js
+import hsp, { withHtml } from '@hsp-direct-llc/eslint-config';
+
+export default [
+  ...hsp.configs.react,
+  ...withHtml(),
+];
+```
+
+Fragment-safe by default: the document-structure rules (`require-doctype`,
+`require-lang`, `require-title`) are off so htmx partials lint clean. Enable them on
+full-page templates via `pageFiles`:
+
+```js
+...withHtml({ pageFiles: ['**/*.page.html'] }),
+```
+
+To also lint HTML inside `html` tagged templates in `.ts` files, pass
+`templateFiles` (a reduced, structure-safe rule set applies there — one-attribute-
+per-line is enforced on `.html` only, not inside template literals):
+
+```js
+...withHtml({ templateFiles: ['src/views/**/*.ts'] }),
+```
+
+`overrides` merges last (scoped to `**/*.html`). `@html-eslint` owns HTML formatting
+on both surfaces — Biome does not touch `.html` or template-literal HTML.
 
 ### Appended blocks
 

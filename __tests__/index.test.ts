@@ -133,4 +133,17 @@ describe('plugin index', () => {
     expect(typeof mod.withZod).toBe('function');
     expect(hsp.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
   });
+
+  test('exposes a configs.html getter returning a fresh withHtml array', async () => {
+    const plugin = (await import('@/index.ts')).default;
+    const first = plugin.configs.html;
+
+    expect(Array.isArray(first)).toBe(true);
+    expect(
+      first.some((c) => {
+        return (c as { name?: string }).name === 'hsp/html';
+      })
+    ).toBe(true);
+    expect(plugin.configs.html).not.toBe(first); // fresh per access
+  });
 });
