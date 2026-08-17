@@ -101,9 +101,11 @@ ruleTester.run('require-jsdoc-internal', rule, {
     { code: 'export const FooSchema = z.object({});', filename: 'foo.schema.ts' },
     // Documented plain exported const
     { code: '/** doc */\nexport const MAX = 5;', filename: 'foo.ts' },
-    // Ambient .d.ts files are exempt (consistent with no-type-outside-type-file /
+    // Ambient declaration files are exempt (consistent with no-type-outside-type-file /
     // no-inline-object-type) — would otherwise warn as an undocumented non-exported
-    // type and an undocumented plain const.
+    // type and an undocumented plain const. All three extensions.
     { code: 'type Foo = { a: string };\nexport const MAX = 5;', filename: 'globals.d.ts' },
+    { code: 'type Foo = { a: string };\nexport const MAX = 5;', filename: 'globals.d.mts' },
+    { code: 'type Foo = { a: string };\nexport const MAX = 5;', filename: 'globals.d.cts' },
   ],
 });

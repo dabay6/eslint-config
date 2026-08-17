@@ -2,6 +2,8 @@ import type { Rule } from 'eslint';
 
 import type { TsAstNode } from './types/ts-ast-node.type.ts';
 
+import { isDeclarationFile } from './declaration-file.ts';
+
 /** Type-member signature node types — inline object shapes must not be flagged. */
 const TYPE_MEMBER_PARENTS = new Set([
   'TSCallSignatureDeclaration',
@@ -24,13 +26,14 @@ const FUNCTION_NODES = new Set(['ArrowFunctionExpression', 'FunctionDeclaration'
  * Every custom object shape must be a named type in its own `.type.ts` file,
  * imported with `import type`.
  *
- * Exempt: `.d.ts` files (ambient/vendor declarations legitimately carry inline shapes).
+ * Exempt: declaration files — `.d.ts`, `.d.mts`, `.d.cts` (ambient/vendor
+ * declarations legitimately carry inline shapes).
  * Exempt: type-member signature bodies (property shapes inside type/interface definitions).
  */
 const rule: Rule.RuleModule = {
   create(context) {
-    // .d.ts files are ambient — inline shapes are legitimate there.
-    if (context.filename.endsWith('.d.ts')) {
+    // Declaration files are ambient — inline shapes are legitimate there.
+    if (isDeclarationFile(context.filename)) {
       return {};
     }
 

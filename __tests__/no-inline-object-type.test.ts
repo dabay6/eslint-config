@@ -114,10 +114,21 @@ ruleTester.run('no-inline-object-type', rule, {
     // Nested member shapes inside type/interface bodies — not in a value position.
     'type T = { a: { b: number } };',
     'interface I { a: { b: number } }',
-    // .d.ts files are exempt (tested via filename option).
+    // Declaration files are exempt (tested via filename option). `.d.mts` and
+    // `.d.cts` are ambient exactly as `.d.ts` is; covering only `.d.ts` let the
+    // ESM/CJS forms fall through to the non-ambient path, where a project whose
+    // `rootDir` forbids a plain `.type.ts` cannot satisfy the report at all.
     {
       code: 'declare const x: { id: string };',
       filename: 'vendor.d.ts',
+    },
+    {
+      code: 'declare const x: { id: string };',
+      filename: 'vendor.d.mts',
+    },
+    {
+      code: 'declare const x: { id: string };',
+      filename: 'vendor.d.cts',
     },
     // TSFunctionType return position — type-level, not a value position.
     'type F = () => { a: number };',

@@ -2,6 +2,8 @@ import type { Rule } from 'eslint';
 
 import type { TsAstNode } from './types/ts-ast-node.type.ts';
 
+import { isDeclarationFile } from './declaration-file.ts';
+
 /**
  * Any top-level type or interface must live in its own `.type.ts` file
  * (rules/typescript.md §Types — one type per file, in a types/ subfolder
@@ -9,9 +11,10 @@ import type { TsAstNode } from './types/ts-ast-node.type.ts';
  * in any non-exempt file, whether exported or not.
  *
  * Exempt files: *.type.ts (the target), *.schema.ts (Zod z.infer allowance),
- * *.d.ts (ambient), *.props.ts (React props convention). Re-exports
- * (`export type { X } from …`) carry a `source` and are never reported, so
- * barrel files remain legal. Non-top-level declarations are out of scope.
+ * declaration files — *.d.ts / *.d.mts / *.d.cts (ambient), *.props.ts (React
+ * props convention). Re-exports (`export type { X } from …`) carry a `source`
+ * and are never reported, so barrel files remain legal. Non-top-level
+ * declarations are out of scope.
  */
 const rule: Rule.RuleModule = {
   create(context) {
@@ -20,7 +23,7 @@ const rule: Rule.RuleModule = {
     if (
       filename.endsWith('.type.ts') ||
       filename.endsWith('.schema.ts') ||
-      filename.endsWith('.d.ts') ||
+      isDeclarationFile(filename) ||
       filename.endsWith('.props.ts')
     ) {
       return {};
