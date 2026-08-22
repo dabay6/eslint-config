@@ -20,28 +20,31 @@ import type { withZod } from '@/zod.ts';
  * requirement from the per-consumer configurability design).
  */
 export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
-  configs: {
-    /** JS/TS-agnostic base rules (import order, unicorn, stylistic, perfectionist). */
-    base: ReturnType<typeof withBase>;
-    /** Disables the `@stylistic` rules a formatter (Biome) owns. Spread after a preset. */
-    biomeCompat: ReturnType<typeof createBiomeCompat>;
-    /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
-    disableUnsafe: ReturnType<typeof createDisableUnsafe>;
-    /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with HSP attribute/correctness rules. */
-    html: ReturnType<typeof withHtml>;
-    /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
-    ink: ReturnType<typeof withInk>;
-    /** Extends `typescript` for Preact: shared JSX rules + DOM testing-library + fast-refresh hygiene. */
-    preact: ReturnType<typeof withPreact>;
-    /** Extends `typescript` with React, jest-dom, and testing-library rules. */
-    react: ReturnType<typeof withReact>;
-    /** Turns a fixed set of test-noisy rules off, scoped to test files. Spread after a preset. */
-    relaxTests: ReturnType<typeof createRelaxTests>;
-    /** Adds eslint-plugin-tailwindcss (opt-in; keep separate from React). */
-    tailwind: ReturnType<typeof withTailwind>;
-    /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
-    typescript: ReturnType<typeof withTypescript>;
-    /** Adds eslint-plugin-zod correctness rules (+ v4 rules by default). Spread after a preset. */
-    zod: ReturnType<typeof withZod>;
-  };
+  configs: Configs;
+};
+
+/** Shape of `configs` in {@link HspPlugin}. */
+type Configs = {
+  /** JS/TS-agnostic base rules (import order, unicorn, stylistic, perfectionist). */
+  base: ReturnType<typeof withBase>;
+  /** Disables the `@stylistic` rules a formatter (Biome) owns. Spread after a preset. */
+  biomeCompat: ReturnType<typeof createBiomeCompat>;
+  /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
+  disableUnsafe: ReturnType<typeof createDisableUnsafe>;
+  /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with HSP attribute/correctness rules. */
+  html: ReturnType<typeof withHtml>;
+  /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
+  ink: ReturnType<typeof withInk>;
+  /** Extends `typescript` for Preact: shared JSX rules + DOM testing-library + fast-refresh hygiene. */
+  preact: ReturnType<typeof withPreact>;
+  /** Extends `typescript` with React, jest-dom, and testing-library rules. */
+  react: ReturnType<typeof withReact>;
+  /** Turns a fixed set of test-noisy rules off, scoped to test files. Spread after a preset. */
+  relaxTests: ReturnType<typeof createRelaxTests>;
+  /** Adds eslint-plugin-tailwindcss (opt-in; keep separate from React). */
+  tailwind: ReturnType<typeof withTailwind>;
+  /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
+  typescript: ReturnType<typeof withTypescript>;
+  /** Adds eslint-plugin-zod correctness rules (+ v4 rules by default). Spread after a preset. */
+  zod: ReturnType<typeof withZod>;
 };

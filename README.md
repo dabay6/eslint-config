@@ -164,14 +164,14 @@ HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include 
 | `hook-naming` | `typescript` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix; exported hooks must be `use`-prefixed |
 | `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
 | `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
-| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
+| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, type annotations, or nested inside a type/interface body |
 | `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
 | `no-namespace` | `base` | **warn** | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
 | `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
 | `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
 | `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
 | `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
-| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file declares at most one type |
+| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file *exports* at most one type; non-exported helper types are unlimited |
 | `props-name-suffix` | `react` | error | In a `*.props.ts` file, exported type/interface names must end in `Props` |
 | `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions/methods, non-exported types, interfaces, and `…Schema` consts, and plain top-level consts/variables must have a JSDoc block comment |
 | `require-jsdoc-public` | `typescript` | error | Exported functions, public class methods, exported types/interfaces, and exported `…Schema` consts must have a JSDoc block comment |
@@ -190,6 +190,57 @@ In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules 
 **`no-inline-object-type`** — extended in v3 to cover type annotation positions
 (variable types, parameter types, return types) in addition to casts and generic
 arguments. Exemptions for `Record<…>`, `Array<…>`, and `Partial<…>` still apply.
+
+**Extended again in v5 (breaking)** to cover object shapes *nested inside* a
+type or interface body, reported under a separate `nested` message. Nested
+positions are: property, index, method, and call/construct signatures;
+mapped-type values; and function-type returns (`type F = () => { a: number }`).
+Previously all of these were exempt. So this:
+
+```ts
+export type RawIssueRow = {
+  assignees: { login: string }[];   // ← now an error
+  author: { login: string };        // ← now an error
+  labels: { color: string; name: string }[];
+};
+```
+
+becomes:
+
+```ts
+/** One row of the raw issue query result. */
+export type RawIssueRow = {
+  assignees: Actor[];
+  author: Actor;
+  labels: Label[];
+};
+
+/** A GitHub account referenced by an issue. */
+type Actor = { login: string };
+
+/** A label attached to an issue. */
+type Label = { color: string; name: string };
+```
+
+Note the layout: the exported type comes **first**, helpers after — type aliases
+hoist, and `perfectionist/sort-modules` requires exports to precede
+non-exports. Helper types need a JSDoc block or `require-jsdoc-internal` warns.
+
+Two things are deliberately *not* reported. A literal that **is** the alias body
+has nothing to extract, so `type Rows = { id: string }[]` and inline
+discriminated unions (`type Msg = { kind: 'a' } | { kind: 'b' }`) stay legal.
+And only the **outermost** literal of a nest is reported — `{ a: { b: number } }`
+is one problem, not two; re-run after extracting to catch the inner shape.
+`.d.ts` files remain fully exempt.
+
+This rule depends on the v5 `one-type-per-type-file` relax below: without it the
+extracted helper would itself be an error.
+
+**`one-type-per-type-file`** — relaxed in v5 (breaking) from "at most one
+declaration" to "at most one **exported** declaration". Non-exported helper
+types in a `*.type.ts` file are now unlimited, which is what makes the
+`no-inline-object-type` extraction above legal. A second `export` is still
+reported.
 
 **`no-type-outside-type-file`** — extended in v3 from exported-only to any
 top-level named type or interface. Renamed from `no-exported-type-outside-type-file`.

@@ -15,7 +15,7 @@ export type WithBaseOptions = {
    * defaults (`['_', 'a', 'b', 'e', 'g', 'i', 'r']`); `min` overrides the
    * default of `2`.
    */
-  idLength?: { exceptions?: string[]; min?: number };
+  idLength?: IdLength;
   /** Extra `internalPattern` regexes classifying imports as `internal`. */
   internalPatterns?: string[];
   /** Caller-supplied named import groups (scoped pkgs, react, …). */
@@ -28,3 +28,6 @@ export type WithBaseOptions = {
    */
   overrides?: Linter.RulesRecord;
 };
+
+/** Shape of `idLength` in {@link WithBaseOptions}. */
+type IdLength = { exceptions?: string[]; min?: number };
