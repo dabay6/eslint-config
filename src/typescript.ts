@@ -39,6 +39,7 @@ const noUnsafeOff = tsEslint.config({
 export const withTypescript = ({
   formatter,
   idLength,
+  importPaths,
   internalPatterns = [],
   namedGroups = [],
   overrides,
@@ -104,8 +105,10 @@ export const withTypescript = ({
     ...withBase({
       formatter,
       idLength,
+      importPaths,
       internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'],
       namedGroups,
+      tsconfigRootDir,
     }),
   ];
 

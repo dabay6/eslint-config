@@ -4,4 +4,4 @@ export type TsconfigShape = {
 };
 
 /** Shape of `compilerOptions` in {@link TsconfigShape}. */
-type CompilerOptions = { paths?: Record<string, string[]> };
+type CompilerOptions = { baseUrl?: string; paths?: Record<string, string[]> };

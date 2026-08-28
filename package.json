@@ -41,7 +41,13 @@
     "prepare": "husky"
   },
   "peerDependencies": {
-    "eslint": ">=10 <11"
+    "eslint": ">=10 <11",
+    "typescript": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@eslint/js": "10.0.1",

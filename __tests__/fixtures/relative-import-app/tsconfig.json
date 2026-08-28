@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@feat/*": ["src/features/*"],
+      "@multi/*": ["src/missing/*", "src/utilities/*"]
+    }
+  }
+}

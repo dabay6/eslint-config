@@ -1,6 +1,6 @@
 import type { WithBaseOptions } from './with-base-options.type.ts';
 
-/** Options for {@link withTypescript}. Extends {@link WithBaseOptions} with the tsconfig root. */
+/** Options for {@link withTypescript}. Extends {@link WithBaseOptions} with TS-only knobs. */
 export type WithTypescriptOptions = WithBaseOptions & {
   /**
    * Scope a secondary `parserOptions.project` to arbitrary file subsets — e.g.
@@ -20,8 +20,6 @@ export type WithTypescriptOptions = WithBaseOptions & {
    * `parserOptions.project` (relative to `tsconfigRootDir`) to the test files.
    */
   testFiles?: TestFiles;
-  /** Directory containing the project `tsconfig.json` (defaults to `process.cwd()`). */
-  tsconfigRootDir?: string;
   /**
    * When `false`, turns off the entire `@typescript-eslint/no-unsafe-*` family
    * (argument, assignment, call, member-access, return) in one flag. Defaults to

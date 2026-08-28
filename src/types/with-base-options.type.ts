@@ -16,6 +16,14 @@ export type WithBaseOptions = {
    * default of `2`.
    */
   idLength?: IdLength;
+  /**
+   * Scope the `hsp/import-paths` block, which carries `hsp/prefer-relative-import`
+   * and (when the project has an alias mechanism) `hsp/no-relative-parent-import`.
+   * `files` defaults to `['**\/src/**']` — every `src` directory at any depth below
+   * the config file — so build scripts and root-level config files stay unlinted
+   * by the import-shape rules.
+   */
+  importPaths?: ImportPaths;
   /** Extra `internalPattern` regexes classifying imports as `internal`. */
   internalPatterns?: string[];
   /** Caller-supplied named import groups (scoped pkgs, react, …). */
@@ -27,7 +35,16 @@ export type WithBaseOptions = {
    * block; inner factory calls do not re-append it.
    */
   overrides?: Linter.RulesRecord;
+  /**
+   * Directory holding the project `tsconfig.json` / `jsconfig.json` and
+   * `package.json`, from which import aliases are discovered (defaults to
+   * `process.cwd()`).
+   */
+  tsconfigRootDir?: string;
 };
 
 /** Shape of `idLength` in {@link WithBaseOptions}. */
 type IdLength = { exceptions?: string[]; min?: number };
+
+/** Shape of `importPaths` in {@link WithBaseOptions}. */
+type ImportPaths = { files?: string[] };

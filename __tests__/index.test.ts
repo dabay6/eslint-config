@@ -20,6 +20,7 @@ describe('plugin index', () => {
         'no-type-outside-type-file',
         'no-type-suffix-in-name',
         'one-type-per-type-file',
+        'prefer-relative-import',
         'props-name-suffix',
         'require-jsdoc-internal',
         'require-jsdoc-public',

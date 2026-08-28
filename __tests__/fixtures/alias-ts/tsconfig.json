@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@feat/*": ["src/features/*"],
+      "@app": ["src/app/index.ts"]
+    }
+  }
+}

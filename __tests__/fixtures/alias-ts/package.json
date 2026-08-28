@@ -1,0 +1,8 @@
+{
+  "name": "alias-ts-fixture",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#cond/*": { "types": "./src/cond-types/*", "default": "./src/cond/*" }
+  }
+}

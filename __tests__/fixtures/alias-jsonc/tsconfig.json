@@ -1,0 +1,10 @@
+{
+  // A project config with comments, a block comment, and trailing commas.
+  "compilerOptions": {
+    /* the alias block */
+    "baseUrl": ".",
+    "paths": {
+      "@feat/*": ["src/features/*"],
+    },
+  },
+}
