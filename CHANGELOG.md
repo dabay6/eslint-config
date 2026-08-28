@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v5.0.0...eslint-config-v6.0.0) (2026-08-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/HSP-Direct-LLC/eslint-config/issues/69))
+
+### Features
+
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/HSP-Direct-LLC/eslint-config/issues/69)) ([e3d82df](https://github.com/HSP-Direct-LLC/eslint-config/commit/e3d82dfc8864c9ef3c49043a3a7407a6eb0a73de))
+
 ## [5.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.5.1...eslint-config-v5.0.0) (2026-08-22)
 
 
