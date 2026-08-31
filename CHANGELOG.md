@@ -6,10 +6,12 @@
 ### ⚠ BREAKING CHANGES
 
 * **rules:** add no-union-member-comment ([#73](https://github.com/HSP-Direct-LLC/eslint-config/issues/73))
+* **config:** restore eslint-plugin-jest-dom ([#72](https://github.com/HSP-Direct-LLC/eslint-config/issues/72))
 
 ### Features
 
 * **rules:** add no-union-member-comment ([#73](https://github.com/HSP-Direct-LLC/eslint-config/issues/73)) ([c56c5fc](https://github.com/HSP-Direct-LLC/eslint-config/commit/c56c5fc905873b4ff6bf70171462465cc3dc86a3))
+* **config:** restore eslint-plugin-jest-dom ([#72](https://github.com/HSP-Direct-LLC/eslint-config/issues/72)) ([00ab8d0](https://github.com/HSP-Direct-LLC/eslint-config/commit/00ab8d0eae63698e45b6d39b4393fe5af51109ef))
 
 ## [6.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v5.0.0...eslint-config-v6.0.0) (2026-08-28)
 
