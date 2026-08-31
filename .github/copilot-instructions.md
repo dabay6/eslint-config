@@ -2,6 +2,23 @@
 > Auto-generated from `rules/*.md` in hsp-dev-os. Edit those, not this block.
 > Run `hsp-dev-os apply` to regenerate.
 
+## When principles conflict
+
+The principles above are not independent — they pull against each other. "Simplicity first" and
+"surgical changes" disagree the moment the simplest version of a change is not the smallest one.
+When two conflict, prefer them in this order:
+
+**testability → readability → consistency → simplicity → reversibility**
+
+Read it as: prefer the option that is easier to test; if they test equally, prefer the one easier to
+read; and so on down. A later principle never overrides an earlier one — a simpler design that
+cannot be tested loses to a slightly larger one that can.
+
+Reversibility is last because it is a tiebreaker, not a goal: it decides between options that are
+otherwise equal, and is not a reason to leave something harder to test or read.
+
+---
+
 ## Roadmap
 
 Deferred and planned work is tracked as **GitHub issues**, never a file. There
