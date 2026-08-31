@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v6.0.0...eslint-config-v7.0.0) (2026-08-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rules:** add no-union-member-comment ([#73](https://github.com/HSP-Direct-LLC/eslint-config/issues/73))
+
+### Features
+
+* **rules:** add no-union-member-comment ([#73](https://github.com/HSP-Direct-LLC/eslint-config/issues/73)) ([c56c5fc](https://github.com/HSP-Direct-LLC/eslint-config/commit/c56c5fc905873b4ff6bf70171462465cc3dc86a3))
+
 ## [6.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v5.0.0...eslint-config-v6.0.0) (2026-08-28)
 
 
