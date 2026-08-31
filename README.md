@@ -53,7 +53,7 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 |--------|-------------|
 | `hsp.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
 | `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the HSP custom rules |
-| `hsp.configs.react` | Extends `typescript` with React and testing-library rules |
+| `hsp.configs.react` | Extends `typescript` with React, jest-dom, and testing-library rules |
 | `hsp.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
 | `hsp.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
 | `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
@@ -148,11 +148,6 @@ Zero-config blocks you spread **after** a preset (flat-config is last-wins) to o
 
 See [Per-consumer configuration](#per-consumer-configuration) for the factory options and [Using a formatter (Biome)](#using-a-formatter-biome) for `biomeCompat`. Every `hsp.configs.*` getter returns a **fresh array** on each access, so spreading a block into multiple configs never risks cross-config mutation.
 
-> **Note (v2.0.0):** `eslint-plugin-jest-dom` rules are **not included** in the
-> `react` preset. The plugin has no ESLint 10 release (upstream merged support
-> Feb 2026 but has not published it). jest-dom rules will be restored in a
-> follow-up release once the upstream package ships ESLint 10 support.
-
 ### Exports
 
 Everything the package exposes, beyond the `hsp.configs.*` presets above.
@@ -162,7 +157,7 @@ Everything the package exposes, beyond the `hsp.configs.*` presets above.
 | `default` | plugin | The `hsp` plugin object: the custom rules plus the `configs` presets |
 | `withBase` | factory | JS/TS-agnostic base config (import order, unicorn, stylistic, perfectionist) |
 | `withTypescript` | factory | `withBase` + typed typescript-eslint rules + the HSP custom rules |
-| `withReact` | factory | `withTypescript` + React, testing-library, and fast-refresh rules |
+| `withReact` | factory | `withTypescript` + React, jest-dom, testing-library, and fast-refresh rules |
 | `withInk` | factory | `withTypescript` + the shared JSX rules for Ink |
 | `withPreact` | factory | `withTypescript` + Preact JSX, DOM testing-library, fast-refresh |
 | `withHtml` | factory | Standalone: `.html` templates and `html` tagged templates (htmx) |

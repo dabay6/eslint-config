@@ -1,4 +1,5 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
+import pluginJestDom from 'eslint-plugin-jest-dom';
 import { reactRefresh } from 'eslint-plugin-react-refresh';
 import pluginTestingLibrary from 'eslint-plugin-testing-library';
 import tseslint from 'typescript-eslint';
@@ -35,6 +36,11 @@ export const withReact = ({
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
     ...withTypescript({ ...options, namedGroups: [...REACT_GROUPS, ...namedGroups] }),
+    {
+      ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
+      files: TEST_GLOBS,
+      name: 'hsp/jest-dom-tests-only',
+    },
     {
       ...(pluginTestingLibrary.configs['flat/dom'] as FlatConfig.Config),
       files: TEST_GLOBS,
