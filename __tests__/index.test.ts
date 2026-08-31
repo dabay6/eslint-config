@@ -19,6 +19,7 @@ describe('plugin index', () => {
         'no-schema-outside-schema-file',
         'no-type-outside-type-file',
         'no-type-suffix-in-name',
+        'no-union-member-comment',
         'one-type-per-type-file',
         'prefer-relative-import',
         'props-name-suffix',

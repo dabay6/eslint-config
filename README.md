@@ -198,6 +198,7 @@ HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include 
 | `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
 | `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
 | `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
+| `no-union-member-comment` | `typescript` | error | No leading comment on an inline union/intersection member — `perfectionist` sorting reorders the member and leaves the comment behind, so the doc ends up describing a different member. Use a named type, or a trailing comment |
 | `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file *exports* at most one type; non-exported helper types are unlimited |
 | `prefer-relative-import` | `base` (`**/src/**` by default) | error | An alias, `baseUrl`-relative, or root-relative import whose target sits at or below the importing file's own directory must be written as a relative `./` import (autofixable) |
 | `props-name-suffix` | `react` | error | In a `*.props.ts` file, exported type/interface names must end in `Props` |
@@ -211,7 +212,8 @@ HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include 
 
 In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules are turned **off** automatically:
 `no-inferred-type-from-private-schema`, `no-inline-object-type`, `no-schema-outside-schema-file`,
-`no-type-outside-type-file`, `require-jsdoc-public`, `require-jsdoc-internal` (via the `typescript` preset), and
+`no-type-outside-type-file`, `no-union-member-comment`, `require-jsdoc-public`, `require-jsdoc-internal`
+(via the `typescript` preset), and
 `props-name-suffix` (via the `react` preset). The same block also turns off the stock rules `id-length`,
 `unicorn/no-empty-file`, and `react-refresh/only-export-components`.
 
