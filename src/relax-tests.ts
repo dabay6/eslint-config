@@ -1,4 +1,4 @@
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import { NO_UNSAFE_RULES } from './no-unsafe.ts';
 import { TEST_GLOBS } from './test-globs.ts';
@@ -13,7 +13,7 @@ import { TEST_GLOBS } from './test-globs.ts';
  * Used internally by {@link relaxTests} and by the `configs.relaxTests` plugin
  * getter.
  */
-export const createRelaxTests = () => {
+export const createRelaxTests = (): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
@@ -41,4 +41,4 @@ export const createRelaxTests = () => {
  *
  *   export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
  */
-export const relaxTests = createRelaxTests();
+export const relaxTests: ConfigArray = createRelaxTests();

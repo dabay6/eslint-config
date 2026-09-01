@@ -1,4 +1,4 @@
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import { hspPlugin } from './plugin.ts';
 
@@ -13,7 +13,7 @@ import { hspPlugin } from './plugin.ts';
 // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
 // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
 // eslint-disable-next-line @typescript-eslint/no-deprecated
-export const jsxRules = tseslint.config({
+export const jsxRules: ConfigArray = tseslint.config({
   files: ['**/*.tsx'],
   languageOptions: {
     parserOptions: {

@@ -3,7 +3,7 @@ import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
-import tsEslint, { configs as tsEslintConfigs } from 'typescript-eslint';
+import tsEslint, { type ConfigArray, configs as tsEslintConfigs } from 'typescript-eslint';
 
 import type { TsProjectBlock } from './types/ts-project-block.type.ts';
 import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
@@ -47,7 +47,7 @@ export const withTypescript = ({
   testFiles,
   tsconfigRootDir = process.cwd(),
   unsafe = true,
-}: WithTypescriptOptions = {}) => {
+}: WithTypescriptOptions = {}): ConfigArray => {
   const testFileGlobs = [...TEST_GLOBS, ...(testFiles?.globs ?? [])];
   const testFileOff = Object.fromEntries(
     (testFiles?.off ?? []).map((rule) => {

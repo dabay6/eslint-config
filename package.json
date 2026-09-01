@@ -35,6 +35,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "typecheck:dist": "tsc -p tsconfig.dist.json",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix",

@@ -1,3 +1,5 @@
+import type { ConfigArray } from 'typescript-eslint';
+
 import type { WithModularityOptions } from './types/with-modularity-options.type.ts';
 
 import { boundariesBlock } from './boundaries-block.ts';
@@ -18,7 +20,7 @@ const OWN_MODULE = '{{ from.captured.name }}';
  * @param options - Root dir, optional src root, and ignore patterns.
  * @returns A typescript-eslint flat-config array.
  */
-export const withModularity = ({ ignore = [], rootDir, src = 'src' }: WithModularityOptions) => {
+export const withModularity = ({ ignore = [], rootDir, src = 'src' }: WithModularityOptions): ConfigArray => {
   // Element order matters: types/typings must precede the generic module patterns
   // so src/types and src/typings are not classified as generic modules (first match wins).
   const elements = [

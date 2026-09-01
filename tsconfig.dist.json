@@ -1,0 +1,24 @@
+// Typechecks the *published* declaration file the way a consumer would.
+//
+// The main tsconfig uses `moduleResolution: nodenext`, under which a default
+// import of a CommonJS package keeps the module's type meaning — so a name like
+// `tseslintDefault.FlatConfig.ConfigArray` resolves here but not in a consumer
+// on `bundler`. Inferred return types on the public API let that difference leak
+// into dist/index.d.ts, where it degrades to `any` and fires the consumer's
+// `@typescript-eslint/no-unsafe-assignment`.
+//
+// `skipLibCheck` is deliberately false: the declaration file under test *is* the
+// lib being checked. Run after `npm run build`.
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "skipLibCheck": false,
+    "strict": true,
+    "target": "ES2022",
+    "types": []
+  },
+  "files": ["dist/index.d.ts"]
+}

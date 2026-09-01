@@ -35,6 +35,9 @@ jobs:
       - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc
       - run: npm ci
       - run: npm run build
+      # The published .d.ts must resolve under `moduleResolution: bundler`, not
+      # just the nodenext this repo compiles with. See tsconfig.dist.json.
+      - run: npm run typecheck:dist
 
   typecheck:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 import type { ESLint } from 'eslint';
 import boundaries from 'eslint-plugin-boundaries';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { BoundariesBlockOptions } from './types/boundaries-block-options.type.ts';
 
@@ -22,7 +22,7 @@ export const boundariesBlock = ({
   resolverProject,
   rootDir,
   rules,
-}: BoundariesBlockOptions) => {
+}: BoundariesBlockOptions): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.

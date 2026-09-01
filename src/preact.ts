@@ -1,7 +1,7 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
 import { reactRefresh } from 'eslint-plugin-react-refresh';
 import pluginTestingLibrary from 'eslint-plugin-testing-library';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithPreactOptions } from './types/with-preact-options.type.ts';
@@ -29,7 +29,7 @@ export const withPreact = ({
   namedGroups = [],
   overrides,
   ...options
-}: WithPreactOptions = {}) => {
+}: WithPreactOptions = {}): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.

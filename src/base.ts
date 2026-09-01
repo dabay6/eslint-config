@@ -4,7 +4,7 @@ import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import { configs as perfectionistConfigs } from 'eslint-plugin-perfectionist';
 import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
@@ -31,7 +31,7 @@ export const withBase = ({
   namedGroups = [],
   overrides,
   tsconfigRootDir = process.cwd(),
-}: WithBaseOptions = {}) => {
+}: WithBaseOptions = {}): ConfigArray => {
   const aliasMap = resolveAliasMap(tsconfigRootDir);
   const importPathOptions = {
     aliases: aliasMap.aliases,
