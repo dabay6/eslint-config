@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v7.0.0...eslint-config-v7.0.1) (2026-09-01)
+
+
+### Bug Fixes
+
+* **types:** annotate the published config return types ([#78](https://github.com/HSP-Direct-LLC/eslint-config/issues/78)) ([8c85334](https://github.com/HSP-Direct-LLC/eslint-config/commit/8c85334f9fdac70c99fddb1c480763982ae2a45f))
+
 ## [7.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v6.0.0...eslint-config-v7.0.0) (2026-08-31)
 
 
