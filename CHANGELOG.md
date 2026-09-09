@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.2](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v7.0.1...eslint-config-v7.0.2) (2026-09-09)
+
+
+### Bug Fixes
+
+* **config:** anchor exact tsconfig path aliases as internal ([#81](https://github.com/HSP-Direct-LLC/eslint-config/issues/81)) ([79fad95](https://github.com/HSP-Direct-LLC/eslint-config/commit/79fad9599b33357acdba9ed3d81b8cdbea9d7723))
+
 ## [7.0.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v7.0.0...eslint-config-v7.0.1) (2026-09-01)
 
 
