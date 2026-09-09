@@ -28,6 +28,19 @@ const noUnsafeOff = tsEslint.config({
 });
 
 /**
+ * Escape the regular-expression metacharacters in `literal` so it matches itself.
+ *
+ * `internalPattern` entries are regular expressions, but a tsconfig `paths` key is a
+ * literal specifier: the `.` in `index.js` must match a dot, not any character.
+ *
+ * @param literal - Text to match literally.
+ * @returns `literal` with every metacharacter backslash-escaped.
+ */
+const escapeRegExp = (literal: string): string => {
+  return literal.replace(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
+};
+
+/**
  * Build the HSP TypeScript ESLint flat-config: the base config plus
  * typescript-eslint (recommended + strict/stylistic type-checked), the import
  * resolver settings, and the HSP custom rules at error (off in test files).
@@ -81,9 +94,13 @@ export const withTypescript = ({
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
   // read tsconfig to get path aliases
   const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
-  // map path aliases to glob patterns
+  // map path aliases to internalPattern regexes (anchored exact-match for a literal
+  // key, prefix-match for a glob key)
   const aliases = Object.keys(tsconfig.compilerOptions?.paths ?? {}).map((alias) => {
-    return `^${alias.replace('*', '')}.+`;
+    // A glob key stands in for whatever follows it, so it keeps the `.+` suffix. An
+    // exact key names one specifier and must be anchored instead: `^index.js.+` demands
+    // a character after `index.js` and so never matches the very import it declares.
+    return alias.includes('*') ? `^${escapeRegExp(alias.replace('*', ''))}.+` : `^${escapeRegExp(alias)}$`;
   });
   // get all folders in src to add as internal patterns (guard: missing dir returns [])
   let folders: string[] = [];
