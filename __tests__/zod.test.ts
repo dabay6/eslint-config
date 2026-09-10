@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest';
 
 import { withZod } from '@/zod.ts';
 
-// Cast assumes the `dabay6/zod` block is always present (the first test asserts it); callers may skip `?.` on the result.
+// Cast assumes the `dabay6/zod` block is always present (the first test asserts it);
+// callers may skip `?.` on the result.
 const block = (cfg: ReturnType<typeof withZod>) => {
   return cfg.find((c) => { return c.name === 'dabay6/zod' }) as { rules?: Record<string, unknown> };
 };

@@ -1,5 +1,5 @@
 import vue from 'eslint-plugin-vue';
-import tseslint from 'typescript-eslint';
+import tseslint, { parser as tsParser } from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
@@ -57,7 +57,7 @@ export const withVue = ({
           // Needed for type-aware rules to resolve an SFC at all: without it, TypeScript does
           // not consider .vue part of the program and every type-aware rule silently no-ops.
           extraFileExtensions: ['.vue'],
-          parser: tseslint.parser,
+          parser: tsParser,
         },
       },
       name: 'dabay6/vue-sfc-parser',

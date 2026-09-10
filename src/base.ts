@@ -212,10 +212,10 @@ export const withBase = ({
           },
         ],
         curly: 'off',
+        'dabay6/no-namespace': 'warn',
         'default-case': 'off',
         'default-param-last': 'off',
         'for-direction': 'off',
-        'dabay6/no-namespace': 'warn',
         'id-length': [
           'error',
           {
