@@ -1,3 +1,4 @@
+import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
 import vue from 'eslint-plugin-vue';
 import tseslint, { parser as tsParser } from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
@@ -34,7 +35,7 @@ export const withVue = ({
   namedGroups = [],
   overrides,
   ...options
-}: WithVueOptions = {}) => {
+}: WithVueOptions = {}): FlatConfig.ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
