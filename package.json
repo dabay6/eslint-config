@@ -64,7 +64,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.4",
-    "@dabay6/biome-config": "1.0.0",
+    "@dabay6/biome-config": "1.1.0",
     "@commitlint/cli": "21.2.0",
     "@commitlint/config-conventional": "21.2.0",
     "@commitlint/types": "21.2.0",
