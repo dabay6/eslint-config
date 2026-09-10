@@ -1,7 +1,7 @@
 # Architectural boundaries — design
 
 - **Date:** 2026-07-07
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Roadmap:** #29 (umbrella: friendlier boundary API). This spec covers **Phase 1** only.
 - **Status:** proposed — pending review.
 
@@ -52,7 +52,7 @@ semantics, private/uncle logic). This package:
 
 Both factories return a `tseslint.config(...)` array (a fresh array per call,
 per repo convention) and are consumed as an appended block spread after a preset.
-They are **factories, not zero-config `hsp.configs.*` getters**, because they
+They are **factories, not zero-config `dabay6.configs.*` getters**, because they
 require a `rootDir` (to anchor `boundaries/root-path`; ESLint may run from the
 monorepo root, not the project dir).
 
@@ -77,7 +77,7 @@ type WithArchitectureOptions = {
   rootDir: string;
   /** Source root under `rootDir`. Default `'src'`. */
   src?: string;
-  /** The graph. Defaults to `HSP_ARCHITECTURE_LAYERS`. */
+  /** The graph. Defaults to `DABAY6_ARCHITECTURE_LAYERS`. */
   layers?: Record<string, LayerSpec>;
   /** Import patterns treated as external (boundaries ignores them). Default `[]`. */
   ignore?: string[];
@@ -87,7 +87,7 @@ export const withArchitecture: (options: WithArchitectureOptions) => ConfigArray
 ```
 
 `layers` **is** the public builder — pass a custom `Record<string, LayerSpec>` for
-a non-standard layout, or omit it for the HSP standard. No separate
+a non-standard layout, or omit it for the dabay6 standard. No separate
 `defineArchitecture` export is needed.
 
 **Sugar expansion (generator):**
@@ -105,10 +105,10 @@ a non-standard layout, or omit it for the HSP standard. No separate
 - A layer that lists **itself** in `canImport` allows importing any peer's public
   root (open); a layer that omits itself is isolated.
 
-### `HSP_ARCHITECTURE_LAYERS` — the standard React graph (exported data)
+### `DABAY6_ARCHITECTURE_LAYERS` — the standard React graph (exported data)
 
 ```ts
-export const HSP_ARCHITECTURE_LAYERS = {
+export const DABAY6_ARCHITECTURE_LAYERS = {
   app:       { path: 'app/**',
                canImport: ['feature', 'component', 'context', 'hooks', 'store', 'global'] },
   feature:   { path: 'features/(*)/*', siblings: true, encapsulated: true,
@@ -163,7 +163,7 @@ fixed internal spec (not `layers`-configurable — there is no named architectur
   `src/types/literals/**`) are private to `types` — reachable from within
   `src/types` (through their `index.ts`, per `no-private`) but from nowhere else.
 - `typings` holds ambient global `.d.ts` (consistent with the existing
-  `hsp/dts-in-typings` rule): it may import public APIs but nothing imports it.
+  `dabay6/dts-in-typings` rule): it may import public APIs but nothing imports it.
 - Every other top-level folder is a module whose public root
   (`src/<folder>/*` incl. `index.ts`) is importable by any other folder, while
   its sub-folders are private to it.
@@ -179,14 +179,14 @@ and `src/typings/**` are not captured as generic modules
 
 ```js
 // React app
-import { withReact, withArchitecture } from '@hsp-direct-llc/eslint-config';
+import { withReact, withArchitecture } from '@dabay6/eslint-config';
 export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),
   ...withArchitecture({ rootDir: import.meta.dirname }),
 ];
 
 // Plain-TS package
-import { withTypescript, withModularity } from '@hsp-direct-llc/eslint-config';
+import { withTypescript, withModularity } from '@dabay6/eslint-config';
 export default [
   ...withTypescript({ tsconfigRootDir: import.meta.dirname }),
   ...withModularity({ rootDir: import.meta.dirname }),
@@ -196,13 +196,13 @@ export default [
 withArchitecture({ rootDir: import.meta.dirname, layers: { /* … */ } });
 // or extend the standard
 withArchitecture({ rootDir: import.meta.dirname,
-  layers: { ...HSP_ARCHITECTURE_LAYERS, widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] } } });
+  layers: { ...DABAY6_ARCHITECTURE_LAYERS, widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] } } });
 ```
 
 ## Discoverability & documentation (hard requirement)
 
 - Every option field and exported type carries JSDoc.
-- `withArchitecture`, `withModularity`, and `HSP_ARCHITECTURE_LAYERS` are named
+- `withArchitecture`, `withModularity`, and `DABAY6_ARCHITECTURE_LAYERS` are named
   exports from `src/index.ts`.
 - A dedicated **Architectural boundaries** section is added to the README
   documenting both factories, the `LayerSpec` sugar, the standard graph, the
@@ -228,7 +228,7 @@ withArchitecture({ rootDir: import.meta.dirname,
 
 ## Rejected alternatives
 
-- **Custom `hsp/` boundary rule** (reimplement element classification + import
+- **Custom `dabay6/` boundary rule** (reimplement element classification + import
   checking): rebuilds a mature plugin (resolvers, capture semantics,
   private/uncle logic) — large surface, high bug risk, no benefit over wrapping.
 - **Thin plugin passthrough** (bundle + register only): solves the
@@ -240,7 +240,7 @@ withArchitecture({ rootDir: import.meta.dirname,
 
 ## Interactions with other work
 
-- **`hsp/dts-in-typings`** (existing): complements `withModularity`'s `typings`
+- **`dabay6/dts-in-typings`** (existing): complements `withModularity`'s `typings`
   element — one governs `.d.ts` placement, the other governs importability.
 - **`overrides` option** (v3.1.0): a consumer can still layer rule-severity
   tweaks after the boundaries block via `overrides` / a trailing block.

@@ -38,9 +38,9 @@ const rules = [
 const boundaryErrors = async (relPath: string) => {
   const overrideConfig = [
     ...withTypescript({ tsconfigRootDir: ROOT }),
-    ...boundariesBlock({ elements, ignore: [], name: 'hsp/workspace-test', rootDir: ROOT, rules }),
+    ...boundariesBlock({ elements, ignore: [], name: 'dabay6/workspace-test', rootDir: ROOT, rules }),
     {
-      name: 'hsp/workspace-test-resolver',
+      name: 'dabay6/workspace-test-resolver',
       settings: {
         'import/resolver': {
           typescript: {

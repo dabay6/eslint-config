@@ -1,7 +1,7 @@
 # `withHtml` preset — design
 
 - **Date:** 2026-07-20
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Driver:** an upcoming htmx-based UI that authors HTML two ways — standalone
   `.html` templates *and* `html\`\`` tagged-template functions in `.ts` (server-side
   rendering, e.g. `@kitajs/html`-style, returning `Raw`) — and wants shared lint
@@ -40,13 +40,13 @@ the `.html` file surface and the `html\`\`` template-literal surface.**
   ```
 
 - **`.html` surface:** a block scoped to `**/*.html` that sets `language: 'html/html'`
-  and applies the full HSP rule set.
+  and applies the full dabay6 rule set.
 - **Template-literal surface:** an *opt-in* block scoped to caller-supplied
   `templateFiles` globs (`.ts`). It sets **no `language`** — the JS/TS preset the
   consumer already spreads provides the TS parser, and `@html-eslint` detects
   `html\`\`` tagged templates on top of it. It applies a **reduced** rule set (below).
 - Pattern parallels the other opt-in spreads (`withZod`, `withTailwind`): minimal
-  options, spread after a base preset, owns its final `hsp/overrides` block.
+  options, spread after a base preset, owns its final `dabay6/overrides` block.
 
 Wiring uses the official ESLint-10 form: default import `html`, `plugins: { html }`,
 rules prefixed `html/*` (prefix follows the plugins key). Rules are **hand-listed**
@@ -58,7 +58,7 @@ approach as `base.ts`.
 
 ### `.html` surface — full set
 
-Recommended-safe correctness + HSP stylistic, hand-listed under `html/*`:
+Recommended-safe correctness + dabay6 stylistic, hand-listed under `html/*`:
 
 - *Stylistic:* `attrs-newline` (`{ ifAttrsMoreThan: 1 }` → one attribute per line,
   single attr may stay inline), `sort-attrs` (alphabetical; default priority
@@ -104,10 +104,10 @@ templates only. Default `[]` → fully fragment-safe.
 
 ## Formatter ownership (non-issue, recorded)
 
-The HSP toolchain does not format HTML (Biome's HTML support is experimental; no
+The dabay6 toolchain does not format HTML (Biome's HTML support is experimental; no
 Prettier), so `@html-eslint` owns HTML formatting on **both** surfaces. Biome does
 not format inside `html\`\`` template literals either, so there is no conflict on the
-template surface. `@hsp-direct-llc/biome-config`'s `files.includes` is JS/TS-scoped
+template surface. `@dabay6/biome-config`'s `files.includes` is JS/TS-scoped
 and never emits HTML formatting.
 
 ## htmx accommodations (non-issues, recorded)
@@ -131,11 +131,11 @@ export const withHtml: (options?: WithHtmlOptions) => ConfigArray;
   - `templateFiles` default `[]` — globs of `.ts` files linted for `html\`\``
     templates with the reduced set. Empty → no template-literal linting (the
     `.html`-only behavior is unchanged for non-opting consumers).
-  - `overrides` — extra rules in a final `hsp/overrides` block scoped to `**/*.html`
+  - `overrides` — extra rules in a final `dabay6/overrides` block scoped to `**/*.html`
     (last-wins). Template-surface rule tuning is not covered by `overrides` (a
     consumer adds their own block); kept out of scope to keep the option simple.
-- **`hsp.configs.html`** — zero-config getter (`withHtml()` defaults: `.html` only),
-  added to the `HspPlugin` type and the `configs` const, mirroring `configs.react`.
+- **`dabay6.configs.html`** — zero-config getter (`withHtml()` defaults: `.html` only),
+  added to the `Dabay6Plugin` type and the `configs` const, mirroring `configs.react`.
 - Named export `withHtml` and type export `WithHtmlOptions` from `src/index.ts`.
 
 ## Composition
@@ -143,22 +143,22 @@ export const withHtml: (options?: WithHtmlOptions) => ConfigArray;
 ```
 withHtml({ overrides, pageFiles = [], templateFiles = [] } = {}) =
   tseslint.config(
-    { files: ['**/*.html'], language: 'html/html', name: 'hsp/html',
+    { files: ['**/*.html'], language: 'html/html', name: 'dabay6/html',
       plugins: { html }, rules: HTML_RULES },                      // full set, doc rules omitted
     ...(pageFiles.length
-      ? [{ files: pageFiles, name: 'hsp/html-pages', rules: {
+      ? [{ files: pageFiles, name: 'dabay6/html-pages', rules: {
           'html/require-doctype': 'error', 'html/require-lang': 'error',
           'html/require-title': 'error' } }]
       : []),
     ...(templateFiles.length
-      ? [{ files: templateFiles, name: 'hsp/html-templates',
+      ? [{ files: templateFiles, name: 'dabay6/html-templates',
           plugins: { html }, rules: TEMPLATE_HTML_RULES }]         // reduced set, NO language
       : []),
-    ...(overrides ? [{ files: ['**/*.html'], name: 'hsp/overrides', rules: overrides }] : []),
+    ...(overrides ? [{ files: ['**/*.html'], name: 'dabay6/overrides', rules: overrides }] : []),
   )
 ```
 
-`withHtml` owns its final `hsp/overrides` block. (Exact `language` key and rule-id
+`withHtml` owns its final `dabay6/overrides` block. (Exact `language` key and rule-id
 prefix are pinned by the first behavior test against `0.64.0`; docs show
 `language: 'html/html'` with `plugins: { html }` ⇒ `html/*`.)
 
@@ -167,7 +167,7 @@ prefix are pinned by the first behavior test against `0.64.0`; docs show
 - Create `src/html.ts` — `withHtml` + `HTML_RULES` / `TEMPLATE_HTML_RULES` constants.
 - Create `src/types/with-html-options.type.ts` — `WithHtmlOptions`.
 - Modify `src/index.ts` — export `withHtml` + `WithHtmlOptions`; add `configs.html`.
-- Modify `src/types/hsp-plugin.type.ts` — add the `html` member.
+- Modify `src/types/dabay6-plugin.type.ts` — add the `html` member.
 - Modify `README.md` — document `withHtml`, the presets table, `pageFiles`,
   `templateFiles`, and fragment-safety.
 - Modify `package.json` — add `@html-eslint/eslint-plugin` (`^0.64.0`) to
@@ -176,12 +176,12 @@ prefix are pinned by the first behavior test against `0.64.0`; docs show
 ## Testing
 
 - **Unit (`__tests__/html.test.ts`):**
-  - `hsp/html` block scoped to `**/*.html` with the stylistic + correctness rules;
+  - `dabay6/html` block scoped to `**/*.html` with the stylistic + correctness rules;
     the three document rules absent by default.
-  - `pageFiles` emits `hsp/html-pages` re-enabling those three for the glob.
-  - `templateFiles` emits `hsp/html-templates` scoped to the glob with the reduced
+  - `pageFiles` emits `dabay6/html-pages` re-enabling those three for the glob.
+  - `templateFiles` emits `dabay6/html-templates` scoped to the glob with the reduced
     set and **without** `require-li-container`/`indent`/`language`.
-  - `overrides` emits a final `hsp/overrides` block (last).
+  - `overrides` emits a final `dabay6/overrides` block (last).
 - **Behavior (`__tests__/html-behavior.test.ts`):** real `ESLint`:
   - `.html` htmx fragment (`hx-get`/`hx-on:click`, no doctype) lints clean;
     mis-ordered attrs trip `sort-attrs`; single-line multi-attr trips `attrs-newline`;

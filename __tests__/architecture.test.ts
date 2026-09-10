@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'vitest';
 
-import { HSP_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
+import { DABAY6_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
 
 type Element = { capture?: string[]; mode?: string; pattern: string[]; type: string };
 type Rule = { allow: Array<{ to: Selector }>; from: Selector[] };
 type Selector = { captured?: Record<string, string>; type: string };
 
 const elementsOf = (cfg: ReturnType<typeof withArchitecture>) => {
-  const block = cfg.find((c) => { return c.name === 'hsp/architecture' })!;
+  const block = cfg.find((c) => { return c.name === 'dabay6/architecture' })!;
 
   return block.settings!['boundaries/elements'] as Element[];
 };
 
 const rulesOf = (cfg: ReturnType<typeof withArchitecture>) => {
-  const block = cfg.find((c) => { return c.name === 'hsp/architecture' })!;
+  const block = cfg.find((c) => { return c.name === 'dabay6/architecture' })!;
   const dependencies = block.rules!['boundaries/dependencies'] as ['error', { rules: Rule[] }];
 
   return dependencies[1].rules;
@@ -78,13 +78,13 @@ describe('withArchitecture generator', () => {
     });
   });
 
-  test('HSP_ARCHITECTURE_LAYERS covers the standard React layers', () => {
-    expect(Object.keys(HSP_ARCHITECTURE_LAYERS).sort()).toEqual(
+  test('DABAY6_ARCHITECTURE_LAYERS covers the standard React layers', () => {
+    expect(Object.keys(DABAY6_ARCHITECTURE_LAYERS).sort()).toEqual(
       ['app', 'component', 'context', 'feature', 'global', 'hooks', 'store'].sort()
     );
   });
 
-  test('defaults layers to HSP_ARCHITECTURE_LAYERS', () => {
+  test('defaults layers to DABAY6_ARCHITECTURE_LAYERS', () => {
     const cfg = withArchitecture({ rootDir: '/r' });
 
     expect(elementsOf(cfg).some((e) => { return e.type === 'feature' })).toBe(true);

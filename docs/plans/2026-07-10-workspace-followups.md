@@ -13,7 +13,7 @@
 - **Version:** v4.3.0 (minor, additive, non-breaking). Commits `feat(config):`. Current version 4.2.0.
 - **Behavior when `tsconfigPath` is omitted must be byte-identical to today** (`<rootDir>/tsconfig.json`). The widened globs are a strict superset (only add coverage).
 - **Conventions:** exported types one-per-file in `src/types/*.type.ts` with JSDoc; module-level functions need JSDoc (`require-jsdoc-internal`); relative `./` imports with `.ts` extensions.
-- **Commitlint** (husky): header ≤72, body ≤100, blank line before the `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` trailer; commit via `git commit -F -`. cspell → `.cspell/hsp-enterprise.txt` or reword. Never `--no-verify`. Stale `.git/index.lock` → confirm no git process before removing.
+- **Commitlint** (husky): header ≤72, body ≤100, blank line before the `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` trailer; commit via `git commit -F -`. cspell → `.cspell/dabay6.txt` or reword. Never `--no-verify`. Stale `.git/index.lock` → confirm no git process before removing.
 - **Gate:** `npm run typecheck && npm run test && npm run build && npm run lint` (`build` before `lint`).
 
 ---
@@ -24,7 +24,7 @@
 - Modify: `src/types/with-workspace-options.type.ts`, `src/workspace.ts`, `__tests__/workspace.test.ts`
 
 **Interfaces:**
-- Produces: `WithWorkspaceOptions.tsconfigPath?: string`; `withWorkspace` resolves it to the `resolverProject` (relative → under `rootDir`, absolute → as-is; default `<rootDir>/tsconfig.json`). The `hsp/workspace-imports` block's `files` now includes JS + TS extensions.
+- Produces: `WithWorkspaceOptions.tsconfigPath?: string`; `withWorkspace` resolves it to the `resolverProject` (relative → under `rootDir`, absolute → as-is; default `<rootDir>/tsconfig.json`). The `dabay6/workspace-imports` block's `files` now includes JS + TS extensions.
 
 - [ ] **Step 1: Write the failing unit tests**
 
@@ -33,7 +33,7 @@ Append to `__tests__/workspace.test.ts` (inside the existing `describe('withWork
 ```ts
   test('tsconfigPath omitted → resolver project is <rootDir>/tsconfig.json', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as { typescript: { project: string } }).typescript.project;
 
     expect(project).toBe(require('node:path').join(ROOT, 'tsconfig.json'));
@@ -41,7 +41,7 @@ Append to `__tests__/workspace.test.ts` (inside the existing `describe('withWork
 
   test('relative tsconfigPath resolves under rootDir', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.eslint.json' });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as { typescript: { project: string } }).typescript.project;
 
     expect(project).toBe(require('node:path').join(ROOT, 'tsconfig.eslint.json'));
@@ -50,7 +50,7 @@ Append to `__tests__/workspace.test.ts` (inside the existing `describe('withWork
   test('absolute tsconfigPath is used verbatim', () => {
     const abs = require('node:path').resolve(ROOT, 'packages', 'tsconfig.base.json');
     const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: abs });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as { typescript: { project: string } }).typescript.project;
 
     expect(project).toBe(abs);
@@ -58,7 +58,7 @@ Append to `__tests__/workspace.test.ts` (inside the existing `describe('withWork
 
   test('publicApiImports block globs cover both TS and JS files', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace-imports' })!;
 
     expect(block.files).toContain('**/*.ts');
     expect(block.files).toContain('**/*.js');
@@ -131,7 +131,7 @@ export const withWorkspace = ({
         : path.join(rootDir, tsconfigPath);
 
   const { elements, rules } = buildGraph(graph, packagesRoot, crossCutting);
-  const blocks = boundariesBlock({ elements, ignore, name: 'hsp/workspace', resolverProject, rootDir, rules });
+  const blocks = boundariesBlock({ elements, ignore, name: 'dabay6/workspace', resolverProject, rootDir, rules });
 
   if (emitPublicApi && scope != null) {
     return [...blocks, ...publicApiImportsBlock(scope)];

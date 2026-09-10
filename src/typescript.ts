@@ -11,7 +11,7 @@ import type { WithTypescriptOptions } from './types/with-typescript-options.type
 
 import { withBase } from './base.ts';
 import { NO_UNSAFE_RULES } from './no-unsafe.ts';
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 
 /** Config block turning the `no-unsafe-*` family off (spread when `unsafe: false`). */
@@ -19,7 +19,7 @@ import { TEST_GLOBS } from './test-globs.ts';
 // the note on the main return below. The runtime behavior is identical.
 // eslint-disable-next-line @typescript-eslint/no-deprecated
 const noUnsafeOff = tsEslint.config({
-  name: 'hsp/no-unsafe-off',
+  name: 'dabay6/no-unsafe-off',
   rules: Object.fromEntries(
     NO_UNSAFE_RULES.map((rule) => {
       return [rule, 'off'] as const;
@@ -28,9 +28,9 @@ const noUnsafeOff = tsEslint.config({
 });
 
 /**
- * Build the HSP TypeScript ESLint flat-config: the base config plus
+ * Build the dabay6 TypeScript ESLint flat-config: the base config plus
  * typescript-eslint (recommended + strict/stylistic type-checked), the import
- * resolver settings, and the HSP custom rules at error (off in test files).
+ * resolver settings, and the dabay6 custom rules at error (off in test files).
  * Internal import patterns are auto-derived from tsconfig paths and src folders.
  *
  * @param options - Optional internal patterns, named import groups, formatter, and tsconfig root dir.
@@ -62,7 +62,7 @@ export const withTypescript = ({
       {
         files: testFileGlobs,
         languageOptions: { parserOptions: { project: testFiles.project, tsconfigRootDir } },
-        name: 'hsp/tsproject-tests',
+        name: 'dabay6/tsproject-tests',
       },
     ];
   }
@@ -73,7 +73,7 @@ export const withTypescript = ({
     return {
       files: override.files,
       languageOptions: { parserOptions: { project: override.project, tsconfigRootDir } },
-      name: `hsp/tsproject-override-${index}`,
+      name: `dabay6/tsproject-override-${index}`,
     };
   });
 
@@ -139,10 +139,10 @@ export const withTypescript = ({
           tsconfigRootDir,
         },
       },
-      name: 'hsp/typescript',
+      name: 'dabay6/typescript',
 
       plugins: {
-        hsp: hspPlugin,
+        dabay6: dabay6Plugin,
       },
 
       rules: {
@@ -205,23 +205,23 @@ export const withTypescript = ({
           },
         ],
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
-        // HSP custom rules
-        'hsp/descriptive-generic-name': 'error',
-        'hsp/dts-in-typings': 'error',
-        'hsp/hook-naming': 'error',
-        'hsp/named-hook-return-type': 'error',
-        'hsp/no-inferred-type-from-private-schema': 'error',
-        'hsp/no-inline-object-type': 'error',
-        'hsp/no-relative-parent-import': 'error',
-        'hsp/no-schema-outside-schema-file': 'error',
-        'hsp/no-type-outside-type-file': 'error',
-        'hsp/no-type-suffix-in-name': 'error',
-        'hsp/one-type-per-type-file': 'error',
-        'hsp/require-jsdoc-internal': 'warn',
-        'hsp/require-jsdoc-public': 'error',
-        'hsp/schema-file-in-schemas-folder': 'error',
-        'hsp/schema-one-per-file': 'error',
-        'hsp/type-file-in-types-folder': 'error',
+        // dabay6 custom rules
+        'dabay6/descriptive-generic-name': 'error',
+        'dabay6/dts-in-typings': 'error',
+        'dabay6/hook-naming': 'error',
+        'dabay6/named-hook-return-type': 'error',
+        'dabay6/no-inferred-type-from-private-schema': 'error',
+        'dabay6/no-inline-object-type': 'error',
+        'dabay6/no-relative-parent-import': 'error',
+        'dabay6/no-schema-outside-schema-file': 'error',
+        'dabay6/no-type-outside-type-file': 'error',
+        'dabay6/no-type-suffix-in-name': 'error',
+        'dabay6/one-type-per-type-file': 'error',
+        'dabay6/require-jsdoc-internal': 'warn',
+        'dabay6/require-jsdoc-public': 'error',
+        'dabay6/schema-file-in-schemas-folder': 'error',
+        'dabay6/schema-one-per-file': 'error',
+        'dabay6/type-file-in-types-folder': 'error',
         // eslint-import-resolver-typescript v4 does not apply customConditions when
         // using TypeScript 6, so it cannot resolve workspace packages via the source
         // export condition (dist/ does not exist). TypeScript itself resolves these
@@ -239,14 +239,14 @@ export const withTypescript = ({
     },
     {
       files: testFileGlobs,
-      name: 'hsp/tests',
+      name: 'dabay6/tests',
       rules: {
-        'hsp/no-inferred-type-from-private-schema': 'off',
-        'hsp/no-inline-object-type': 'off',
-        'hsp/no-schema-outside-schema-file': 'off',
-        'hsp/no-type-outside-type-file': 'off',
-        'hsp/require-jsdoc-internal': 'off',
-        'hsp/require-jsdoc-public': 'off',
+        'dabay6/no-inferred-type-from-private-schema': 'off',
+        'dabay6/no-inline-object-type': 'off',
+        'dabay6/no-schema-outside-schema-file': 'off',
+        'dabay6/no-type-outside-type-file': 'off',
+        'dabay6/require-jsdoc-internal': 'off',
+        'dabay6/require-jsdoc-public': 'off',
         'id-length': 'off',
         // Off in the shared tests block so `withReact` consumers (which register
         // the react-refresh plugin) get it disabled in test files; harmless for
@@ -263,8 +263,8 @@ export const withTypescript = ({
     // overrides block so a consumer can still re-enable an individual rule via
     // `overrides` (last-wins).
     ...(unsafe ? [] : noUnsafeOff),
-    // Final block: withTypescript owns `hsp/overrides` (overrides is not passed
+    // Final block: withTypescript owns `dabay6/overrides` (overrides is not passed
     // down to withBase), so it lands strictly last and wins.
-    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
+    ...(overrides ? [{ name: 'dabay6/overrides', rules: overrides }] : [])
   );
 };

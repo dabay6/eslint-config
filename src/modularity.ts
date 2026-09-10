@@ -51,5 +51,5 @@ export const withModularity = ({ ignore = [], rootDir, src = 'src' }: WithModula
     },
   ];
 
-  return boundariesBlock({ elements, ignore, name: 'hsp/modularity', rootDir, rules });
+  return boundariesBlock({ elements, ignore, name: 'dabay6/modularity', rootDir, rules });
 };

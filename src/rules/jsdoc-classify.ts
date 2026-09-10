@@ -153,7 +153,7 @@ export const isDocumentableDeclaration = (node: Rule.Node): boolean => {
 
 /**
  * Returns true when the node is a `VariableDeclarator` whose name carries the
- * HSP `Schema` suffix (a Zod schema const).
+ * dabay6 `Schema` suffix (a Zod schema const).
  *
  * @param node - The ESLint rule node to test.
  * @returns True if the node is a `…Schema`-named variable declarator.

@@ -67,13 +67,13 @@ export const expectFormatterStylisticOff = (cfg: ConfigBlock[]) => {
   ).toBe(true);
 };
 
-/** Assert the final block is a single `hsp/overrides` block carrying `ruleName: value`. */
+/** Assert the final block is a single `dabay6/overrides` block carrying `ruleName: value`. */
 export const expectFinalOverridesBlock = (cfg: ConfigBlock[], ruleName: string, value: unknown) => {
-  expect(cfg.at(-1)!.name).toBe('hsp/overrides');
+  expect(cfg.at(-1)!.name).toBe('dabay6/overrides');
   expect(cfg.at(-1)!.rules![ruleName]).toBe(value);
   expect(
     cfg.filter((c) => {
-      return c.name === 'hsp/overrides';
+      return c.name === 'dabay6/overrides';
     })
   ).toHaveLength(1);
 };

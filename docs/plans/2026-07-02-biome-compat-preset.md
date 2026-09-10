@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Let Biome-formatted consumers disable the formatter-owned `@stylistic/*` rules, via an appended preset `hsp.configs.biomeCompat` and a `formatter: 'biome'` factory option, both backed by one canonical rule list.
+**Goal:** Let Biome-formatted consumers disable the formatter-owned `@stylistic/*` rules, via an appended preset `dabay6.configs.biomeCompat` and a `formatter: 'biome'` factory option, both backed by one canonical rule list.
 
 **Architecture:** A new `src/biome-compat.ts` exports the canonical list `BIOME_OWNED_STYLISTIC_RULES` and a flat-config array `biomeCompat` (one block turning those rules off, built via `tseslint.config` so its type matches the rest of the package). `withBase` gains a `formatter` option that appends `biomeCompat`; `withTypescript`/`withReact` thread `formatter` through to `withBase`. `index.ts` re-exports `biomeCompat` and exposes `configs.biomeCompat`.
 
@@ -12,9 +12,9 @@
 
 - **14 disabled rules** (all `@stylistic/` prefixed): `arrow-parens`, `arrow-spacing`, `block-spacing`, `dot-location`, `eol-last`, `function-call-argument-newline`, `function-call-spacing`, `implicit-arrow-linebreak`, `indent`, `linebreak-style`, `max-len`, `no-multi-spaces`, `no-multiple-empty-lines`, `quotes`.
 - **4 kept ON** (must NOT appear in the compat block): `@stylistic/spaced-comment`, `@stylistic/padding-line-between-statements`, `@stylistic/lines-between-class-members`, `@stylistic/no-floating-decimal`.
-- Factory option is `formatter?: 'biome'` (string, single value). Preset is `biomeCompat` / `hsp.configs.biomeCompat`.
+- Factory option is `formatter?: 'biome'` (string, single value). Preset is `biomeCompat` / `dabay6.configs.biomeCompat`.
 - No Prettier support and no `eslint-config-prettier` dependency.
-- `biomeCompat` block name: `hsp/biome-compat`.
+- `biomeCompat` block name: `dabay6/biome-compat`.
 - Verify commands (repo root): `npm test`, `npm run build`, `npm run typecheck`, `npm run lint`.
 - Conventional-commit messages (release-please): `feat(config): …`, `test: …`, `docs: …`.
 - Follow the existing `tseslint.config()` idiom, including the standing `// eslint-disable-next-line @typescript-eslint/no-deprecated` comment that precedes each `tseslint.config(` call in this repo.
@@ -31,7 +31,7 @@
 - Consumes: `typescript-eslint` (`tseslint.config`).
 - Produces:
   - `export const BIOME_OWNED_STYLISTIC_RULES: readonly string[]` — the 14 rule names.
-  - `export const biomeCompat` — a flat-config array containing one block `{ name: 'hsp/biome-compat', rules: { <each>: 'off' } }`.
+  - `export const biomeCompat` — a flat-config array containing one block `{ name: 'dabay6/biome-compat', rules: { <each>: 'off' } }`.
 
 - [ ] **Step 1: Write the failing test** (`__tests__/biome-compat.test.ts`)
 
@@ -69,9 +69,9 @@ describe('biomeCompat', () => {
     );
   });
 
-  test('has a hsp/biome-compat block turning every owned rule off', () => {
+  test('has a dabay6/biome-compat block turning every owned rule off', () => {
     const block = biomeCompat.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     expect(block).toBeDefined();
@@ -83,7 +83,7 @@ describe('biomeCompat', () => {
 
   test('does not disable the kept-on rules', () => {
     const block = biomeCompat.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     for (const rule of KEPT_ON) {
@@ -133,17 +133,17 @@ export const BIOME_OWNED_STYLISTIC_RULES = [
 
 /**
  * A flat-config block turning the Biome-owned `@stylistic` rules off. Spread it
- * after the HSP presets (flat-config is last-wins) so a Biome-formatted project
+ * after the dabay6 presets (flat-config is last-wins) so a Biome-formatted project
  * does not hit unfixable formatting lint errors:
  *
- *   export default [...hsp.configs.typescript, ...hsp.configs.biomeCompat];
+ *   export default [...dabay6.configs.typescript, ...dabay6.configs.biomeCompat];
  */
 // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
 // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
 // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
 // eslint-disable-next-line @typescript-eslint/no-deprecated
 export const biomeCompat = tseslint.config({
-  name: 'hsp/biome-compat',
+  name: 'dabay6/biome-compat',
   rules: Object.fromEntries(
     BIOME_OWNED_STYLISTIC_RULES.map((rule) => {
       return [rule, 'off'] as const;
@@ -175,7 +175,7 @@ git commit -m "feat(config): add biomeCompat rule list and off-block"
 
 **Interfaces:**
 - Consumes: `biomeCompat` from `src/biome-compat.ts`.
-- Produces: `withBase({ formatter: 'biome' })` returns a config array that includes the `hsp/biome-compat` off-block; `withBase()` (no formatter) does not.
+- Produces: `withBase({ formatter: 'biome' })` returns a config array that includes the `dabay6/biome-compat` off-block; `withBase()` (no formatter) does not.
 
 - [ ] **Step 1: Write the failing test** — add to `__tests__/base.test.ts` inside the `describe('withBase', …)` block.
 
@@ -275,7 +275,7 @@ git commit -m "feat(config): add formatter:'biome' option to withBase"
 
 **Interfaces:**
 - Consumes: `withBase`'s `formatter` option (Task 2). `WithTypescriptOptions` and `WithReactOptions` already extend `WithBaseOptions`, so `formatter` is already in their types — only runtime threading is needed.
-- Produces: `withTypescript({ formatter: 'biome' })` and `withReact({ formatter: 'biome' })` return configs containing the `hsp/biome-compat` off-block.
+- Produces: `withTypescript({ formatter: 'biome' })` and `withReact({ formatter: 'biome' })` return configs containing the `dabay6/biome-compat` off-block.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -371,18 +371,18 @@ git commit -m "feat(config): thread formatter option through withTypescript and 
 
 **Interfaces:**
 - Consumes: `biomeCompat` from `src/biome-compat.ts`.
-- Produces: named export `biomeCompat`; `hsp.configs.biomeCompat` getter returning the `biomeCompat` array.
+- Produces: named export `biomeCompat`; `dabay6.configs.biomeCompat` getter returning the `biomeCompat` array.
 
 - [ ] **Step 1: Write the failing test** — add to `__tests__/index.test.ts` inside `describe('plugin index', …)`.
 
 ```ts
   test('configs.biomeCompat is a getter returning the biome-compat block', () => {
-    const cfg = hsp.configs!.biomeCompat as Array<{ name?: string; rules?: Record<string, unknown> }>;
+    const cfg = dabay6.configs!.biomeCompat as Array<{ name?: string; rules?: Record<string, unknown> }>;
 
     expect(Array.isArray(cfg)).toBe(true);
 
     const block = cfg.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     expect(block!.rules!['@stylistic/indent']).toBe('off');
@@ -392,7 +392,7 @@ git commit -m "feat(config): thread formatter option through withTypescript and 
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `npm test -- index`
-Expected: FAIL — `hsp.configs.biomeCompat` is undefined.
+Expected: FAIL — `dabay6.configs.biomeCompat` is undefined.
 
 - [ ] **Step 3: Write minimal implementation** — in `src/index.ts`:
 
@@ -462,18 +462,18 @@ indentation, quotes, line width, and spacing. Two equivalent ways:
 last-wins):
 
 ```js
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.typescript,
-  ...hsp.configs.biomeCompat,
+  ...dabay6.configs.typescript,
+  ...dabay6.configs.biomeCompat,
 ];
 ```
 
 **Factory consumers** — pass `formatter: 'biome'`:
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({ formatter: 'biome' });
 ```
@@ -509,7 +509,7 @@ git commit -m "docs(config): document the biome-compat preset and mark spec impl
 
 **Spec coverage:**
 - Canonical list (`BIOME_OWNED_STYLISTIC_RULES`, 14 disabled) → Task 1. ✓
-- `biomeCompat` off-block, `hsp/biome-compat` name → Task 1. ✓
+- `biomeCompat` off-block, `dabay6/biome-compat` name → Task 1. ✓
 - 4 kept-on rules not disabled → Task 1 test (`does not disable the kept-on rules`). ✓
 - `formatter: 'biome'` on `withBase` → Task 2. ✓
 - Threading through `withTypescript` + `withReact` → Task 3. ✓
@@ -521,4 +521,4 @@ git commit -m "docs(config): document the biome-compat preset and mark spec impl
 
 **Placeholder scan:** No TBD/TODO. Every code step shows complete code. The typecheck-fallback note in Task 5 points at concrete existing precedents (`as unknown as` in `index.ts`, `eslint-disable` in `base.ts`) rather than leaving remediation vague. ✓
 
-**Type consistency:** `BIOME_OWNED_STYLISTIC_RULES`, `biomeCompat`, block name `hsp/biome-compat`, option `formatter: 'biome'`, and the 14/4 rule split are consistent across Tasks 1–5 and match the Global Constraints. ✓
+**Type consistency:** `BIOME_OWNED_STYLISTIC_RULES`, `biomeCompat`, block name `dabay6/biome-compat`, option `formatter: 'biome'`, and the 14/4 rule split are consistent across Tasks 1–5 and match the Global Constraints. ✓

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 
-import hsp, { withTypescript } from '@/index.ts';
+import dabay6, { withTypescript } from '@/index.ts';
 
 describe('plugin index', () => {
   test('default export exposes all rules', () => {
-    expect(Object.keys(hsp.rules!).sort()).toEqual(
+    expect(Object.keys(dabay6.rules!).sort()).toEqual(
       [
         'descriptive-generic-name',
         'dts-in-typings',
@@ -31,8 +31,8 @@ describe('plugin index', () => {
   });
 
   test('configs.base is a getter that returns a config array', () => {
-    expect(Array.isArray(hsp.configs.base)).toBe(true);
-    expect(hsp.configs.base.length).toBeGreaterThan(0);
+    expect(Array.isArray(dabay6.configs.base)).toBe(true);
+    expect(dabay6.configs.base.length).toBeGreaterThan(0);
   });
 
   test('named factory exports are callable', () => {
@@ -40,24 +40,24 @@ describe('plugin index', () => {
   });
 
   test('configs.biomeCompat is a getter returning the biome-compat block', () => {
-    const cfg = hsp.configs.biomeCompat;
+    const cfg = dabay6.configs.biomeCompat;
 
     expect(Array.isArray(cfg)).toBe(true);
 
     const block = cfg.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     expect(block!.rules!['@stylistic/indent']).toBe('off');
   });
 
   test('configs.biomeCompat returns a fresh array on each access', () => {
-    expect(hsp.configs.biomeCompat).not.toBe(hsp.configs.biomeCompat);
+    expect(dabay6.configs.biomeCompat).not.toBe(dabay6.configs.biomeCompat);
   });
 
   test('configs exposes named members (compile-time discoverability guard)', () => {
     // Runtime proxy for the type-level guarantee: the known keys exist.
-    const keys = Object.keys(hsp.configs);
+    const keys = Object.keys(dabay6.configs);
 
     expect(keys).toEqual(
       expect.arrayContaining([
@@ -76,41 +76,41 @@ describe('plugin index', () => {
   });
 
   test('configs.disableUnsafe is a getter turning the no-unsafe family off', () => {
-    const block = hsp.configs.disableUnsafe.find((c) => {
-      return c.name === 'hsp/disable-unsafe';
+    const block = dabay6.configs.disableUnsafe.find((c) => {
+      return c.name === 'dabay6/disable-unsafe';
     });
 
     expect(block!.rules!['@typescript-eslint/no-unsafe-call']).toBe('off');
   });
 
   test('configs.disableUnsafe returns a fresh array on each access', () => {
-    expect(hsp.configs.disableUnsafe).not.toBe(hsp.configs.disableUnsafe);
+    expect(dabay6.configs.disableUnsafe).not.toBe(dabay6.configs.disableUnsafe);
   });
 
   test('configs.relaxTests is a getter scoped to test globs turning noisy rules off', () => {
-    const block = hsp.configs.relaxTests.find((c) => {
-      return c.name === 'hsp/relax-tests';
+    const block = dabay6.configs.relaxTests.find((c) => {
+      return c.name === 'dabay6/relax-tests';
     });
 
     expect(block!.rules!['id-length']).toBe('off');
   });
 
   test('configs.relaxTests returns a fresh array on each access', () => {
-    expect(hsp.configs.relaxTests).not.toBe(hsp.configs.relaxTests);
+    expect(dabay6.configs.relaxTests).not.toBe(dabay6.configs.relaxTests);
   });
 
   test('exposes withInk and configs.ink', async () => {
     const mod = await import('@/index.ts');
 
     expect(typeof mod.withInk).toBe('function');
-    expect(hsp.configs.ink.some((c) => { return c.rules?.['hsp/no-jsx-ternary'] === 'error' })).toBe(true);
+    expect(dabay6.configs.ink.some((c) => { return c.rules?.['dabay6/no-jsx-ternary'] === 'error' })).toBe(true);
   });
 
   test('exposes withPreact and configs.preact', async () => {
     const mod = await import('@/index.ts');
 
     expect(typeof mod.withPreact).toBe('function');
-    expect(hsp.configs.preact.some((c) => { return c.name === 'hsp/testing-library-dom-tests-only' })).toBe(true);
+    expect(dabay6.configs.preact.some((c) => { return c.name === 'dabay6/testing-library-dom-tests-only' })).toBe(true);
   });
 
   test('exposes the architectural-boundaries factories', async () => {
@@ -118,7 +118,7 @@ describe('plugin index', () => {
 
     expect(typeof mod.withArchitecture).toBe('function');
     expect(typeof mod.withModularity).toBe('function');
-    expect(typeof mod.HSP_ARCHITECTURE_LAYERS).toBe('object');
+    expect(typeof mod.DABAY6_ARCHITECTURE_LAYERS).toBe('object');
   });
 
   test('exposes the withWorkspace factory', async () => {
@@ -131,7 +131,7 @@ describe('plugin index', () => {
     const mod = await import('@/index.ts');
 
     expect(typeof mod.withZod).toBe('function');
-    expect(hsp.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
+    expect(dabay6.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
   });
 
   test('exposes a configs.html getter returning a fresh withHtml array', async () => {
@@ -141,7 +141,7 @@ describe('plugin index', () => {
     expect(Array.isArray(first)).toBe(true);
     expect(
       first.some((c) => {
-        return (c as { name?: string }).name === 'hsp/html';
+        return (c as { name?: string }).name === 'dabay6/html';
       })
     ).toBe(true);
     expect(plugin.configs.html).not.toBe(first); // fresh per access

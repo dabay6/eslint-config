@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Behavior, messages, messageIds, and option schema must not change — this is the byte-identical guarantee, enforced by the two existing test files passing **unchanged**.
-- The repo dogfoods `hsp.configs.typescript` on `src/` (`eslint.config.js`): no inline object types (`no-inline-object-type`), object-shaped types live in `src/rules/types/*.type.ts`.
+- The repo dogfoods `dabay6.configs.typescript` on `src/` (`eslint.config.js`): no inline object types (`no-inline-object-type`), object-shaped types live in `src/rules/types/*.type.ts`.
 - Commit messages follow Conventional Commits (`type(scope): description`); bodies wrap at ≤100 chars. Commit type for this work: `refactor`.
 - Import paths use explicit `.ts` extensions (existing convention, e.g. `./types/export-decl.type.ts`).
 - Do not stage or commit the pre-existing unrelated working-tree changes (`.github/copilot-instructions.md`, `.gitignore`, `.fallowrc.json`).

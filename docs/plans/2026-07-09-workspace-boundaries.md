@@ -13,10 +13,10 @@
 - **Version:** v4.2.0 (minor, additive). New export; no change to existing behavior. Commits `feat(config):`. Current version 4.1.0.
 - **Path-based, fully configurable — nothing hard-coded:** no default graph, no assumed scope/layout/package-names. Elements match each package's **source directory** (a file-path glob), NOT import name — boundaries@6.0.2 only matches file paths (Task-1 spike, conclusive). The consumer supplies `rootDir`, `packagesRoot`/per-package `path`, `scope`, and `graph`.
 - **Reuse Phase 1:** build on `boundariesBlock` (`src/boundaries-block.ts`); generator mirrors `buildGraph` in `src/architecture.ts` (per-node element + modern object-selector rule `{ from: [{type}], allow: [{to:{type}}] }`, `default: 'disallow'`). No self-allow — `boundaries/dependencies` skips same-element deps (`checkInternals: false`).
-- **Names:** factory `withWorkspace`; boundaries block `hsp/workspace`; companion block `hsp/workspace-imports`.
+- **Names:** factory `withWorkspace`; boundaries block `dabay6/workspace`; companion block `dabay6/workspace-imports`.
 - **Resolver:** boundaries reads the legacy **`import/resolver`** settings key (not `import-x/resolver`) to resolve scoped-package imports to package source. `withWorkspace` configures it via a small backward-compatible `boundariesBlock` extension (`resolverProject?: string`, default `<rootDir>/tsconfig.json`).
 - **Conventions:** exported types one-per-file in `src/types/*.type.ts` with JSDoc; factory/rule files import via relative `./` paths with `.ts` extensions; nested object types inside an exported type alias are allowed (`WithTypescriptOptions.testFiles` precedent). Validation throws `withWorkspace: …` on misconfig.
-- **Commitlint** (husky): header ≤72, body ≤100, blank line before the `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` trailer; commit via `git commit -F -`. cspell → `.cspell/hsp-enterprise.txt` or reword. Never `--no-verify`. Stale `.git/index.lock` → confirm no git process before removing.
+- **Commitlint** (husky): header ≤72, body ≤100, blank line before the `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` trailer; commit via `git commit -F -`. cspell → `.cspell/dabay6.txt` or reword. Never `--no-verify`. Stale `.git/index.lock` → confirm no git process before removing.
 - **Gate:** `npm run typecheck && npm run test && npm run build && npm run lint` (`build` before `lint`).
 
 ---
@@ -74,9 +74,9 @@ import { withWorkspace } from '@/workspace.ts';
 const ROOT = process.cwd();
 const base = { rootDir: ROOT, scope: '@ent' };
 
-/** The hsp/workspace block's boundaries elements + dependency rules. */
+/** The dabay6/workspace block's boundaries elements + dependency rules. */
 const boundaries = (cfg: ReturnType<typeof withWorkspace>) => {
-  const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+  const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
   const deps = (block.rules!['boundaries/dependencies'] as [string, { rules: unknown[] }])[1].rules;
 
   return { elements: block.settings!['boundaries/elements'] as Array<{ pattern: string[]; type: string }>, deps };
@@ -122,15 +122,15 @@ describe('withWorkspace generator', () => {
 
   test('sets import/resolver to <rootDir>/tsconfig.json', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const resolver = block.settings!['import/resolver'] as { typescript: { project: string } };
 
     expect(resolver.typescript.project).toContain('tsconfig.json');
   });
 
-  test('publicApiImports defaults on when scope is given → hsp/workspace-imports with a group', () => {
+  test('publicApiImports defaults on when scope is given → dabay6/workspace-imports with a group', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace-imports' })!;
     const opt = (block.rules!['no-restricted-imports'] as [string, { patterns: Array<{ group: string[] }> }])[1];
 
     expect(opt.patterns[0].group).toEqual(['@ent/*/*', '@ent/*/**']);
@@ -139,7 +139,7 @@ describe('withWorkspace generator', () => {
   test('no scope → no companion block (publicApiImports defaults off)', () => {
     const cfg = withWorkspace({ graph: { core: [] }, rootDir: ROOT });
 
-    expect(cfg.some((c) => { return c.name === 'hsp/workspace-imports' })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/workspace-imports' })).toBe(false);
   });
 
   test('publicApiImports:true without scope throws', () => {
@@ -262,7 +262,7 @@ const publicApiImportsBlock = (scope: string) => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: TS_FILES,
-    name: 'hsp/workspace-imports',
+    name: 'dabay6/workspace-imports',
     rules: {
       'no-restricted-imports': [
         'error',
@@ -311,7 +311,7 @@ export const withWorkspace = ({
   const blocks = boundariesBlock({
     elements,
     ignore,
-    name: 'hsp/workspace',
+    name: 'dabay6/workspace',
     resolverProject: path.join(rootDir, 'tsconfig.json'),
     rootDir,
     rules,
@@ -350,7 +350,7 @@ Expected: PASS.
 - [ ] **Step 9: Typecheck + self-lint**
 
 Run: `npm run typecheck && npm run build && npx eslint src`
-Expected: clean. (If `hsp/no-inline-object-type` flags the `PackageSpec` object member, move it to its own `.type.ts` — but the `WithTypescriptOptions.testFiles` precedent says nested object types in an alias are not flagged.)
+Expected: clean. (If `dabay6/no-inline-object-type` flags the `PackageSpec` object member, move it to its own `.type.ts` — but the `WithTypescriptOptions.testFiles` precedent says nested object types in an alias are not flagged.)
 
 - [ ] **Step 10: Commit**
 
@@ -460,4 +460,4 @@ EOF
 
 **2. Placeholder scan:** No TBD/TODO/"handle edge cases"; every code step shows complete code; Task 1 is a completed spike with its outcome recorded (not a placeholder).
 
-**3. Type consistency:** `PackageSpec`/`WithWorkspaceOptions` (Task 2 Step 4) match the factory (Step 5) and tests (Step 2). `boundariesBlock` gains `resolverProject` (Step 1) consumed by `withWorkspace` (Step 5) and asserted (Step 2). Element shape `{ pattern: string[], type }` and rule shape `{ from: [{type}], allow: [{to:{type}}] }` consistent between generator (Step 5) and unit tests (Step 2), and match `boundariesBlock`'s existing input. Block names `hsp/workspace` / `hsp/workspace-imports` consistent across factory, unit tests, and behavior tests.
+**3. Type consistency:** `PackageSpec`/`WithWorkspaceOptions` (Task 2 Step 4) match the factory (Step 5) and tests (Step 2). `boundariesBlock` gains `resolverProject` (Step 1) consumed by `withWorkspace` (Step 5) and asserted (Step 2). Element shape `{ pattern: string[], type }` and rule shape `{ from: [{type}], allow: [{to:{type}}] }` consistent between generator (Step 5) and unit tests (Step 2), and match `boundariesBlock`'s existing input. Block names `dabay6/workspace` / `dabay6/workspace-imports` consistent across factory, unit tests, and behavior tests.

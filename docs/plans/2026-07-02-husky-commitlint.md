@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - **npm, not pnpm.** Hook command: `npx --no-install commitlint --edit "$1"`. Pin devDeps to exact versions (`npm install -D --save-exact …`), no `catalog:`.
-- **cspell rules included** — this repo already has `cspell.json` + `.cspell/hsp-enterprise.txt`.
+- **cspell rules included** — this repo already has `cspell.json` + `.cspell/dabay6.txt`.
 - **commit-msg only** — no pre-push hook.
 - commitlint ruleset must match the spec's `commitlint.config.mjs` verbatim (conventional, `cspell/*` at `[2,'always']`, `custom-header-max-length [2,'always',72]`, `header-max-length [0,'always',80]`, `scope-case [2,'always','kebab-case']`, `subject-case [2,'never',['pascal-case','upper-case']]`, `type-enum` conventional list).
 - CI `commitlint` job must **always run and exit 0 on `push`** (never be skipped) — the aggregate `ci` gate treats a skipped dependency as failure.
@@ -65,7 +65,7 @@ git commit -m "chore(husky): add husky and commitlint dev dependencies"
 - Create: `commitlint.config.mjs`
 
 **Interfaces:**
-- Consumes: the commitlint packages from Task 1; the existing `cspell.json` + `.cspell/hsp-enterprise.txt`.
+- Consumes: the commitlint packages from Task 1; the existing `cspell.json` + `.cspell/dabay6.txt`.
 - Produces: a working commitlint config; `npx commitlint` lints a piped message.
 
 - [ ] **Step 1: Create `commitlint.config.mjs`** with exactly this content:

@@ -17,7 +17,7 @@ const ROOT = fileURLToPath(new URL('./fixtures/arch-app', import.meta.url));
 // legacy `element-types`/`no-private` rules, array selectors, and `${...}` templates
 // all emit deprecation warnings in v6 and must not be used.
 const boundariesConfig = {
-  name: 'hsp/architecture',
+  name: 'dabay6/architecture',
   plugins: { boundaries: boundaries as unknown as ESLint.Plugin },
   rules: {
     'boundaries/dependencies': [

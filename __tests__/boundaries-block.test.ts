@@ -7,11 +7,11 @@ describe('boundariesBlock', () => {
     const cfg = boundariesBlock({
       elements: [{ pattern: ['src/global/**'], type: 'global' }],
       ignore: ['@scope/**'],
-      name: 'hsp/test',
+      name: 'dabay6/test',
       rootDir: '/abs/root',
       rules: [{ allow: [{ to: { type: 'global' } }], from: [{ type: 'global' }] }],
     });
-    const block = cfg.find((c) => { return c.name === 'hsp/test' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/test' });
 
     expect(block).toBeDefined();
     expect(block!.plugins?.boundaries).toBeDefined();
@@ -27,8 +27,8 @@ describe('boundariesBlock', () => {
   });
 
   test('does not use the deprecated element-types or no-private rules', () => {
-    const cfg = boundariesBlock({ elements: [], ignore: [], name: 'hsp/test', rootDir: '/r', rules: [] });
-    const block = cfg.find((c) => { return c.name === 'hsp/test' });
+    const cfg = boundariesBlock({ elements: [], ignore: [], name: 'dabay6/test', rootDir: '/r', rules: [] });
+    const block = cfg.find((c) => { return c.name === 'dabay6/test' });
 
     expect(block!.rules!['boundaries/element-types']).toBeUndefined();
     expect(block!.rules!['boundaries/no-private']).toBeUndefined();

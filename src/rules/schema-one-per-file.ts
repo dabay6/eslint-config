@@ -5,7 +5,7 @@ import { forEachSchemaExport } from './schema-exports.ts';
 /**
  * A `.schema.ts` file may declare at most one Zod schema (rules/typescript.md
  * §Types — one schema, plus its inferred type, per file). Schemas are matched
- * by the HSP `Schema` naming suffix; the 2nd+ top-level exported `…Schema`
+ * by the dabay6 `Schema` naming suffix; the 2nd+ top-level exported `…Schema`
  * const is reported (whether exported inline or re-exported via a specifier).
  * The inferred `type` alias is not counted.
  */

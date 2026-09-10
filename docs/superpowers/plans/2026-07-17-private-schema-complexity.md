@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - Behavior must not change: what the rule reports, its `messageId`, `message`, `data`, and option schema stay identical. Enforced by the existing test file `__tests__/no-inferred-type-from-private-schema.test.ts` passing **unchanged** (do not edit it).
-- The repo dogfoods `hsp.configs.typescript` on `src/` (`eslint.config.js`). Relevant rules: `no-inline-object-type` flags inline object **type** literals in annotations INCLUDING function return-type positions — so helper return types must be named/primitive (here: `boolean`), never an inline `{ … }`. No `explicit-function-return-type` rule is enabled, but the codebase convention is explicit return annotations on helpers.
+- The repo dogfoods `dabay6.configs.typescript` on `src/` (`eslint.config.js`). Relevant rules: `no-inline-object-type` flags inline object **type** literals in annotations INCLUDING function return-type positions — so helper return types must be named/primitive (here: `boolean`), never an inline `{ … }`. No `explicit-function-return-type` rule is enabled, but the codebase convention is explicit return annotations on helpers.
 - Follow the established helper style in `src/rules/jsdoc-classify.ts`: `const isName = (arg: Type): boolean => { … }` arrow-const, module scope, above the `rule` object.
 - Reuse existing AST-shape types (`TypeAliasNode`, `VarDeclNode`) via the same `as unknown as X` cast pattern already in the file. Do not add new AST-shape type files.
 - Commit messages: Conventional Commits; every body line ≤100 chars; subject lowercase; cspell-clean (avoid British spellings). Commit type: `refactor`.
@@ -53,7 +53,7 @@ import type { VarDeclNode } from './types/var-decl-node.type.ts';
  * True when the alias is an inline `export type Foo = …` (parent is an
  * `ExportNamedDeclaration` directly under `Program`). A type alias exported later
  * via a specifier (`export { Foo }`) is intentionally NOT treated as exported —
- * under-reporting only; the HSP convention uses inline `export type`.
+ * under-reporting only; the dabay6 convention uses inline `export type`.
  */
 const isExportedTypeAlias = (alias: TypeAliasNode): boolean =>
   alias.parent?.type === 'ExportNamedDeclaration' && alias.parent?.parent?.type === 'Program';
@@ -61,7 +61,7 @@ const isExportedTypeAlias = (alias: TypeAliasNode): boolean =>
 /**
  * True when a type-alias annotation is `z.infer<typeof X>` (also `z.output` /
  * `z.input`) — i.e. a `TSTypeReference` to the qualified name `z.infer|output|input`
- * whose single type argument is a `typeof` query (`TSTypeQuery`). Assumes the HSP
+ * whose single type argument is a `typeof` query (`TSTypeQuery`). Assumes the dabay6
  * convention `import { z } from 'zod'` (namespace `z`).
  */
 const isZodInferReference = (annotation: TypeAliasNode['typeAnnotation']): boolean => {
@@ -105,7 +105,7 @@ const isTopLevelConstDeclaration = (decl: VarDeclNode): boolean => {
  * this enforces: an exported inferred type must come from the file's single
  * exported schema. Private helper schemas stay fully private — schema and type.
  *
- * Assumes the HSP convention `import { z } from 'zod'` (namespace `z`). Type
+ * Assumes the dabay6 convention `import { z } from 'zod'` (namespace `z`). Type
  * aliases referencing an imported or non-local identifier are out of scope.
  */
 const rule: Rule.RuleModule = {

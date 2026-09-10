@@ -1,8 +1,8 @@
-# HSP-convention eslint rules (v3) Implementation Plan
+# dabay6-convention eslint rules (v3) Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make four HSP TypeScript conventions hard rules in `@hsp-direct-llc/eslint-config` v3 (the reviewer/eslint gap from hsp-dev-os#410).
+**Goal:** Make four dabay6 TypeScript conventions hard rules in `@dabay6/eslint-config` v3 (the reviewer/eslint gap from hsp-dev-os#410).
 
 **Architecture:** Extend two existing custom rules and add three new ones (a JSDoc pair shares one classifier), register each in `src/plugin.ts`, wire into the `withTypescript` preset (`src/typescript.ts`) at the agreed severities, each with `RuleTester` tests. Ships as a breaking v3.
 
@@ -12,8 +12,8 @@
 
 - **Custom rules only, no new runtime deps** (the JSDoc pair is custom, not `eslint-plugin-jsdoc`).
 - Follow the existing rule style: one rule per `src/rules/<name>.ts` (`export default` a `Rule.RuleModule`), a test per `__tests__/<name>.test.ts` (the `RuleTester`-wired-to-vitest pattern already in the repo), fixtures under `__tests__/fixtures`.
-- **Severities (verbatim):** `no-inline-object-type` error · `no-type-outside-type-file` error · `hsp/no-relative-parent-import` error · `hsp/require-jsdoc-public` error · `hsp/require-jsdoc-internal` **warn**.
-- **Test-file exemptions:** `no-inline-object-type`, `no-type-outside-type-file`, and both JSDoc rules are `off` in the existing tests block in `src/typescript.ts` (`**/__tests__/**`, `**/*.test.*`, `**/*.e2e.*`); `hsp/no-relative-parent-import` stays **on** in tests.
+- **Severities (verbatim):** `no-inline-object-type` error · `no-type-outside-type-file` error · `dabay6/no-relative-parent-import` error · `dabay6/require-jsdoc-public` error · `dabay6/require-jsdoc-internal` **warn**.
+- **Test-file exemptions:** `no-inline-object-type`, `no-type-outside-type-file`, and both JSDoc rules are `off` in the existing tests block in `src/typescript.ts` (`**/__tests__/**`, `**/*.test.*`, `**/*.e2e.*`); `dabay6/no-relative-parent-import` stays **on** in tests.
 - **Commits:** this repo runs **husky + commitlint** — `body-max-line-length` is 100, so **wrap commit-message body lines ≤100 chars and commit via `git commit -F <file>`** (a plain `-m` long body is rejected). Conventional Commits; the rule changes are **breaking** → use `feat!:` / a `BREAKING CHANGE:` footer so release-please cuts v3.
 - Verify each task with the package gate: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
 
@@ -23,7 +23,7 @@
 - Rename `src/rules/no-exported-type-outside-type-file.ts` → `src/rules/no-type-outside-type-file.ts` (+ its test), extend it, update `src/plugin.ts` + `src/typescript.ts` (Task 2).
 - Create `src/rules/no-relative-parent-import.ts` + test (Task 3).
 - Create `src/rules/jsdoc-classify.ts` (shared helper), `src/rules/require-jsdoc-public.ts`, `src/rules/require-jsdoc-internal.ts` + tests (Task 4).
-- Update `README.md` + `docs/migrations/<n>-v3-hsp-convention-rules.md` + a preset-severity test (Task 5).
+- Update `README.md` + `docs/migrations/<n>-v3-dabay6-convention-rules.md` + a preset-severity test (Task 5).
 
 ---
 
@@ -79,7 +79,7 @@
 
 - [ ] **Step 3: Run, verify the unexported cases FAIL** (today they pass — the rule only checks exported).
 
-- [ ] **Step 4: Implement.** Broaden the detection: currently it reports a top-level `TSTypeAliasDeclaration`/`TSInterfaceDeclaration` only when exported (parent is `ExportNamedDeclaration`, or named in a same-file export specifier). Change it to report **any** top-level type/interface in a non-`.type.ts` file, keeping the `.d.ts`/`.props.ts` filename exemptions. Update the rule's doc-comment + `meta.docs` to describe "any top-level named type" (drop "exported"). Rename the file + its `export default`. Update `src/plugin.ts` (import + `rules` key) and `src/typescript.ts` (the `'hsp/no-exported-type-outside-type-file': 'error'` line → `'hsp/no-type-outside-type-file': 'error'`, and the tests-block `off` line).
+- [ ] **Step 4: Implement.** Broaden the detection: currently it reports a top-level `TSTypeAliasDeclaration`/`TSInterfaceDeclaration` only when exported (parent is `ExportNamedDeclaration`, or named in a same-file export specifier). Change it to report **any** top-level type/interface in a non-`.type.ts` file, keeping the `.d.ts`/`.props.ts` filename exemptions. Update the rule's doc-comment + `meta.docs` to describe "any top-level named type" (drop "exported"). Rename the file + its `export default`. Update `src/plugin.ts` (import + `rules` key) and `src/typescript.ts` (the `'dabay6/no-exported-type-outside-type-file': 'error'` line → `'dabay6/no-type-outside-type-file': 'error'`, and the tests-block `off` line).
 
 - [ ] **Step 5: Run tests + typecheck.** PASS.
 
@@ -87,7 +87,7 @@
 
 ---
 
-### Task 3: New rule `hsp/no-relative-parent-import`
+### Task 3: New rule `dabay6/no-relative-parent-import`
 
 **Files:** Create `src/rules/no-relative-parent-import.ts` + `__tests__/no-relative-parent-import.test.ts`; Modify `src/plugin.ts`, `src/typescript.ts`.
 
@@ -109,11 +109,11 @@
 
 - [ ] **Step 2: Run, verify fail** (rule not defined yet).
 
-- [ ] **Step 3: Implement.** A `Rule.RuleModule` whose `create` returns handlers for `ImportDeclaration` and `ExportNamedDeclaration`/`ExportAllDeclaration` (which carry a `source`): if `node.source.value` is a string starting with `../`, report `messageId: 'relativeParent'` ("Use a configured path alias instead of a `../` parent import."). Do **not** handle `ImportExpression` (dynamic `import()`) or `CallExpression`/`require` — leaving them unreported is the bundler carve-out. Register in `src/plugin.ts`; wire `'hsp/no-relative-parent-import': 'error'` in the main `withTypescript` rules block (NOT in the tests-off block).
+- [ ] **Step 3: Implement.** A `Rule.RuleModule` whose `create` returns handlers for `ImportDeclaration` and `ExportNamedDeclaration`/`ExportAllDeclaration` (which carry a `source`): if `node.source.value` is a string starting with `../`, report `messageId: 'relativeParent'` ("Use a configured path alias instead of a `../` parent import."). Do **not** handle `ImportExpression` (dynamic `import()`) or `CallExpression`/`require` — leaving them unreported is the bundler carve-out. Register in `src/plugin.ts`; wire `'dabay6/no-relative-parent-import': 'error'` in the main `withTypescript` rules block (NOT in the tests-off block).
 
 - [ ] **Step 4: Run tests + typecheck.** PASS.
 
-- [ ] **Step 5: Commit:** `feat(rules)!: add hsp/no-relative-parent-import`.
+- [ ] **Step 5: Commit:** `feat(rules)!: add dabay6/no-relative-parent-import`.
 
 ---
 
@@ -143,7 +143,7 @@
 
 - [ ] **Step 3: Run, verify fail.**
 
-- [ ] **Step 4: Implement both rules.** `require-jsdoc-public`: on each `isDocumentableFunction` node that `isPublic` and lacks `hasJsDoc` → report `messageId: 'missingPublic'`. `require-jsdoc-internal`: same for nodes that are documentable, **not** public, and lack JSDoc → `messageId: 'missingInternal'`. Register both in `src/plugin.ts`; wire `'hsp/require-jsdoc-public': 'error'` and `'hsp/require-jsdoc-internal': 'warn'` in the main block, both `off` in the tests block.
+- [ ] **Step 4: Implement both rules.** `require-jsdoc-public`: on each `isDocumentableFunction` node that `isPublic` and lacks `hasJsDoc` → report `messageId: 'missingPublic'`. `require-jsdoc-internal`: same for nodes that are documentable, **not** public, and lack JSDoc → `messageId: 'missingInternal'`. Register both in `src/plugin.ts`; wire `'dabay6/require-jsdoc-public': 'error'` and `'dabay6/require-jsdoc-internal': 'warn'` in the main block, both `off` in the tests block.
 
 - [ ] **Step 5: Run tests + typecheck.** PASS.
 
@@ -153,17 +153,17 @@
 
 ### Task 5: Preset-severity test, docs, migration note
 
-**Files:** Modify `README.md`; Create `docs/migrations/<n>-v3-hsp-convention-rules.md`; Test `__tests__/typescript-preset.test.ts` (or extend the existing preset test if one exists — check `__tests__/base.test.ts`/`index.test.ts`).
+**Files:** Modify `README.md`; Create `docs/migrations/<n>-v3-dabay6-convention-rules.md`; Test `__tests__/typescript-preset.test.ts` (or extend the existing preset test if one exists — check `__tests__/base.test.ts`/`index.test.ts`).
 
 - [ ] **Step 1: Add a preset-severity test** — build the `withTypescript()` config and assert the five rules resolve to the severities in Global Constraints (three `error`, `require-jsdoc-internal` `warn`), and that all four type-hygiene/JSDoc rules are `off` for a `*.test.ts` file while `no-relative-parent-import` stays `error`.
 
 - [ ] **Step 2: Run it.** PASS.
 
-- [ ] **Step 3: Docs.** README: document the four new/extended rules + the rename. `docs/migrations/<n>-v3-hsp-convention-rules.md` (number per existing `docs/migrations/` files): the rule rename (`no-exported-type-outside-type-file` → `no-type-outside-type-file`), the new errors consumers will see, and that consumers fix violations on upgrade.
+- [ ] **Step 3: Docs.** README: document the four new/extended rules + the rename. `docs/migrations/<n>-v3-dabay6-convention-rules.md` (number per existing `docs/migrations/` files): the rule rename (`no-exported-type-outside-type-file` → `no-type-outside-type-file`), the new errors consumers will see, and that consumers fix violations on upgrade.
 
 - [ ] **Step 4: Full gate.** `npm run typecheck && npm run lint && npm test && npm run build` — all clean.
 
-- [ ] **Step 5: Commit:** `docs(rules): document v3 HSP-convention rules + migration note`.
+- [ ] **Step 5: Commit:** `docs(rules): document v3 dabay6-convention rules + migration note`.
 
 ---
 

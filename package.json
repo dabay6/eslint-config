@@ -1,12 +1,12 @@
 {
-  "name": "@hsp-direct-llc/eslint-config",
+  "name": "@dabay6/eslint-config",
   "version": "4.5.0",
-  "description": "Shared ESLint flat-config and custom type-hygiene rules for HSP Node projects.",
+  "description": "Shared ESLint flat-config and custom type-hygiene rules for dabay6 Node projects.",
   "keywords": [
     "eslint",
     "eslintconfig",
     "eslint-config",
-    "hsp",
+    "dabay6",
     "typescript"
   ],
   "type": "module",
@@ -19,7 +19,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HSP-Direct-LLC/eslint-config.git"
+    "url": "git+https://github.com/dabay6/eslint-config.git"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -56,16 +56,18 @@
     "eslint-plugin-tailwindcss": "3.18.3",
     "eslint-plugin-testing-library": "7.16.2",
     "eslint-plugin-unicorn": "70.0.0",
+    "eslint-plugin-vue": "10.11.0",
     "eslint-plugin-zod": "4.7.1",
     "globals": "17.7.0",
-    "typescript-eslint": "8.62.1"
+    "typescript-eslint": "8.62.1",
+    "vue-eslint-parser": "10.4.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.4",
-    "@hsp-direct-llc/biome-config": "1.0.0",
     "@commitlint/cli": "21.2.0",
     "@commitlint/config-conventional": "21.2.0",
     "@commitlint/types": "21.2.0",
+    "@dabay6/biome-config": "1.1.0",
     "@types/node": "22.10.2",
     "@typescript-eslint/utils": "8.62.1",
     "commitlint-plugin-cspell": "0.9.3",

@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Design: `docs/specs/2026-07-07-with-preact-preset-design.md` (authoritative; the 〔decision〕 flags there stand unless changed on review).
-- Same repo conventions as the withInk plan (relative `./` imports, JSDoc, alphabetical object keys via `lint:fix`, max-len 120, conventional commits ≤100-char body, `Preact` is already in `.cspell/hsp-enterprise.txt`).
+- Same repo conventions as the withInk plan (relative `./` imports, JSDoc, alphabetical object keys via `lint:fix`, max-len 120, conventional commits ≤100-char body, `Preact` is already in `.cspell/dabay6.txt`).
 - Verify: `npm run build`, `npm run typecheck`, `npm test`, `npm run lint`.
 
 ---
@@ -25,7 +25,7 @@
 **Interfaces:** Produces `withPreact(options?: WithPreactOptions) => ConfigArray`; `WithPreactOptions = WithTypescriptOptions & { componentLibrary?: boolean }`; `PREACT_GROUPS` hoisting `^preact$` / `^preact/.+`.
 
 - [ ] **Step 1: Failing unit test** (`__tests__/preact.test.ts`): mirror `react.test.ts` — assert `withPreact({ tsconfigRootDir: ROOT })`:
-  - wires the JSX rules (`hsp/no-jsx-ternary` at error, `perfectionist/sort-jsx-props`);
+  - wires the JSX rules (`dabay6/no-jsx-ternary` at error, `perfectionist/sort-jsx-props`);
   - hoists `preact` as a leading import group;
   - includes a `flat/dom` testing-library block scoped to test files (a block whose `name` includes `testing-library` and whose `files` match test globs);
   - default wires `react-refresh/only-export-components` at warn; `componentLibrary: true` turns it off;
@@ -55,11 +55,11 @@ export type WithPreactOptions = WithTypescriptOptions & {
 
 ## Task 2: Behavior test + export + `configs.preact`
 
-**Files:** Create `__tests__/fixtures/preact-app/` + `__tests__/preact-behavior.test.ts`; Modify `src/index.ts`, `src/types/hsp-plugin.type.ts`, `__tests__/index.test.ts`.
+**Files:** Create `__tests__/fixtures/preact-app/` + `__tests__/preact-behavior.test.ts`; Modify `src/index.ts`, `src/types/dabay6-plugin.type.ts`, `__tests__/index.test.ts`.
 
-- [ ] **Step 1: Behavior fixture + test** — self-contained Preact `.tsx` fixture (avoid needing the `preact` package installed: use a relative import for the component, and a `renderX`-with-`if` component for the OK case + a JSX-ternary component for the bad case). Run real `ESLint` with `withPreact({ tsconfigRootDir: ROOT })`; assert JSX parses and the ternary trips `hsp/no-jsx-ternary`.
+- [ ] **Step 1: Behavior fixture + test** — self-contained Preact `.tsx` fixture (avoid needing the `preact` package installed: use a relative import for the component, and a `renderX`-with-`if` component for the OK case + a JSX-ternary component for the bad case). Run real `ESLint` with `withPreact({ tsconfigRootDir: ROOT })`; assert JSX parses and the ternary trips `dabay6/no-jsx-ternary`.
 
-- [ ] **Step 2: Export + configs** — export `withPreact` + `WithPreactOptions` from `index.ts`; add JSDoc'd `get preact() { return withPreact(); }` to `configs`; add `preact: ReturnType<typeof withPreact>` to `HspPlugin`; add an `index.test.ts` assertion (`withPreact` function + `hsp.configs.preact` array).
+- [ ] **Step 2: Export + configs** — export `withPreact` + `WithPreactOptions` from `index.ts`; add JSDoc'd `get preact() { return withPreact(); }` to `configs`; add `preact: ReturnType<typeof withPreact>` to `Dabay6Plugin`; add an `index.test.ts` assertion (`withPreact` function + `dabay6.configs.preact` array).
 
 - [ ] **Step 3: Verify + commit** — `npm test -- preact index && npm run typecheck && npm run lint:fix`; commit `feat(config): export withPreact and configs.preact`.
 
@@ -69,7 +69,7 @@ export type WithPreactOptions = WithTypescriptOptions & {
 
 **Files:** Modify `README.md`.
 
-- [ ] **Step 1: README** — add `hsp.configs.ink` and `hsp.configs.preact` rows to the presets table, and short usage sections for `withInk` and `withPreact` (note: Ink = Node/terminal, no react-refresh/DOM-testing; Preact = browser, DOM-only testing-library, `componentLibrary` flag). Note `hsp/no-jsx-ternary` now applies via the shared JSX block to react/ink/preact.
+- [ ] **Step 1: README** — add `dabay6.configs.ink` and `dabay6.configs.preact` rows to the presets table, and short usage sections for `withInk` and `withPreact` (note: Ink = Node/terminal, no react-refresh/DOM-testing; Preact = browser, DOM-only testing-library, `componentLibrary` flag). Note `dabay6/no-jsx-ternary` now applies via the shared JSX block to react/ink/preact.
 
 - [ ] **Step 2: Full gate** — `npm run build && npm run typecheck && npm test && npm run lint` (all green).
 

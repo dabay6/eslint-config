@@ -1,98 +1,98 @@
 # Changelog
 
-## [4.5.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.4.0...eslint-config-v4.5.0) (2026-07-20)
+## [4.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.4.0...eslint-config-v4.5.0) (2026-07-20)
 
 
 ### Features
 
-* add withHtml preset for htmx/HTML linting ([#62](https://github.com/HSP-Direct-LLC/eslint-config/issues/62)) ([d6122a1](https://github.com/HSP-Direct-LLC/eslint-config/commit/d6122a1b739bfb83225c005f92612efd42c7ec72))
+* add withHtml preset for htmx/HTML linting ([#62](https://github.com/dabay6/eslint-config/issues/62)) ([d6122a1](https://github.com/dabay6/eslint-config/commit/d6122a1b739bfb83225c005f92612efd42c7ec72))
 
-## [4.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.3.0...eslint-config-v4.4.0) (2026-07-15)
-
-
-### Features
-
-* Zod schema rules + opt-in eslint-plugin-zod adoption ([#53](https://github.com/HSP-Direct-LLC/eslint-config/issues/53)) ([310796a](https://github.com/HSP-Direct-LLC/eslint-config/commit/310796a49e49b851c9e920da90cdbd2ce942e090))
-
-## [4.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.2.0...eslint-config-v4.3.0) (2026-07-10)
+## [4.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.3.0...eslint-config-v4.4.0) (2026-07-15)
 
 
 ### Features
 
-* withWorkspace tsconfigPath + wider deep-import globs ([#37](https://github.com/HSP-Direct-LLC/eslint-config/issues/37)) ([#51](https://github.com/HSP-Direct-LLC/eslint-config/issues/51)) ([6ad3699](https://github.com/HSP-Direct-LLC/eslint-config/commit/6ad3699f7a079fc81e980ede73ebc4159843191d))
+* Zod schema rules + opt-in eslint-plugin-zod adoption ([#53](https://github.com/dabay6/eslint-config/issues/53)) ([310796a](https://github.com/dabay6/eslint-config/commit/310796a49e49b851c9e920da90cdbd2ce942e090))
 
-## [4.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.1.0...eslint-config-v4.2.0) (2026-07-10)
-
-
-### Features
-
-* add withWorkspace monorepo boundary factory ([#37](https://github.com/HSP-Direct-LLC/eslint-config/issues/37)) ([#49](https://github.com/HSP-Direct-LLC/eslint-config/issues/49)) ([3abd4ab](https://github.com/HSP-Direct-LLC/eslint-config/commit/3abd4ab8f61d68f55c50ebff76953f5b01962ec7))
-
-## [4.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v4.0.0...eslint-config-v4.1.0) (2026-07-09)
+## [4.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.2.0...eslint-config-v4.3.0) (2026-07-10)
 
 
 ### Features
 
-* add hsp/no-namespace and tsconfig project overrides ([#44](https://github.com/HSP-Direct-LLC/eslint-config/issues/44), [#31](https://github.com/HSP-Direct-LLC/eslint-config/issues/31)) ([#47](https://github.com/HSP-Direct-LLC/eslint-config/issues/47)) ([56c8cf5](https://github.com/HSP-Direct-LLC/eslint-config/commit/56c8cf53e2c7669cab73d4d0ec7e831c229c854e))
+* withWorkspace tsconfigPath + wider deep-import globs ([#37](https://github.com/dabay6/eslint-config/issues/37)) ([#51](https://github.com/dabay6/eslint-config/issues/51)) ([6ad3699](https://github.com/dabay6/eslint-config/commit/6ad3699f7a079fc81e980ede73ebc4159843191d))
 
-## [4.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.4.0...eslint-config-v4.0.0) (2026-07-09)
+## [4.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.1.0...eslint-config-v4.2.0) (2026-07-10)
+
+
+### Features
+
+* add withWorkspace monorepo boundary factory ([#37](https://github.com/dabay6/eslint-config/issues/37)) ([#49](https://github.com/dabay6/eslint-config/issues/49)) ([3abd4ab](https://github.com/dabay6/eslint-config/commit/3abd4ab8f61d68f55c50ebff76953f5b01962ec7))
+
+## [4.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.0.0...eslint-config-v4.1.0) (2026-07-09)
+
+
+### Features
+
+* add dabay6/no-namespace and tsconfig project overrides ([#44](https://github.com/dabay6/eslint-config/issues/44), [#31](https://github.com/dabay6/eslint-config/issues/31)) ([#47](https://github.com/dabay6/eslint-config/issues/47)) ([56c8cf5](https://github.com/dabay6/eslint-config/commit/56c8cf53e2c7669cab73d4d0ec7e831c229c854e))
+
+## [4.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.4.0...eslint-config-v4.0.0) (2026-07-09)
 
 
 ### ⚠ BREAKING CHANGES
 
-* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/HSP-Direct-LLC/eslint-config/issues/45))
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/dabay6/eslint-config/issues/45))
 
 ### Features
 
-* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/HSP-Direct-LLC/eslint-config/issues/45)) ([e41b1ce](https://github.com/HSP-Direct-LLC/eslint-config/commit/e41b1ceb910ce57b98a535a2ecccb2683b7614f4))
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/dabay6/eslint-config/issues/45)) ([e41b1ce](https://github.com/dabay6/eslint-config/commit/e41b1ceb910ce57b98a535a2ecccb2683b7614f4))
 
-## [3.4.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.3.0...eslint-config-v3.4.0) (2026-07-08)
-
-
-### Features
-
-* **config:** framework presets — withInk + withPreact (shared jsx-rules) ([#41](https://github.com/HSP-Direct-LLC/eslint-config/issues/41)) ([e8db0a5](https://github.com/HSP-Direct-LLC/eslint-config/commit/e8db0a53b39fee880962a37803847c1d358d1fa9))
-
-## [3.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.2.0...eslint-config-v3.3.0) (2026-07-08)
+## [3.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.3.0...eslint-config-v3.4.0) (2026-07-08)
 
 
 ### Features
 
-* **config:** architectural boundaries — withArchitecture + withModularity (Phase 1) ([#40](https://github.com/HSP-Direct-LLC/eslint-config/issues/40)) ([cf4b986](https://github.com/HSP-Direct-LLC/eslint-config/commit/cf4b986ad8f35a43e5e22a027ae1996a29a0768f))
+* **config:** framework presets — withInk + withPreact (shared jsx-rules) ([#41](https://github.com/dabay6/eslint-config/issues/41)) ([e8db0a5](https://github.com/dabay6/eslint-config/commit/e8db0a53b39fee880962a37803847c1d358d1fa9))
 
-## [3.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.1.0...eslint-config-v3.2.0) (2026-07-07)
-
-
-### Features
-
-* **config:** enforce tier-1 stock convention rules ([#35](https://github.com/HSP-Direct-LLC/eslint-config/issues/35)) ([5d86872](https://github.com/HSP-Direct-LLC/eslint-config/commit/5d86872e773efe05db36a0843ded84f55ef8afd2))
-
-## [3.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.1...eslint-config-v3.1.0) (2026-07-07)
+## [3.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.2.0...eslint-config-v3.3.0) (2026-07-08)
 
 
 ### Features
 
-* **config:** per-consumer configurability — implement [#11](https://github.com/HSP-Direct-LLC/eslint-config/issues/11) design ([#27](https://github.com/HSP-Direct-LLC/eslint-config/issues/27)) ([5f7d860](https://github.com/HSP-Direct-LLC/eslint-config/commit/5f7d860f76df8fd6bb79e57a20949820eb96a0e7))
+* **config:** architectural boundaries — withArchitecture + withModularity (Phase 1) ([#40](https://github.com/dabay6/eslint-config/issues/40)) ([cf4b986](https://github.com/dabay6/eslint-config/commit/cf4b986ad8f35a43e5e22a027ae1996a29a0768f))
 
-## [3.0.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v3.0.0...eslint-config-v3.0.1) (2026-07-06)
+## [3.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.1.0...eslint-config-v3.2.0) (2026-07-07)
+
+
+### Features
+
+* **config:** enforce tier-1 stock convention rules ([#35](https://github.com/dabay6/eslint-config/issues/35)) ([5d86872](https://github.com/dabay6/eslint-config/commit/5d86872e773efe05db36a0843ded84f55ef8afd2))
+
+## [3.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.0.1...eslint-config-v3.1.0) (2026-07-07)
+
+
+### Features
+
+* **config:** per-consumer configurability — implement [#11](https://github.com/dabay6/eslint-config/issues/11) design ([#27](https://github.com/dabay6/eslint-config/issues/27)) ([5f7d860](https://github.com/dabay6/eslint-config/commit/5f7d860f76df8fd6bb79e57a20949820eb96a0e7))
+
+## [3.0.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v3.0.0...eslint-config-v3.0.1) (2026-07-06)
 
 
 ### Bug Fixes
 
-* **rules:** require-jsdoc sees JSDoc past disable comments + exempts constructors ([#25](https://github.com/HSP-Direct-LLC/eslint-config/issues/25)) ([e81b8a6](https://github.com/HSP-Direct-LLC/eslint-config/commit/e81b8a675088392f5fd68a43977944e616215e3b))
+* **rules:** require-jsdoc sees JSDoc past disable comments + exempts constructors ([#25](https://github.com/dabay6/eslint-config/issues/25)) ([e81b8a6](https://github.com/dabay6/eslint-config/commit/e81b8a675088392f5fd68a43977944e616215e3b))
 
-## [3.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v2.0.0...eslint-config-v3.0.0) (2026-07-06)
+## [3.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v2.0.0...eslint-config-v3.0.0) (2026-07-06)
 
 
 ### ⚠ BREAKING CHANGES
 
-* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/HSP-Direct-LLC/eslint-config/issues/23))
+* dabay6-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23))
 
 ### Features
 
-* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/HSP-Direct-LLC/eslint-config/issues/23)) ([95f4e15](https://github.com/HSP-Direct-LLC/eslint-config/commit/95f4e150e854bb4cec76f95b4d437d597fca81a2))
+* dabay6-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23)) ([95f4e15](https://github.com/dabay6/eslint-config/commit/95f4e150e854bb4cec76f95b4d437d597fca81a2))
 
-## [2.0.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.1...eslint-config-v2.0.0) (2026-07-04)
+## [2.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.3.1...eslint-config-v2.0.0) (2026-07-04)
 
 
 ### ⚠ BREAKING CHANGES
@@ -101,88 +101,88 @@
 
 ### Features
 
-* upgrade to eslint 10 ([998bae8](https://github.com/HSP-Direct-LLC/eslint-config/commit/998bae868c006bd1d0a8bb89e3c6267bf71ac2df))
+* upgrade to eslint 10 ([998bae8](https://github.com/dabay6/eslint-config/commit/998bae868c006bd1d0a8bb89e3c6267bf71ac2df))
 
-## [1.3.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.3.0...eslint-config-v1.3.1) (2026-07-03)
+## [1.3.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.3.0...eslint-config-v1.3.1) (2026-07-03)
 
 
 ### Bug Fixes
 
-* **commitlint:** strip breaking-change marker in header-length rule ([d78421f](https://github.com/HSP-Direct-LLC/eslint-config/commit/d78421f85e3ea997fad4ebc5e42fc21b8385d947))
-* **package:** raise node engines floor to match cspell deps ([78827e5](https://github.com/HSP-Direct-LLC/eslint-config/commit/78827e5b051b4af6086df7c11e0fc71e86cac3c4))
+* **commitlint:** strip breaking-change marker in header-length rule ([d78421f](https://github.com/dabay6/eslint-config/commit/d78421f85e3ea997fad4ebc5e42fc21b8385d947))
+* **package:** raise node engines floor to match cspell deps ([78827e5](https://github.com/dabay6/eslint-config/commit/78827e5b051b4af6086df7c11e0fc71e86cac3c4))
 
-## [1.3.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.2.0...eslint-config-v1.3.0) (2026-07-02)
+## [1.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.2.0...eslint-config-v1.3.0) (2026-07-02)
 
 
 ### Features
 
-* add biome-compat preset and formatter option (closes [#12](https://github.com/HSP-Direct-LLC/eslint-config/issues/12)) ([363dbfa](https://github.com/HSP-Direct-LLC/eslint-config/commit/363dbfa69d55383a1aef3833d2598c2e89e11733))
-* **config:** add biomeCompat rule list and off-block ([5612e50](https://github.com/HSP-Direct-LLC/eslint-config/commit/5612e5036819e82926b59d269682d8cc32b079f6))
-* **config:** add formatter:'biome' option to withBase ([32e3ba1](https://github.com/HSP-Direct-LLC/eslint-config/commit/32e3ba1f70f666cf174cd6749453448d033266bb))
-* **config:** export biomeCompat and expose configs.biomeCompat ([1cf2346](https://github.com/HSP-Direct-LLC/eslint-config/commit/1cf2346e1cec2a75a0f5d589d7a3d5d9e67a61e3))
-* **config:** thread formatter option through withTypescript and withReact ([ea9693a](https://github.com/HSP-Direct-LLC/eslint-config/commit/ea9693aa1fe0709aa20a6898d03c65770e682632))
+* add biome-compat preset and formatter option (closes [#12](https://github.com/dabay6/eslint-config/issues/12)) ([363dbfa](https://github.com/dabay6/eslint-config/commit/363dbfa69d55383a1aef3833d2598c2e89e11733))
+* **config:** add biomeCompat rule list and off-block ([5612e50](https://github.com/dabay6/eslint-config/commit/5612e5036819e82926b59d269682d8cc32b079f6))
+* **config:** add formatter:'biome' option to withBase ([32e3ba1](https://github.com/dabay6/eslint-config/commit/32e3ba1f70f666cf174cd6749453448d033266bb))
+* **config:** export biomeCompat and expose configs.biomeCompat ([1cf2346](https://github.com/dabay6/eslint-config/commit/1cf2346e1cec2a75a0f5d589d7a3d5d9e67a61e3))
+* **config:** thread formatter option through withTypescript and withReact ([ea9693a](https://github.com/dabay6/eslint-config/commit/ea9693aa1fe0709aa20a6898d03c65770e682632))
 
 
 ### Bug Fixes
 
-* **biome-compat:** return a fresh array from configs.biomeCompat getter (copilot: PRRT_kwDOTJtZQM6OBoOF) ([ad0f928](https://github.com/HSP-Direct-LLC/eslint-config/commit/ad0f92822b000a4f07a6216ab29305e8a7b47336))
-* **config:** sort biome-compat imports, exports, and object keys per perfectionist ([48c7108](https://github.com/HSP-Direct-LLC/eslint-config/commit/48c7108583ed0eb6cb0cc6d8630daf81940169a1))
+* **biome-compat:** return a fresh array from configs.biomeCompat getter (copilot: PRRT_kwDOTJtZQM6OBoOF) ([ad0f928](https://github.com/dabay6/eslint-config/commit/ad0f92822b000a4f07a6216ab29305e8a7b47336))
+* **config:** sort biome-compat imports, exports, and object keys per perfectionist ([48c7108](https://github.com/dabay6/eslint-config/commit/48c7108583ed0eb6cb0cc6d8630daf81940169a1))
 
-## [1.2.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.1...eslint-config-v1.2.0) (2026-07-02)
+## [1.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.1.1...eslint-config-v1.2.0) (2026-07-02)
 
 
 ### Features
 
-* add descriptive-generic-name rule (closes [#6](https://github.com/HSP-Direct-LLC/eslint-config/issues/6)) ([545e63a](https://github.com/HSP-Direct-LLC/eslint-config/commit/545e63ae332f26204dc1005c28af369e0efc43c7))
-* **config:** wire descriptive-generic-name into withTypescript at error ([bf065b6](https://github.com/HSP-Direct-LLC/eslint-config/commit/bf065b6f5c286cf70902459b381c99e4ea74a27d))
-* **rules:** add descriptive-generic-name detection ([1284048](https://github.com/HSP-Direct-LLC/eslint-config/commit/1284048a6913ced76d5946d25f4410f669643643))
-* **rules:** add rename suggestions to descriptive-generic-name ([35900c4](https://github.com/HSP-Direct-LLC/eslint-config/commit/35900c4cada644ad7a576bf84a8f21d309a32b68))
+* add descriptive-generic-name rule (closes [#6](https://github.com/dabay6/eslint-config/issues/6)) ([545e63a](https://github.com/dabay6/eslint-config/commit/545e63ae332f26204dc1005c28af369e0efc43c7))
+* **config:** wire descriptive-generic-name into withTypescript at error ([bf065b6](https://github.com/dabay6/eslint-config/commit/bf065b6f5c286cf70902459b381c99e4ea74a27d))
+* **rules:** add descriptive-generic-name detection ([1284048](https://github.com/dabay6/eslint-config/commit/1284048a6913ced76d5946d25f4410f669643643))
+* **rules:** add rename suggestions to descriptive-generic-name ([35900c4](https://github.com/dabay6/eslint-config/commit/35900c4cada644ad7a576bf84a8f21d309a32b68))
 
 
 ### Bug Fixes
 
-* **rules:** give descriptive-generic-name a clear error on invalid pattern option ([1a0727f](https://github.com/HSP-Direct-LLC/eslint-config/commit/1a0727f89895ea862aa7316cbcc405f1105b2a1d))
-* **rules:** guard suggestName against non-conforming and no-op suggestions ([fb59058](https://github.com/HSP-Direct-LLC/eslint-config/commit/fb5905826a79d729673af8730d8e0e060f5b335b))
-* **rules:** resolve TypeScript and lint errors in descriptive-generic-name ([2a7f443](https://github.com/HSP-Direct-LLC/eslint-config/commit/2a7f443f7476978b76388bba51462b6c325d2798))
+* **rules:** give descriptive-generic-name a clear error on invalid pattern option ([1a0727f](https://github.com/dabay6/eslint-config/commit/1a0727f89895ea862aa7316cbcc405f1105b2a1d))
+* **rules:** guard suggestName against non-conforming and no-op suggestions ([fb59058](https://github.com/dabay6/eslint-config/commit/fb5905826a79d729673af8730d8e0e060f5b335b))
+* **rules:** resolve TypeScript and lint errors in descriptive-generic-name ([2a7f443](https://github.com/dabay6/eslint-config/commit/2a7f443f7476978b76388bba51462b6c325d2798))
 
-## [1.1.1](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.1.0...eslint-config-v1.1.1) (2026-07-01)
+## [1.1.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.1.0...eslint-config-v1.1.1) (2026-07-01)
 
 
 ### Bug Fixes
 
-* **config:** scope the type-aware TS config to TS files ([d4bd204](https://github.com/HSP-Direct-LLC/eslint-config/commit/d4bd204767f9a231a757cbf81a73dd8e020f8119))
-* **config:** scope the type-aware TS config to TS files ([4f764b9](https://github.com/HSP-Direct-LLC/eslint-config/commit/4f764b9203155cd08df3ac800014fabe6c69951b))
+* **config:** scope the type-aware TS config to TS files ([d4bd204](https://github.com/dabay6/eslint-config/commit/d4bd204767f9a231a757cbf81a73dd8e020f8119))
+* **config:** scope the type-aware TS config to TS files ([4f764b9](https://github.com/dabay6/eslint-config/commit/4f764b9203155cd08df3ac800014fabe6c69951b))
 
-## [1.1.0](https://github.com/HSP-Direct-LLC/eslint-config/compare/eslint-config-v1.0.0...eslint-config-v1.1.0) (2026-06-30)
+## [1.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v1.0.0...eslint-config-v1.1.0) (2026-06-30)
 
 
 ### Features
 
-* add the five deferred type-hygiene rules ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([8e73c6f](https://github.com/HSP-Direct-LLC/eslint-config/commit/8e73c6f2101941b66c2f892b6fa1fc3b73abfd85))
-* **config:** wire the five deferred rules at error ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([d8f7eb4](https://github.com/HSP-Direct-LLC/eslint-config/commit/d8f7eb40bb99435e52346febd2eee7016f2fd951))
-* **rules:** add dts-in-typings ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([a6c5d2e](https://github.com/HSP-Direct-LLC/eslint-config/commit/a6c5d2e704f678888ab996e7b6929efbedaefe5d))
-* **rules:** add named-hook-return-type ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([bee3381](https://github.com/HSP-Direct-LLC/eslint-config/commit/bee33812d47a3fa318a175308c5802d087870eb5))
-* **rules:** add no-jsx-ternary ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([e4e11df](https://github.com/HSP-Direct-LLC/eslint-config/commit/e4e11df64a37b42163d4671b28581c1fe135d656))
-* **rules:** add no-type-suffix-in-name ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([5876dc6](https://github.com/HSP-Direct-LLC/eslint-config/commit/5876dc660eea533675fde8424a472e14a10ecb6e))
-* **rules:** add schema-one-per-file ([#2](https://github.com/HSP-Direct-LLC/eslint-config/issues/2)) ([2afa64a](https://github.com/HSP-Direct-LLC/eslint-config/commit/2afa64a96c9ca9d9434e83e7b40545319bd3d6e8))
+* add the five deferred type-hygiene rules ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([8e73c6f](https://github.com/dabay6/eslint-config/commit/8e73c6f2101941b66c2f892b6fa1fc3b73abfd85))
+* **config:** wire the five deferred rules at error ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([d8f7eb4](https://github.com/dabay6/eslint-config/commit/d8f7eb40bb99435e52346febd2eee7016f2fd951))
+* **rules:** add dts-in-typings ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([a6c5d2e](https://github.com/dabay6/eslint-config/commit/a6c5d2e704f678888ab996e7b6929efbedaefe5d))
+* **rules:** add named-hook-return-type ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([bee3381](https://github.com/dabay6/eslint-config/commit/bee33812d47a3fa318a175308c5802d087870eb5))
+* **rules:** add no-jsx-ternary ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([e4e11df](https://github.com/dabay6/eslint-config/commit/e4e11df64a37b42163d4671b28581c1fe135d656))
+* **rules:** add no-type-suffix-in-name ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([5876dc6](https://github.com/dabay6/eslint-config/commit/5876dc660eea533675fde8424a472e14a10ecb6e))
+* **rules:** add schema-one-per-file ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([2afa64a](https://github.com/dabay6/eslint-config/commit/2afa64a96c9ca9d9434e83e7b40545319bd3d6e8))
 
 
 ### Bug Fixes
 
-* **rules:** address Copilot review — report node, message wording, spec status ([2a14492](https://github.com/HSP-Direct-LLC/eslint-config/commit/2a1449246ab9538e6f6d8fecee8cd823f0aa40dc))
+* **rules:** address Copilot review — report node, message wording, spec status ([2a14492](https://github.com/dabay6/eslint-config/commit/2a1449246ab9538e6f6d8fecee8cd823f0aa40dc))
 
 ## 1.0.0 (2026-06-30)
 
 
 ### Features
 
-* assemble the plugin (rules + config-preset getters + factories) ([007f6d2](https://github.com/HSP-Direct-LLC/eslint-config/commit/007f6d220a3be8a3d1570f6a11b6ad1bb1e4415c))
-* **config:** withBase with caller-configurable import groups ([f1875c7](https://github.com/HSP-Direct-LLC/eslint-config/commit/f1875c757be5ecc27b4d3c3293873255f52802dd))
-* **config:** withReact (+ componentLibrary) and withTailwind ([c4b3657](https://github.com/HSP-Direct-LLC/eslint-config/commit/c4b3657e64d74c8ad3f6d8da2665c33bb59e6ddb))
-* **config:** withTypescript wires the hsp rules at error ([7d69960](https://github.com/HSP-Direct-LLC/eslint-config/commit/7d69960e4c8f7d9f17cc8ffca52cf61d75d5fa4f))
-* **rules:** port the three HSP type-hygiene rules to TypeScript ([7397cfe](https://github.com/HSP-Direct-LLC/eslint-config/commit/7397cfe595926a69734b1fffb1ebe038ec0faa42))
+* assemble the plugin (rules + config-preset getters + factories) ([007f6d2](https://github.com/dabay6/eslint-config/commit/007f6d220a3be8a3d1570f6a11b6ad1bb1e4415c))
+* **config:** withBase with caller-configurable import groups ([f1875c7](https://github.com/dabay6/eslint-config/commit/f1875c757be5ecc27b4d3c3293873255f52802dd))
+* **config:** withReact (+ componentLibrary) and withTailwind ([c4b3657](https://github.com/dabay6/eslint-config/commit/c4b3657e64d74c8ad3f6d8da2665c33bb59e6ddb))
+* **config:** withTypescript wires the dabay6 rules at error ([7d69960](https://github.com/dabay6/eslint-config/commit/7d69960e4c8f7d9f17cc8ffca52cf61d75d5fa4f))
+* **rules:** port the three dabay6 type-hygiene rules to TypeScript ([7397cfe](https://github.com/dabay6/eslint-config/commit/7397cfe595926a69734b1fffb1ebe038ec0faa42))
 
 
 ### Bug Fixes
 
-* harden ci gate + resolve named-as-default-member warnings ([b1c8acf](https://github.com/HSP-Direct-LLC/eslint-config/commit/b1c8acffb8b9394b9b08a8d5795ff62b7161e540))
+* harden ci gate + resolve named-as-default-member warnings ([b1c8acf](https://github.com/dabay6/eslint-config/commit/b1c8acffb8b9394b9b08a8d5795ff62b7161e540))

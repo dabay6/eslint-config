@@ -3,8 +3,8 @@ import type { WithArchitectureOptions } from './types/with-architecture-options.
 
 import { boundariesBlock } from './boundaries-block.ts';
 
-/** The standard HSP React-app layer graph (see the architectural-boundaries design). */
-export const HSP_ARCHITECTURE_LAYERS: Record<string, LayerSpec> = {
+/** The standard dabay6 React-app layer graph (see the architectural-boundaries design). */
+export const DABAY6_ARCHITECTURE_LAYERS: Record<string, LayerSpec> = {
   app: { canImport: ['feature', 'component', 'context', 'hooks', 'store', 'global'], path: 'app/**' },
   component: {
     canImport: ['component', 'context', 'hooks', 'store', 'global'],
@@ -122,11 +122,11 @@ const buildGraph = (layers: Record<string, LayerSpec>, src: string) => {
  */
 export const withArchitecture = ({
   ignore = [],
-  layers = HSP_ARCHITECTURE_LAYERS,
+  layers = DABAY6_ARCHITECTURE_LAYERS,
   rootDir,
   src = 'src',
 }: WithArchitectureOptions) => {
   const { elements, rules } = buildGraph(layers, src);
 
-  return boundariesBlock({ elements, ignore, name: 'hsp/architecture', rootDir, rules });
+  return boundariesBlock({ elements, ignore, name: 'dabay6/architecture', rootDir, rules });
 };

@@ -2,13 +2,14 @@ import { describe, expect, test } from 'vitest';
 
 import { withZod } from '@/zod.ts';
 
-// Cast assumes the `hsp/zod` block is always present (the first test asserts it); callers may skip `?.` on the result.
+// Cast assumes the `dabay6/zod` block is always present (the first test asserts it);
+// callers may skip `?.` on the result.
 const block = (cfg: ReturnType<typeof withZod>) => {
-  return cfg.find((c) => { return c.name === 'hsp/zod' }) as { rules?: Record<string, unknown> };
+  return cfg.find((c) => { return c.name === 'dabay6/zod' }) as { rules?: Record<string, unknown> };
 };
 
 describe('withZod correctness core', () => {
-  test('returns a flat-config array with the hsp/zod block', () => {
+  test('returns a flat-config array with the dabay6/zod block', () => {
     const cfg = withZod();
 
     expect(Array.isArray(cfg)).toBe(true);

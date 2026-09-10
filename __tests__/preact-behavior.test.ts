@@ -17,12 +17,12 @@ describe('withPreact behavior', () => {
     const messages = await lint('src/ok.tsx');
 
     expect(messages.filter((m) => { return m.fatal })).toEqual([]);
-    expect(messages.filter((m) => { return m.ruleId === 'hsp/no-jsx-ternary' })).toEqual([]);
+    expect(messages.filter((m) => { return m.ruleId === 'dabay6/no-jsx-ternary' })).toEqual([]);
   });
 
-  test('flags a JSX ternary via hsp/no-jsx-ternary', async () => {
+  test('flags a JSX ternary via dabay6/no-jsx-ternary', async () => {
     const messages = await lint('src/bad.tsx');
 
-    expect(messages.filter((m) => { return m.ruleId === 'hsp/no-jsx-ternary' }).length).toBeGreaterThan(0);
+    expect(messages.filter((m) => { return m.ruleId === 'dabay6/no-jsx-ternary' }).length).toBeGreaterThan(0);
   });
 });

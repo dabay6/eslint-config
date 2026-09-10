@@ -42,7 +42,7 @@ export const createBiomeCompat = () => {
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
-    name: 'hsp/biome-compat',
+    name: 'dabay6/biome-compat',
     rules: Object.fromEntries(
       BIOME_OWNED_STYLISTIC_RULES.map((rule) => {
         return [rule, 'off'] as const;
@@ -53,9 +53,9 @@ export const createBiomeCompat = () => {
 
 /**
  * A flat-config block turning the Biome-owned `@stylistic` rules off. Spread it
- * after the HSP presets (flat-config is last-wins) so a Biome-formatted project
+ * after the dabay6 presets (flat-config is last-wins) so a Biome-formatted project
  * does not hit unfixable formatting lint errors:
  *
- *   export default [...hsp.configs.typescript, ...hsp.configs.biomeCompat];
+ *   export default [...dabay6.configs.typescript, ...dabay6.configs.biomeCompat];
  */
 export const biomeCompat = createBiomeCompat();

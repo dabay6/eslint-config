@@ -29,7 +29,7 @@ export const withInk = ({ namedGroups = [], overrides, ...options }: WithInkOpti
   return tseslint.config(
     ...withTypescript({ ...options, namedGroups: [...INK_GROUPS, ...namedGroups] }),
     ...jsxRules,
-    // Final block: withInk owns `hsp/overrides` (not passed down to withTypescript).
-    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
+    // Final block: withInk owns `dabay6/overrides` (not passed down to withTypescript).
+    ...(overrides ? [{ name: 'dabay6/overrides', rules: overrides }] : [])
   );
 };

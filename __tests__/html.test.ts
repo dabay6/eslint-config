@@ -10,8 +10,8 @@ const block = (configs: ReturnType<typeof withHtml>, name: string) => {
 };
 
 describe('withHtml', () => {
-  it('emits the hsp/html block scoped to **/*.html with the HSP rule set', () => {
-    const htmlBlock = block(withHtml(), 'hsp/html');
+  it('emits the dabay6/html block scoped to **/*.html with the dabay6 rule set', () => {
+    const htmlBlock = block(withHtml(), 'dabay6/html');
 
     expect(htmlBlock).toBeDefined();
     expect(htmlBlock?.files).toEqual(['**/*.html']);
@@ -24,7 +24,7 @@ describe('withHtml', () => {
   });
 
   it('omits the document-structure rules by default (fragment-safe)', () => {
-    const htmlBlock = block(withHtml(), 'hsp/html');
+    const htmlBlock = block(withHtml(), 'dabay6/html');
 
     expect(htmlBlock?.rules?.['html/require-doctype']).toBeUndefined();
     expect(htmlBlock?.rules?.['html/require-lang']).toBeUndefined();
@@ -33,7 +33,7 @@ describe('withHtml', () => {
 
   it('re-enables document rules on the pageFiles glob only', () => {
     const configs = withHtml({ pageFiles: ['**/*.page.html'] });
-    const pages = block(configs, 'hsp/html-pages');
+    const pages = block(configs, 'dabay6/html-pages');
 
     expect(pages?.files).toEqual(['**/*.page.html']);
     expect(pages?.rules?.['html/require-doctype']).toBe('error');
@@ -42,11 +42,11 @@ describe('withHtml', () => {
   });
 
   it('omits the pages block when pageFiles is empty (default)', () => {
-    expect(block(withHtml(), 'hsp/html-pages')).toBeUndefined();
+    expect(block(withHtml(), 'dabay6/html-pages')).toBeUndefined();
   });
 
-  it('emits the hsp/html-templates block with the reduced set (no structural/whitespace/language)', () => {
-    const templates = block(withHtml({ templateFiles: ['src/views/**/*.ts'] }), 'hsp/html-templates');
+  it('emits the dabay6/html-templates block with the reduced set (no structural/whitespace/language)', () => {
+    const templates = block(withHtml({ templateFiles: ['src/views/**/*.ts'] }), 'dabay6/html-templates');
 
     expect(templates?.files).toEqual(['src/views/**/*.ts']);
     expect(templates?.rules?.['html/sort-attrs']).toBe('error');
@@ -62,12 +62,12 @@ describe('withHtml', () => {
   });
 
   it('omits the templates block when templateFiles is empty (default)', () => {
-    expect(block(withHtml(), 'hsp/html-templates')).toBeUndefined();
+    expect(block(withHtml(), 'dabay6/html-templates')).toBeUndefined();
   });
 
-  it('emits a final hsp/overrides block scoped to html when overrides given', () => {
+  it('emits a final dabay6/overrides block scoped to html when overrides given', () => {
     const configs = withHtml({ overrides: { 'html/no-inline-styles': 'error' } });
-    const ov = block(configs, 'hsp/overrides');
+    const ov = block(configs, 'dabay6/overrides');
 
     expect(ov?.files).toEqual(['**/*.html']);
     expect(ov?.rules?.['html/no-inline-styles']).toBe('error');

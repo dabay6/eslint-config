@@ -1,7 +1,7 @@
 # Biome-compat preset — design
 
 - **Date:** 2026-07-02
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #12 — Provide a biome/prettier-compatible preset (disable formatter-owned @stylistic rules)
 - **Status:** implemented
 - **Version impact:** new exported preset + factory option = `feat` → release-please bumps the minor.
@@ -17,7 +17,7 @@ strings Biome won't break, `@stylistic/quotes` edge cases.
 
 The standard remedy is "formatter owns formatting; disable the overlapping lint
 rules" (the `eslint-config-prettier` pattern). Today a **preset** consumer
-(`export default [...hsp.configs.typescript]`) has no clean way to do this — the
+(`export default [...dabay6.configs.typescript]`) has no clean way to do this — the
 only escape hatch is abandoning the one-liner preset for the factory form plus
 hand-rolled override blocks. hsp-dev-os currently carries an interim local block
 turning off three rules; every Biome consumer will need the same.
@@ -43,7 +43,7 @@ precedent #11 can generalize.
   well-known disabled-list — **reference only, not a dependency**, and no Prettier
   support is implied.
 - **Two surfaces, one source of truth.** An appended preset
-  (`hsp.configs.biomeCompat`) serves preset consumers (the blocked group); a
+  (`dabay6.configs.biomeCompat`) serves preset consumers (the blocked group); a
   factory option (`formatter: 'biome'`) serves factory consumers. Both consume a
   single hardcoded rule-name list so the set is defined exactly once.
 
@@ -76,7 +76,7 @@ This yields **14 disabled** and **4 kept** `@stylistic` rules.
 - `BIOME_OWNED_STYLISTIC_RULES: string[]` — the hardcoded list above (single
   source of truth).
 - `biomeCompat` — a flat-config array with one block:
-  `[{ name: 'hsp/biome-compat', rules: Object.fromEntries(BIOME_OWNED_STYLISTIC_RULES.map((r) => [r, 'off'])) }]`.
+  `[{ name: 'dabay6/biome-compat', rules: Object.fromEntries(BIOME_OWNED_STYLISTIC_RULES.map((r) => [r, 'off'])) }]`.
 
 ### `src/base.ts` (modify)
 
@@ -114,14 +114,14 @@ This yields **14 disabled** and **4 kept** `@stylistic` rules.
 
 ```js
 // Preset consumer (previously blocked):
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 export default [
-  ...hsp.configs.typescript,
-  ...hsp.configs.biomeCompat,   // last-wins: formatter-owned @stylistic rules off
+  ...dabay6.configs.typescript,
+  ...dabay6.configs.biomeCompat,   // last-wins: formatter-owned @stylistic rules off
 ];
 
 // Factory consumer:
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 export default withTypescript({ formatter: 'biome' });
 ```
 
@@ -129,7 +129,7 @@ export default withTypescript({ formatter: 'biome' });
 
 `__tests__/biome-compat.test.ts` (new) plus additions to existing config tests:
 
-- **`biomeCompat` shape:** the exported array has a `hsp/biome-compat` block whose
+- **`biomeCompat` shape:** the exported array has a `dabay6/biome-compat` block whose
   `rules` set every rule in `BIOME_OWNED_STYLISTIC_RULES` to `'off'`, and does
   **not** contain any of the 4 kept rules (`spaced-comment`,
   `padding-line-between-statements`, `lines-between-class-members`,
@@ -157,7 +157,7 @@ its interim local `biome-format-compat` override block.
 
 ## Acceptance
 
-- `hsp.configs.biomeCompat` and `formatter: 'biome'` both turn the full
+- `dabay6.configs.biomeCompat` and `formatter: 'biome'` both turn the full
   formatter-owned `@stylistic` set off; kept rules stay on; default behavior
   unchanged.
 - Threading works through `withBase`, `withTypescript`, and `withReact`.

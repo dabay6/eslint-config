@@ -5,7 +5,7 @@ import { relaxTests } from '@/relax-tests.ts';
 describe('relaxTests', () => {
   test('is scoped to test globs and turns off id-length + the no-unsafe family', () => {
     const block = relaxTests.find((c) => {
-      return c.name === 'hsp/relax-tests';
+      return c.name === 'dabay6/relax-tests';
     });
 
     expect(block).toBeDefined();

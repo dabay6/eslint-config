@@ -7,7 +7,7 @@ import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithReactOptions } from './types/with-react-options.type.ts';
 
 import { jsxRules } from './jsx-rules.ts';
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 import { withTypescript } from './typescript.ts';
 
@@ -38,22 +38,22 @@ export const withReact = ({
     {
       ...(pluginTestingLibrary.configs['flat/dom'] as FlatConfig.Config),
       files: TEST_GLOBS,
-      name: 'hsp/testing-library-dom-tests-only',
+      name: 'dabay6/testing-library-dom-tests-only',
     },
     {
       ...(pluginTestingLibrary.configs['flat/react'] as FlatConfig.Config),
       files: TEST_GLOBS,
-      name: 'hsp/testing-library-react-tests-only',
+      name: 'dabay6/testing-library-react-tests-only',
     },
     ...jsxRules,
     reactRefresh.configs.vite(),
     {
       files: ['**/*.tsx'],
-      name: 'hsp/react',
+      name: 'dabay6/react',
       // react-refresh (HMR correctness): the plugin is registered by
       // reactRefresh.configs.vite() above; we only tune the rule + React settings.
       rules: {
-        'hsp/no-children-prop': 'error',
+        'dabay6/no-children-prop': 'error',
         'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       },
       settings: {
@@ -64,17 +64,17 @@ export const withReact = ({
     },
     {
       files: ['**/*.props.ts'],
-      name: 'hsp/react-props',
-      plugins: { hsp: hspPlugin },
+      name: 'dabay6/react-props',
+      plugins: { dabay6: dabay6Plugin },
       rules: {
-        'hsp/props-name-suffix': 'error',
+        'dabay6/props-name-suffix': 'error',
       },
     },
     {
       files: TEST_GLOBS,
-      name: 'hsp/react-props-tests-off',
+      name: 'dabay6/react-props-tests-off',
       rules: {
-        'hsp/props-name-suffix': 'off',
+        'dabay6/props-name-suffix': 'off',
       },
     }
   );
@@ -82,7 +82,7 @@ export const withReact = ({
   if (componentLibrary) {
     // Internal component packages don't need strict react-refresh constraints.
     configs.push({
-      name: 'hsp/react-component-library',
+      name: 'dabay6/react-component-library',
       rules: {
         'react-refresh/only-export-components': 'off',
       },
@@ -90,9 +90,9 @@ export const withReact = ({
   }
 
   if (overrides) {
-    // Final block: withReact owns `hsp/overrides` (overrides is not passed down
+    // Final block: withReact owns `dabay6/overrides` (overrides is not passed down
     // to withTypescript), pushed strictly last — after componentLibrary — so it wins.
-    configs.push({ name: 'hsp/overrides', rules: overrides });
+    configs.push({ name: 'dabay6/overrides', rules: overrides });
   }
 
   return configs;

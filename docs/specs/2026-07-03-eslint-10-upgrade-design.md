@@ -1,7 +1,7 @@
 # Update to ESLint 10 — design
 
 - **Date:** 2026-07-03
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #7 — Update to the latest ESLint (10.x) + bump plugins
 - **Status:** implemented (PATH = hard-move, major 2.0.0)
 - **Version impact:** depends on the investigation gate — **minor** if the peer widens to support 9+10, **major (2.0.0)** if a hard-move to eslint 10 is forced. release-please derives this from the commit type (`feat` vs `feat!`).
@@ -32,7 +32,7 @@ and the implementation plan's DECISION block for exact versions.
 
 - **Widen path (preferred):** peer `eslint: ">=9.39.4 <11"`; every plugin pinned
   to a version whose own eslint peer admits both 9 and 10. Non-breaking →
-  **minor** release. clients/hsp-tasks stay on eslint 9; hsp-dev-os uses 10; mixed
+  **minor** release. clients/dabay6-tasks stay on eslint 9; hsp-dev-os uses 10; mixed
   versions resolve.
 - **Hard-move fallback:** if any required plugin lacks a 9+10 release, set the
   peer to eslint 10 (`^10` or `>=10 <11`), bump all plugins to latest, and cut a
@@ -103,13 +103,13 @@ Re-run and fix, watching specifically:
 
 - Conventional commits drive release-please: `feat(deps): …` for the widen path
   (minor); a `feat!:`/`BREAKING CHANGE:` footer for the hard-move (major 2.0.0).
-- PR notes that the datastream catalog (clients/hsp-tasks) upgrades eslint in
+- PR notes that the datastream catalog (clients/dabay6-tasks) upgrades eslint in
   lockstep afterward; on the widen path the range lets mixed versions resolve in
   the meantime.
 
 ## Out of scope
 
-- Upgrading the consumer repos (clients/hsp-tasks/hsp-dev-os) themselves.
+- Upgrading the consumer repos (clients/dabay6-tasks/hsp-dev-os) themselves.
 - Rule-behavior changes beyond what eslint 10 / the bumped plugins force.
 - The configurability work (#11) — independent.
 

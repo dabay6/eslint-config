@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 # Least privilege: read the repo, plus read GitHub Packages so `npm ci` can
-# resolve the internal `@hsp-direct-llc/*` scoped dependencies.
+# resolve the internal `@dabay6/*` scoped dependencies.
 permissions:
   contents: read
   packages: read
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      # Auth for the @hsp-direct-llc scope (GitHub Packages). The project .npmrc
+      # Auth for the @dabay6 scope (GitHub Packages). The project .npmrc
       # maps only that scope to npm.pkg.github.com; the default registry stays
       # npmjs, so public deps are unaffected.
       - run: echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> ~/.npmrc

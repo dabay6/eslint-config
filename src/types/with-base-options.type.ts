@@ -21,7 +21,7 @@ export type WithBaseOptions = {
   /** Caller-supplied named import groups (scoped pkgs, react, …). */
   namedGroups?: NamedImportGroup[];
   /**
-   * Extra rules merged as the **final** config block (`hsp/overrides`), so they
+   * Extra rules merged as the **final** config block (`dabay6/overrides`), so they
    * win last (flat-config is last-wins). The universal, typed escape hatch for
    * arbitrary per-consumer rule-severity changes. The factory you call owns this
    * block; inner factory calls do not re-append it.

@@ -1,5 +1,0 @@
-commitlint
-PRRT
-Preact
-vite
-vitest

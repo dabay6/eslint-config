@@ -27,7 +27,7 @@ export const createDisableUnsafe = () => {
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
-    name: 'hsp/disable-unsafe',
+    name: 'dabay6/disable-unsafe',
     rules: Object.fromEntries(
       NO_UNSAFE_RULES.map((rule) => {
         return [rule, 'off'] as const;
@@ -41,6 +41,6 @@ export const createDisableUnsafe = () => {
  * the block form of the `unsafe: false` factory option, for preset (one-liner)
  * consumers. Spread it after a preset (flat-config is last-wins):
  *
- *   export default [...hsp.configs.typescript, ...hsp.configs.disableUnsafe];
+ *   export default [...dabay6.configs.typescript, ...dabay6.configs.disableUnsafe];
  */
 export const disableUnsafe = createDisableUnsafe();

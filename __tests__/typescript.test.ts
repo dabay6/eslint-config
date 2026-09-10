@@ -11,13 +11,13 @@ const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 const SCRIPTS_ROOT = fileURLToPath(new URL('./fixtures/ts-scripts', import.meta.url));
 
 describe('withTypescript', () => {
-  test('wires the three hsp rules at error in a base (non-test) block', () => {
+  test('wires the three dabay6 rules at error in a base (non-test) block', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
-    const withHsp = cfg.find((c) => { return c.rules?.['hsp/no-type-outside-type-file'] === 'error' });
+    const withDabay6 = cfg.find((c) => { return c.rules?.['dabay6/no-type-outside-type-file'] === 'error' });
 
-    expect(withHsp).toBeTruthy();
-    expect(withHsp!.rules!['hsp/no-inline-object-type']).toBe('error');
-    expect(withHsp!.rules!['hsp/one-type-per-type-file']).toBe('error');
+    expect(withDabay6).toBeTruthy();
+    expect(withDabay6!.rules!['dabay6/no-inline-object-type']).toBe('error');
+    expect(withDabay6!.rules!['dabay6/one-type-per-type-file']).toBe('error');
   });
 
   test('turns no-inline-object-type and no-type-outside-type-file OFF in the tests block', () => {
@@ -25,36 +25,36 @@ describe('withTypescript', () => {
     const testsBlock = cfg.find((c) => {
       const isTests = Array.isArray(c.files) && c.files.some((f) => { return String(f).includes('__tests__') });
 
-      return isTests && c.rules?.['hsp/no-inline-object-type'] === 'off';
+      return isTests && c.rules?.['dabay6/no-inline-object-type'] === 'off';
     });
 
     expect(testsBlock).toBeTruthy();
-    expect(testsBlock!.rules!['hsp/no-type-outside-type-file']).toBe('off');
+    expect(testsBlock!.rules!['dabay6/no-type-outside-type-file']).toBe('off');
   });
 
-  test('registers the hsp plugin under the hsp namespace', () => {
+  test('registers the dabay6 plugin under the dabay6 namespace', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
-    const pluginBlock = cfg.find((c) => { return c.plugins?.hsp });
+    const pluginBlock = cfg.find((c) => { return c.plugins?.dabay6 });
 
     expect(pluginBlock).toBeTruthy();
   });
 
   test('wires the four new TS hygiene rules at error', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/no-type-suffix-in-name'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/no-type-suffix-in-name'] === 'error' });
 
     expect(block).toBeTruthy();
-    expect(block!.rules!['hsp/dts-in-typings']).toBe('error');
-    expect(block!.rules!['hsp/schema-one-per-file']).toBe('error');
+    expect(block!.rules!['dabay6/dts-in-typings']).toBe('error');
+    expect(block!.rules!['dabay6/schema-one-per-file']).toBe('error');
     // named-hook-return-type lives in the TS block (not the .tsx-only React block)
     // so it also covers hooks declared in .hook.ts files.
-    expect(block!.rules!['hsp/named-hook-return-type']).toBe('error');
+    expect(block!.rules!['dabay6/named-hook-return-type']).toBe('error');
   });
 
   test('wires descriptive-generic-name at error', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
     const block = cfg.find((c) => {
-      return c.rules?.['hsp/descriptive-generic-name'] === 'error';
+      return c.rules?.['dabay6/descriptive-generic-name'] === 'error';
     });
 
     expect(block).toBeDefined();
@@ -89,7 +89,7 @@ describe('withTypescript', () => {
   test('overrides is the final block in withTypescript (owned once, last-wins)', () => {
     const cfg = withTypescript({ overrides: { 'id-length': 'off' }, tsconfigRootDir: ROOT });
 
-    // expectFinalOverridesBlock also asserts exactly one hsp/overrides block, so
+    // expectFinalOverridesBlock also asserts exactly one dabay6/overrides block, so
     // the inner withBase call must not re-append its own — withTypescript owns it.
     expectFinalOverridesBlock(cfg, 'id-length', 'off');
   });
@@ -103,15 +103,15 @@ describe('withTypescript', () => {
     expect(offAll).toBe(true);
   });
 
-  test('unsafe defaults to on (no hsp/no-unsafe-off block)', () => {
+  test('unsafe defaults to on (no dabay6/no-unsafe-off block)', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
 
-    expect(cfg.some((c) => { return c.name === 'hsp/no-unsafe-off' })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/no-unsafe-off' })).toBe(false);
   });
 
   test('enforces the tier-1 stock TS convention rules', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.name === 'hsp/typescript' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/typescript' });
 
     expect(block!.rules!['@typescript-eslint/consistent-type-imports']).toBe('error');
     expect(block!.rules!['@typescript-eslint/prefer-enum-initializers']).toBe('error');
@@ -131,9 +131,9 @@ describe('withTypescript', () => {
     expectFinalOverridesBlock(cfg, '@typescript-eslint/no-unsafe-call', 'error');
   });
 
-  test('testFiles extends the hsp/tests block globs and off-rules', () => {
+  test('testFiles extends the dabay6/tests block globs and off-rules', () => {
     const cfg = withTypescript({ testFiles: { globs: ['**/*.spec.ts'], off: ['no-console'] }, tsconfigRootDir: ROOT });
-    const testsBlock = cfg.find((c) => { return c.name === 'hsp/tests' });
+    const testsBlock = cfg.find((c) => { return c.name === 'dabay6/tests' });
 
     expect(testsBlock!.files).toEqual(expect.arrayContaining(['**/*.spec.ts']));
     // Default globs are preserved alongside the extra ones.
@@ -143,9 +143,9 @@ describe('withTypescript', () => {
     expect(testsBlock!.rules!['id-length']).toBe('off');
   });
 
-  test('without testFiles, the hsp/tests block keeps the default globs', () => {
+  test('without testFiles, the dabay6/tests block keeps the default globs', () => {
     const cfg = withTypescript({ tsconfigRootDir: ROOT });
-    const testsBlock = cfg.find((c) => { return c.name === 'hsp/tests' });
+    const testsBlock = cfg.find((c) => { return c.name === 'dabay6/tests' });
 
     expect(testsBlock!.files).toEqual(['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}']);
   });

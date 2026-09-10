@@ -1,13 +1,13 @@
 # `withInk` preset — design
 
 - **Date:** 2026-07-07
-- **Repo:** `HSP-Direct-LLC/eslint-config`
-- **Roadmap:** #38 (unblocks hsp-tasks). Sibling: #39 `withPreact`.
+- **Repo:** `dabay6/eslint-config`
+- **Roadmap:** #38 (unblocks dabay6-tasks). Sibling: #39 `withPreact`.
 - **Status:** proposed — pending review.
 
 ## Problem
 
-hsp-tasks is built with [Ink](https://github.com/vadimdemedes/ink) — React rendered
+dabay6-tasks is built with [Ink](https://github.com/vadimdemedes/ink) — React rendered
 to the terminal — and writes `.tsx` components, but has no shared-config preset to
 lint them. `withReact` is the closest fit (Ink uses React + JSX), but it bakes in
 browser/DOM assumptions Ink does not want: `eslint-plugin-react-refresh` (Vite HMR),
@@ -15,7 +15,7 @@ the `eslint-plugin-testing-library` DOM/react blocks, and a `componentLibrary` f
 that only toggles react-refresh. Bending `withReact` to fit Ink would mean inheriting
 and then negating those pieces.
 
-hsp-tasks is **blocked** on this preset to lint its source under the shared config.
+dabay6-tasks is **blocked** on this preset to lint its source under the shared config.
 
 ## Mechanism (decided)
 
@@ -24,7 +24,7 @@ hsp-tasks is **blocked** on this preset to lint its source under the shared conf
 
 - A new internal module `src/jsx-rules.ts` exports the shared JSX config block:
   the `**/*.tsx` block enabling `parserOptions.ecmaFeatures.jsx`, the
-  `@stylistic/jsx-*` rules, `hsp/no-jsx-ternary`, and `perfectionist/sort-jsx-props`.
+  `@stylistic/jsx-*` rules, `dabay6/no-jsx-ternary`, and `perfectionist/sort-jsx-props`.
   It **excludes** `react-refresh/only-export-components` and the `settings.react`
   block — those are React-web specific.
 - `withReact` is refactored to compose that shared block plus its web-specific parts
@@ -44,7 +44,7 @@ browser bits (leaky, negation-heavy); duplicating the JSX block into `withInk`
   undefined identifiers), so the browser globals the base TS block adds are
   irrelevant to an Ink TypeScript project. No env override.
 - **Testing.** `ink-testing-library` has **no ESLint plugin**, so there is nothing
-  to wire; Ink test files get the standard `hsp/tests` exemptions inherited from
+  to wire; Ink test files get the standard `dabay6/tests` exemptions inherited from
   `withTypescript`. No DOM testing-library block.
 - **No `componentLibrary`** — that flag only toggles react-refresh, which Ink lacks.
 
@@ -62,8 +62,8 @@ export const withInk: (options?: WithInkOptions) => ConfigArray;
 - **`INK_GROUPS`** (internal to `src/ink.ts`): leading import groups hoisting
   `^react$` and `^ink$` / `^ink-.+` above other imports (parallel to `REACT_GROUPS`).
   `withInk` prepends these to any caller `namedGroups`.
-- **`hsp.configs.ink`** — a zero-config getter (`withInk()` with defaults), added to
-  the `HspPlugin` type and the `configs` const, mirroring `configs.react`. Returns a
+- **`dabay6.configs.ink`** — a zero-config getter (`withInk()` with defaults), added to
+  the `Dabay6Plugin` type and the `configs` const, mirroring `configs.react`. Returns a
   fresh array per access.
 - Named export `withInk` and type export `WithInkOptions` from `src/index.ts`.
 
@@ -73,12 +73,12 @@ export const withInk: (options?: WithInkOptions) => ConfigArray;
 withInk(options) =
   tseslint.config(
     ...withTypescript({ ...options, namedGroups: [...INK_GROUPS, ...(options.namedGroups ?? [])] }),
-    ...jsxRules,          // shared @stylistic/jsx-*, hsp/no-jsx-ternary, sort-jsx-props, ecmaFeatures.jsx
+    ...jsxRules,          // shared @stylistic/jsx-*, dabay6/no-jsx-ternary, sort-jsx-props, ecmaFeatures.jsx
     ...(options.overrides ? [finalOverridesBlock] : []),  // withInk owns its final block (as withReact does)
   )
 ```
 
-`withInk` owns the final `hsp/overrides` block (it does not pass `overrides` down to
+`withInk` owns the final `dabay6/overrides` block (it does not pass `overrides` down to
 `withTypescript`), consistent with the ownership rule established for the other
 factories.
 
@@ -89,8 +89,8 @@ factories.
 - Create `src/types/with-ink-options.type.ts` — `WithInkOptions`.
 - Modify `src/react.ts` — consume `jsx-rules` (behavior-preserving).
 - Modify `src/index.ts` — export `withInk` + `WithInkOptions`; add `configs.ink`.
-- Modify `src/types/hsp-plugin.type.ts` — add the `ink` member.
-- Modify `README.md` — document `withInk` and add `hsp.configs.ink` to the presets table.
+- Modify `src/types/dabay6-plugin.type.ts` — add the `ink` member.
+- Modify `README.md` — document `withInk` and add `dabay6.configs.ink` to the presets table.
 
 ## Testing
 
@@ -98,13 +98,13 @@ factories.
   (output-preserving).
 - **Unit (`__tests__/ink.test.ts`):**
   - `withInk` produces the JSX block (e.g. `perfectionist/sort-jsx-props` present;
-    `hsp/no-jsx-ternary` at error).
+    `dabay6/no-jsx-ternary` at error).
   - import groups hoist `react` and `ink` (leading, before `external`).
   - contains **no** `react-refresh/only-export-components` rule and **no**
     testing-library block.
 - **Behavior (`__tests__/ink-behavior.test.ts`):** real `ESLint` over a tiny Ink
   `.tsx` fixture — JSX parses without a fatal error, and a JSX ternary trips
-  `hsp/no-jsx-ternary`.
+  `dabay6/no-jsx-ternary`.
 - **Discoverability:** `configs.ink` getter test in `index.test.ts`.
 
 ## Interactions

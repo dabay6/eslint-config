@@ -2,20 +2,20 @@
 
 **Date:** 2026-07-14
 **Status:** Approved — implemented (see `docs/plans/2026-07-14-zod-schema-rules.md`)
-**Package:** `@hsp-direct-llc/eslint-config`
+**Package:** `@dabay6/eslint-config`
 
 ## Summary
 
 Extend the package's Zod support along two independent tracks:
 
-1. **HSP file-organization rules** (in-house custom rules, always-on): two new
+1. **dabay6 file-organization rules** (in-house custom rules, always-on): two new
    rules that enforce where `.schema.ts` files live and stop inferred types from
    leaking out of private helper schemas.
 2. **Authoring-style rules** (external, opt-in): adopt `eslint-plugin-zod` via a
-   new `withZod()` factory / `hsp.configs.zod` preset, with a curated,
+   new `withZod()` factory / `dabay6.configs.zod` preset, with a curated,
    version-gated rule set.
 
-The split follows a clear ownership line: **HSP custom rules own file
+The split follows a clear ownership line: **dabay6 custom rules own file
 organization** (repo conventions no external plugin can know), and
 **`eslint-plugin-zod` owns authoring style** (general Zod best practice — ~38
 rules already covering `no-any-schema`, `require-error-message`, `prefer-meta`,
@@ -38,7 +38,7 @@ Relevant sibling rules mirrored by this work:
 
 ### The triggering case
 
-`F:\hspdirect\tools\tasks\packages\core\src\core\task\task-meta.schema.ts`
+`F:\dabay6direct\tools\tasks\packages\core\src\core\task\task-meta.schema.ts`
 exports **one** schema (`TaskMetaSchema`) but also exports `TaskSafety` and
 `TaskConfirm` — inferred types of **private** helper schemas
 (`TaskSafetySchema`, `TaskConfirmSchema`). Nothing flags this today: the private
@@ -65,7 +65,7 @@ version arg.
 - Leak rule formulation: **an exported inferred type must come from an exported schema** (not the ">1 exported inferred type" threshold — the invariant also catches a single leaked type).
 - Plugin wiring: **fully opt-in `withZod()` factory** (not baked into `withTypescript`).
 - Custom file-org rules placement: **always-on in `withTypescript`**, alongside the existing two.
-- Curation: **correctness core (both versions) + v4 layer gated behind `version: 4`**; skip pure-style rules that overlap existing HSP/biome formatting.
+- Curation: **correctness core (both versions) + v4 layer gated behind `version: 4`**; skip pure-style rules that overlap existing dabay6/biome formatting.
 - `withZod()` `version` default: **`4`**.
 - `consistent-schema-var-name`: **adopt, configured to enforce the `…Schema` suffix** (closes the real gap where an unsuffixed schema evades the existing custom rules).
 
@@ -79,7 +79,7 @@ Near-exact mirror of `type-file-in-types-folder`.
 - **Anchoring:** path relative to `context.cwd`; a `schemas/` folder above the
   checkout cannot spuriously satisfy the rule (matches the types-folder rule).
 - **Message:** e.g. "A `.schema.ts` file must live under a `schemas/` folder (any depth); move it into a `schemas/` directory."
-- **Wiring:** registered in `src/plugin.ts`; `'error'` in the `hsp/typescript`
+- **Wiring:** registered in `src/plugin.ts`; `'error'` in the `dabay6/typescript`
   block. Following the `type-file-in-types-folder` precedent, **not** disabled in
   the tests block.
 - **Migration:** flags every current schema file (none live in a `schemas/`
@@ -101,7 +101,7 @@ Near-exact mirror of `type-file-in-types-folder`.
   bindings in the file; report if absent.
 - **Interaction:** the `.schema.ts` exemption in `no-type-outside-type-file`
   stays; this rule constrains what that exemption permits.
-- **Wiring:** registered in `src/plugin.ts`; `'error'` in `hsp/typescript`;
+- **Wiring:** registered in `src/plugin.ts`; `'error'` in `dabay6/typescript`;
   disabled in the tests block alongside `no-schema-outside-schema-file`.
 - **Migration:** flags `task-meta.schema.ts` (`TaskSafety`, `TaskConfirm`) — the
   fix is to move `TaskSafetySchema` / `TaskConfirmSchema` into their own
@@ -111,7 +111,7 @@ Near-exact mirror of `type-file-in-types-folder`.
 exported; export the schema (moving it to its own `.schema.ts` file) or drop the
 type export."
 
-## Part 3 — `withZod()` factory + `hsp.configs.zod` preset (opt-in)
+## Part 3 — `withZod()` factory + `dabay6.configs.zod` preset (opt-in)
 
 - **New file** `src/zod.ts` exporting `withZod(options)`; options type at
   `src/types/with-zod-options.type.ts`.
@@ -120,9 +120,9 @@ type export."
   Zod at runtime.
 - **Options:** `{ version?: 3 | 4; overrides?: Record<string, …> }`,
   **default `version: 4`**.
-- **Preset:** `hsp.configs.zod = withZod()` (v4). Exported from `src/index.ts`
+- **Preset:** `dabay6.configs.zod = withZod()` (v4). Exported from `src/index.ts`
   alongside `withZod`. Consumers spread it explicitly:
-  `export default [...hsp.configs.typescript, ...hsp.configs.zod]`. Added to the
+  `export default [...dabay6.configs.typescript, ...dabay6.configs.zod]`. Added to the
   README presets table with a usage snippet and the `version` option documented.
 - **Scope:** the config block targets `**/*.{ts,tsx,cts,mts}`. Rules only match
   `z.*` usage, so non-Zod files are unaffected.
@@ -148,10 +148,10 @@ Strategy is fixed here; exact final assignment (bucket membership, `error` vs
 `no-transform-in-record-key`, `no-unnecessary-readonly`,
 `prefer-string-schema-with-trim`, `prefer-trim-before-string-length-checks`,
 `array-style`, `consistent-object-schema-type`. For `version: 4` the plan may
-use the plugin's `configs.recommended` as the baseline, minus HSP conflicts.
+use the plugin's `configs.recommended` as the baseline, minus dabay6 conflicts.
 
 **Skip (evaluate in plan):** `consistent-import` / `consistent-import-source`
-(HSP already owns import ordering via perfectionist — avoid conflict),
+(dabay6 already owns import ordering via perfectionist — avoid conflict),
 `schema-error-property-style` (pure style).
 
 ## Part 4 — Compatibility & risks (validation gates in the plan)

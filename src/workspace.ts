@@ -103,7 +103,7 @@ const publicApiImportsBlock = (scope: string) => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: IMPORT_RULE_FILES,
-    name: 'hsp/workspace-imports',
+    name: 'dabay6/workspace-imports',
     rules: {
       'no-restricted-imports': [
         'error',
@@ -157,7 +157,7 @@ export const withWorkspace = ({
         : path.join(rootDir, tsconfigPath);
 
   const { elements, rules } = buildGraph(graph, packagesRoot, crossCutting);
-  const blocks = boundariesBlock({ elements, ignore, name: 'hsp/workspace', resolverProject, rootDir, rules });
+  const blocks = boundariesBlock({ elements, ignore, name: 'dabay6/workspace', resolverProject, rootDir, rules });
 
   if (emitPublicApi && scope != null) {
     return [...blocks, ...publicApiImportsBlock(scope)];

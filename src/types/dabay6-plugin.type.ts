@@ -13,13 +13,13 @@ import type { withTypescript } from '@/typescript.ts';
 import type { withZod } from '@/zod.ts';
 
 /**
- * The HSP shared ESLint plugin's default-export shape: a standard
+ * The dabay6 shared ESLint plugin's default-export shape: a standard
  * `ESLint.Plugin` whose loose `configs` index signature is replaced with
- * precisely-typed preset members. Each member carries JSDoc so `hsp.configs.*`
+ * precisely-typed preset members. Each member carries JSDoc so `dabay6.configs.*`
  * autocompletes with documentation in consumer editors (the discoverability
  * requirement from the per-consumer configurability design).
  */
-export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
+export type Dabay6Plugin = Omit<ESLint.Plugin, 'configs'> & {
   configs: {
     /** JS/TS-agnostic base rules (import order, unicorn, stylistic, perfectionist). */
     base: ReturnType<typeof withBase>;
@@ -27,7 +27,7 @@ export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
     biomeCompat: ReturnType<typeof createBiomeCompat>;
     /** Turns the `@typescript-eslint/no-unsafe-*` family off. Spread after a preset. */
     disableUnsafe: ReturnType<typeof createDisableUnsafe>;
-    /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with HSP attribute/correctness rules. */
+    /** Opt-in: lints plain `.html` templates and `html` templates (htmx) with dabay6 attribute/correctness rules. */
     html: ReturnType<typeof withHtml>;
     /** Extends `typescript` with the shared JSX rules for Ink (React for the terminal). */
     ink: ReturnType<typeof withInk>;
@@ -39,7 +39,7 @@ export type HspPlugin = Omit<ESLint.Plugin, 'configs'> & {
     relaxTests: ReturnType<typeof createRelaxTests>;
     /** Adds eslint-plugin-tailwindcss (opt-in; keep separate from React). */
     tailwind: ReturnType<typeof withTailwind>;
-    /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
+    /** Extends `base` with typed TypeScript rules and the dabay6 custom rules. */
     typescript: ReturnType<typeof withTypescript>;
     /** Adds eslint-plugin-zod correctness rules (+ v4 rules by default). Spread after a preset. */
     zod: ReturnType<typeof withZod>;

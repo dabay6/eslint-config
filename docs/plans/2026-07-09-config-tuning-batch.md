@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship two non-breaking config improvements to `@hsp-direct-llc/eslint-config` as v4.1.0: a custom `hsp/no-namespace` that exempts type-only namespace imports (#44), and secondary tsconfig `project` overrides for file subsets (#31).
+**Goal:** Ship two non-breaking config improvements to `@dabay6/eslint-config` as v4.1.0: a custom `dabay6/no-namespace` that exempts type-only namespace imports (#44), and secondary tsconfig `project` overrides for file subsets (#31).
 
 **Architecture:** #44 adds one custom `Rule.RuleModule` (`src/rules/no-namespace.ts`) registered in `src/plugin.ts` and wired into `src/base.ts` (replacing the stock `import-x/no-namespace`). #31 extends `WithTypescriptOptions` and emits extra flat-config blocks in `withTypescript` that override `languageOptions.parserOptions.project` for a file subset. Both are additive/non-breaking.
 
@@ -12,7 +12,7 @@
 
 - **Version:** ships as **v4.1.0** (minor). Neither change is breaking. Commits: `feat(rules):` for #44, `feat(config):` for #31, `docs(config):` for docs. Current version is 4.0.0.
 - **Custom-rule convention:** default-export a `Rule.RuleModule`; `meta.type: 'suggestion'` for stylistic rules; `meta.schema: []` (no options); access AST nodes via `as unknown as <ShapeType>` casts.
-- **Shared AST shapes live in `src/rules/types/`** — a rule module must NOT declare a top-level `type`/`interface` inline (the repo's own `hsp/no-type-outside-type-file` rule flags it during self-lint). Any helper shape goes in `src/rules/types/<name>.type.ts` and is imported.
+- **Shared AST shapes live in `src/rules/types/`** — a rule module must NOT declare a top-level `type`/`interface` inline (the repo's own `dabay6/no-type-outside-type-file` rule flags it during self-lint). Any helper shape goes in `src/rules/types/<name>.type.ts` and is imported.
 - **Rule-file imports use RELATIVE `./` paths** with explicit `.ts` extensions (repo convention — e.g. `import type { X } from './types/x.type.ts';`, `import { forEachSchemaExport } from './schema-exports.ts';`).
 - **Alphabetical ordering** is enforced (perfectionist) on the `src/plugin.ts` rules map, import blocks, and config `rules`/`plugins` objects. Place new entries in sorted position; run `npm run lint:fix` to settle ordering and verify with `npm run lint`.
 - **Commitlint** (husky hook): header ≤72 chars; body lines ≤100 chars; blank line before the `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>` trailer. If a commit is rejected, wrap and retry via `git commit -F <file>`; if cspell flags a word, reword. Never `--no-verify`. If `.git/index.lock` blocks a commit, confirm no git process is running before removing it.
@@ -29,7 +29,7 @@
 
 **Modified:**
 - `src/plugin.ts` — register `no-namespace` (#44)
-- `src/base.ts` — register `hsp` plugin, swap `import-x/no-namespace` → `hsp/no-namespace` (#44)
+- `src/base.ts` — register `dabay6` plugin, swap `import-x/no-namespace` → `dabay6/no-namespace` (#44)
 - `__tests__/base.test.ts` — update the no-namespace assertion (#44)
 - `src/types/with-typescript-options.type.ts` — add `testFiles.project` + `projectOverrides` (#31)
 - `src/typescript.ts` — emit project-override blocks (#31)
@@ -38,14 +38,14 @@
 
 ---
 
-## Task 1: custom `hsp/no-namespace` (#44)
+## Task 1: custom `dabay6/no-namespace` (#44)
 
 **Files:**
 - Create: `src/rules/no-namespace.ts`, `src/rules/types/import-decl-shape.type.ts`, `__tests__/no-namespace.test.ts`
 - Modify: `src/plugin.ts`, `src/base.ts`, `__tests__/base.test.ts`
 
 **Interfaces:**
-- Produces: rule id `hsp/no-namespace`, message id `noNamespace`. Wired at `'warn'` in the `enterprise/base` block, replacing `import-x/no-namespace`.
+- Produces: rule id `dabay6/no-namespace`, message id `noNamespace`. Wired at `'warn'` in the `enterprise/base` block, replacing `import-x/no-namespace`.
 
 - [ ] **Step 1: Write the failing rule test**
 
@@ -167,23 +167,23 @@ In `src/base.ts`:
 (a) Add the import (alphabetical among relative imports — after `import { biomeCompat } from './biome-compat.ts';`):
 
 ```ts
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 ```
 
-(b) In the `enterprise/base` block's `plugins` map, add `hsp` in alphabetical position:
+(b) In the `enterprise/base` block's `plugins` map, add `dabay6` in alphabetical position:
 
 ```ts
       plugins: {
         '@stylistic': stylistic,
-        hsp: hspPlugin,
+        dabay6: dabay6Plugin,
         unicorn: pluginUnicorn,
       },
 ```
 
-(c) In that block's `rules`, REMOVE `'import-x/no-namespace': 'warn',` and add, in alphabetical position (the `hsp/*` key sorts after the `@stylistic/*` group and before the `import-x/*` group):
+(c) In that block's `rules`, REMOVE `'import-x/no-namespace': 'warn',` and add, in alphabetical position (the `dabay6/*` key sorts after the `@stylistic/*` group and before the `import-x/*` group):
 
 ```ts
-        'hsp/no-namespace': 'warn',
+        'dabay6/no-namespace': 'warn',
 ```
 
 Run `npm run lint:fix` to settle any import/object ordering, then confirm no ordering errors remain.
@@ -193,11 +193,11 @@ Run `npm run lint:fix` to settle any import/object ordering, then confirm no ord
 In `__tests__/base.test.ts`, replace the existing `'warns on namespace imports (import-x/no-namespace)'` test (currently asserting `block!.rules!['import-x/no-namespace']` is `'warn'`) with:
 
 ```ts
-  test('warns on namespace imports via custom hsp/no-namespace (stock rule removed)', () => {
+  test('warns on namespace imports via custom dabay6/no-namespace (stock rule removed)', () => {
     const cfg = withBase();
     const block = cfg.find((c) => { return c.name === 'enterprise/base' });
 
-    expect(block!.rules!['hsp/no-namespace']).toBe('warn');
+    expect(block!.rules!['dabay6/no-namespace']).toBe('warn');
     expect(block!.rules!['import-x/no-namespace']).toBeUndefined();
   });
 ```
@@ -217,7 +217,7 @@ Expected: exit 0, no NEW problems (the package's own source has no value namespa
 ```bash
 git add src/rules/no-namespace.ts src/rules/types/import-decl-shape.type.ts __tests__/no-namespace.test.ts src/plugin.ts src/base.ts __tests__/base.test.ts
 git commit -F - <<'EOF'
-feat(rules): add hsp/no-namespace exempting type-only imports (#44)
+feat(rules): add dabay6/no-namespace exempting type-only imports (#44)
 
 Custom rule forbidding `import * as X` but allowing `import type * as X`
 (erased at compile time). Replaces the stock import-x/no-namespace, which
@@ -238,7 +238,7 @@ EOF
 
 **Interfaces:**
 - Consumes: nothing from Task 1.
-- Produces: `withTypescript` accepts `testFiles.project?: string` and `projectOverrides?: { files: string[]; project: string }[]`; emits flat-config blocks named `hsp/tsproject-tests` and `hsp/tsproject-override-<i>` carrying `languageOptions.parserOptions.project`.
+- Produces: `withTypescript` accepts `testFiles.project?: string` and `projectOverrides?: { files: string[]; project: string }[]`; emits flat-config blocks named `dabay6/tsproject-tests` and `dabay6/tsproject-override-<i>` carrying `languageOptions.parserOptions.project`.
 
 - [ ] **Step 1: Write the failing preset tests**
 
@@ -249,9 +249,9 @@ import { withTypescript } from '@/typescript.ts';
 // (FIXTURES_ROOT / PKG_ROOT already defined at the top of this file)
 
 describe('withTypescript project overrides (#31)', () => {
-  test('testFiles.project emits an hsp/tsproject-tests block over the test globs', () => {
+  test('testFiles.project emits an dabay6/tsproject-tests block over the test globs', () => {
     const cfg = withTypescript({ testFiles: { project: 'tsconfig.spec.json' }, tsconfigRootDir: FIXTURES_ROOT });
-    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-tests' }) as {
+    const block = cfg.find((c) => { return c.name === 'dabay6/tsproject-tests' }) as {
       files?: string[];
       languageOptions?: { parserOptions?: { project?: string } };
     };
@@ -261,12 +261,12 @@ describe('withTypescript project overrides (#31)', () => {
     expect(block.files).toContain('**/*.test.*');
   });
 
-  test('each projectOverrides entry emits an hsp/tsproject-override-<i> block', () => {
+  test('each projectOverrides entry emits an dabay6/tsproject-override-<i> block', () => {
     const cfg = withTypescript({
       projectOverrides: [{ files: ['vite-plugins/**/*.ts'], project: 'tsconfig.node.json' }],
       tsconfigRootDir: FIXTURES_ROOT,
     });
-    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-override-0' }) as {
+    const block = cfg.find((c) => { return c.name === 'dabay6/tsproject-override-0' }) as {
       files?: string[];
       languageOptions?: { parserOptions?: { project?: string } };
     };
@@ -276,7 +276,7 @@ describe('withTypescript project overrides (#31)', () => {
     expect(block.languageOptions?.parserOptions?.project).toBe('tsconfig.node.json');
   });
 
-  test('override blocks come after the hsp/tests block and before hsp/overrides', () => {
+  test('override blocks come after the dabay6/tests block and before dabay6/overrides', () => {
     const cfg = withTypescript({
       overrides: { 'id-length': 'off' },
       projectOverrides: [{ files: ['x/**/*.ts'], project: 'tsconfig.x.json' }],
@@ -285,16 +285,16 @@ describe('withTypescript project overrides (#31)', () => {
     });
     const idx = (name: string) => { return cfg.findIndex((c) => { return c.name === name }) };
 
-    expect(idx('hsp/tests')).toBeLessThan(idx('hsp/tsproject-tests'));
-    expect(idx('hsp/tsproject-tests')).toBeLessThan(idx('hsp/tsproject-override-0'));
-    expect(idx('hsp/tsproject-override-0')).toBeLessThan(idx('hsp/overrides'));
+    expect(idx('dabay6/tests')).toBeLessThan(idx('dabay6/tsproject-tests'));
+    expect(idx('dabay6/tsproject-tests')).toBeLessThan(idx('dabay6/tsproject-override-0'));
+    expect(idx('dabay6/tsproject-override-0')).toBeLessThan(idx('dabay6/overrides'));
   });
 
   test('no override blocks when neither option is passed', () => {
     const cfg = withTypescript({ tsconfigRootDir: FIXTURES_ROOT });
 
-    expect(cfg.some((c) => { return c.name === 'hsp/tsproject-tests' })).toBe(false);
-    expect(cfg.some((c) => { return String(c.name).startsWith('hsp/tsproject-override') })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/tsproject-tests' })).toBe(false);
+    expect(cfg.some((c) => { return String(c.name).startsWith('dabay6/tsproject-override') })).toBe(false);
   });
 });
 ```
@@ -302,7 +302,7 @@ describe('withTypescript project overrides (#31)', () => {
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `npx vitest run __tests__/typescript-preset.test.ts`
-Expected: FAIL — the `hsp/tsproject-*` blocks don't exist yet.
+Expected: FAIL — the `dabay6/tsproject-*` blocks don't exist yet.
 
 - [ ] **Step 3: Extend the options type**
 
@@ -310,7 +310,7 @@ In `src/types/with-typescript-options.type.ts`, add `project?: string` to the `t
 
 ```ts
   /**
-   * Extend the shared test-file config block (`hsp/tests`): `globs` are extra
+   * Extend the shared test-file config block (`dabay6/tests`): `globs` are extra
    * test-file patterns appended to the defaults (see `TEST_GLOBS`: files under
    * a `__tests__` directory, `*.test.*`, and `*.e2e.*`); `off` is extra rule
    * names set to `'off'` in test files; `project` scopes a secondary
@@ -359,7 +359,7 @@ export const withTypescript = ({
           {
             files: testFileGlobs,
             languageOptions: { parserOptions: { project: testFiles.project, tsconfigRootDir } },
-            name: 'hsp/tsproject-tests',
+            name: 'dabay6/tsproject-tests',
           },
         ];
 
@@ -369,17 +369,17 @@ export const withTypescript = ({
     return {
       files: override.files,
       languageOptions: { parserOptions: { project: override.project, tsconfigRootDir } },
-      name: `hsp/tsproject-override-${index}`,
+      name: `dabay6/tsproject-override-${index}`,
     };
   });
 ```
 
-(c) In the `tsEslint.config(...)` return, spread the two arrays immediately AFTER the `hsp/tests` block and BEFORE the `noUnsafeOff` spread:
+(c) In the `tsEslint.config(...)` return, spread the two arrays immediately AFTER the `dabay6/tests` block and BEFORE the `noUnsafeOff` spread:
 
 ```ts
     {
       files: testFileGlobs,
-      name: 'hsp/tests',
+      name: 'dabay6/tests',
       rules: {
         // … unchanged …
       },
@@ -399,7 +399,7 @@ Expected: PASS (existing + 4 new cases).
 - [ ] **Step 6: Typecheck**
 
 Run: `npm run typecheck`
-Expected: clean. (If the flat-config block type rejects the `languageOptions.parserOptions` shape, mirror how the main `hsp/typescript` block types its `parserOptions` — the same `tsEslint.config(...)` call already accepts that shape.)
+Expected: clean. (If the flat-config block type rejects the `languageOptions.parserOptions` shape, mirror how the main `dabay6/typescript` block types its `parserOptions` — the same `tsEslint.config(...)` call already accepts that shape.)
 
 - [ ] **Step 7: Commit**
 
@@ -411,7 +411,7 @@ feat(config): add per-file-subset secondary tsconfig project overrides (#31)
 withTypescript now accepts testFiles.project (a secondary parserOptions
 .project scoped to the test globs) and projectOverrides (arbitrary
 { files, project } subsets). Emitted as extra flat-config blocks after
-hsp/tests; project paths resolve relative to tsconfigRootDir. Unblocks the
+dabay6/tests; project paths resolve relative to tsconfigRootDir. Unblocks the
 datastream vite-plugins → tsconfig.node.json and packages/types tests →
 tsconfig.spec.json cases.
 
@@ -435,13 +435,13 @@ Expected: all green (`build` before `lint`). If a self-lint error surfaces from 
 - [ ] **Step 2: Update the README**
 
 In `README.md`:
-- Add `hsp/no-namespace` to the custom-rules list/table (match the existing alphabetical format): "Forbid namespace imports (`import * as X`), except type-only `import type * as X`."
+- Add `dabay6/no-namespace` to the custom-rules list/table (match the existing alphabetical format): "Forbid namespace imports (`import * as X`), except type-only `import type * as X`."
 - Note that it replaces the stock `import-x/no-namespace` (if the README names that rule anywhere, update it).
 - In the `withTypescript` options documentation, document `testFiles.project` and `projectOverrides` with the `{ files, project }` shape and the tsconfigRootDir-relative resolution.
 
 - [ ] **Step 3: Write the migration note**
 
-Create `docs/migrations/2026-07-09-v4.1-config-tuning.md` (match the format of the existing note under `docs/migrations/` if present). Document: the v4.1.0 minor bump; #44 (the `import-x/no-namespace` → `hsp/no-namespace` swap and the new type-only exemption — consumers can drop `eslint-disable import-x/no-namespace` on `import type * as X`); #31 (`testFiles.project` + `projectOverrides` usage examples covering the vite-plugins and test-file cases). Reference issues #44 and #31.
+Create `docs/migrations/2026-07-09-v4.1-config-tuning.md` (match the format of the existing note under `docs/migrations/` if present). Document: the v4.1.0 minor bump; #44 (the `import-x/no-namespace` → `dabay6/no-namespace` swap and the new type-only exemption — consumers can drop `eslint-disable import-x/no-namespace` on `import type * as X`); #31 (`testFiles.project` + `projectOverrides` usage examples covering the vite-plugins and test-file cases). Reference issues #44 and #31.
 
 - [ ] **Step 4: Re-run the full gate**
 
@@ -453,7 +453,7 @@ Expected: all green.
 ```bash
 git add README.md docs/migrations/2026-07-09-v4.1-config-tuning.md
 git commit -F - <<'EOF'
-docs(config): document hsp/no-namespace and tsconfig project overrides (#44, #31)
+docs(config): document dabay6/no-namespace and tsconfig project overrides (#44, #31)
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
 EOF
@@ -468,7 +468,7 @@ EOF
 **1. Spec coverage:**
 - #44 custom rule + type-only exemption → Task 1 ✓ (rule, shared shape type, plugin registration, base wiring, base-test update).
 - #44 lands in `base.ts` at `warn`, replacing stock rule → Task 1 Steps 7–8 ✓.
-- #31 `testFiles.project` + `projectOverrides` → Task 2 ✓ (type extension, block emission, ordering: tests-project before overrides before `hsp/overrides`).
+- #31 `testFiles.project` + `projectOverrides` → Task 2 ✓ (type extension, block emission, ordering: tests-project before overrides before `dabay6/overrides`).
 - #31 both consumer shapes (vite-plugins non-test subset; test-file project) → Task 2 tests ✓.
 - Non-breaking / v4.1.0 / `feat(rules)`+`feat(config)` commits → Global Constraints + task commits ✓.
 - README + migration note → Task 3 ✓.
@@ -477,4 +477,4 @@ EOF
 
 **2. Placeholder scan:** No TBD/TODO/"handle edge cases". Every code step shows complete code. The one JSDoc-glob caveat (Task 2 Step 3 note) is an explicit instruction, not a placeholder. ✓
 
-**3. Type consistency:** `ImportDeclShape` defined in Task 1 Step 3, consumed in Step 4. Rule id `hsp/no-namespace` / message `noNamespace` consistent across rule, plugin registration, base wiring, and tests. Block names `hsp/tsproject-tests` / `hsp/tsproject-override-<i>` consistent between Task 2 wiring (Step 4) and tests (Step 1). Option names `testFiles.project` / `projectOverrides` consistent between the type (Step 3) and the destructure/wiring (Step 4). ✓
+**3. Type consistency:** `ImportDeclShape` defined in Task 1 Step 3, consumed in Step 4. Rule id `dabay6/no-namespace` / message `noNamespace` consistent across rule, plugin registration, base wiring, and tests. Block names `dabay6/tsproject-tests` / `dabay6/tsproject-override-<i>` consistent between Task 2 wiring (Step 4) and tests (Step 1). Option names `testFiles.project` / `projectOverrides` consistent between the type (Step 3) and the destructure/wiring (Step 4). ✓

@@ -9,13 +9,13 @@ import tseslint from 'typescript-eslint';
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 import { biomeCompat } from './biome-compat.ts';
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 
 /** Default single-character identifiers exempt from the `id-length` rule. */
 const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
 
 /**
- * Build the HSP base ESLint flat-config (eslint-recommended for JS, import,
+ * Build the dabay6 base ESLint flat-config (eslint-recommended for JS, import,
  * perfectionist, stylistic, unicorn). Import sorting is driven by the caller's
  * named groups and internal patterns.
  *
@@ -119,7 +119,7 @@ export const withBase = ({
 
       plugins: {
         '@stylistic': stylistic,
-        hsp: hspPlugin,
+        dabay6: dabay6Plugin,
         unicorn: pluginUnicorn,
       },
 
@@ -212,10 +212,10 @@ export const withBase = ({
           },
         ],
         curly: 'off',
+        'dabay6/no-namespace': 'warn',
         'default-case': 'off',
         'default-param-last': 'off',
         'for-direction': 'off',
-        'hsp/no-namespace': 'warn',
         'id-length': [
           'error',
           {
@@ -452,6 +452,6 @@ export const withBase = ({
     },
     ...(formatter === 'biome' ? biomeCompat : []),
     // Final block, appended strictly last so consumer overrides win (last-wins).
-    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
+    ...(overrides ? [{ name: 'dabay6/overrides', rules: overrides }] : [])
   );
 };
