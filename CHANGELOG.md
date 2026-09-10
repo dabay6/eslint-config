@@ -1,5 +1,13 @@
 # Changelog
 
+## [7.1.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.1.0...eslint-config-v7.1.1) (2026-09-10)
+
+
+### Bug Fixes
+
+* give SFCs an import resolver of their own ([bee4d4c](https://github.com/dabay6/eslint-config/commit/bee4d4cbc7948c7c604f76c2705950b721dd6753))
+* give SFCs an import resolver of their own ([12c33dc](https://github.com/dabay6/eslint-config/commit/12c33dc3d0744baf68e611fafa62a189a5d3a2ea))
+
 ## [7.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.0.2...eslint-config-v7.1.0) (2026-09-10)
 
 
