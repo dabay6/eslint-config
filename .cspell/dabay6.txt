@@ -1,9 +1,12 @@
 biomejs
-BrickLog
 bricklog
+BrickLog
 commitlint
 dabay
 dabay6
+generalises
+gnu
+lockfile
 noEmit
 npmrc
 oxlintrc
@@ -11,6 +14,9 @@ Pinia
 pinia
 Preact
 PRRT
+rescoped
+rolldown
+rollup
 tseslint
 tsup
 vite
