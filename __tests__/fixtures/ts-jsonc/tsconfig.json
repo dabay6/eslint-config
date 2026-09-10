@@ -1,0 +1,13 @@
+{
+  // A comment, which tsconfig.json permits and JSON.parse does not. The URL in the
+  // next line exists to defeat a naive `//`-stripping regex: any such regex that is
+  // not string-aware will cut https://example.com/x in half.
+  "compilerOptions": {
+    "strict": true,
+    /* Block comments are legal here too. */
+    "paths": {
+      "lib/*": ["src/lib/*"],
+      "docs/*": ["https://example.com/docs/*"],
+    },
+  },
+}
