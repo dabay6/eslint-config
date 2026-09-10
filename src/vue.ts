@@ -1,5 +1,6 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
 import vue from 'eslint-plugin-vue';
+import path from 'node:path';
 import tseslint, { parser as tsParser } from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 
@@ -34,6 +35,7 @@ export const withVue = ({
   allowSingleWordComponents = false,
   namedGroups = [],
   overrides,
+  tsconfigRootDir = process.cwd(),
   ...options
 }: WithVueOptions = {}): FlatConfig.ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
@@ -41,7 +43,7 @@ export const withVue = ({
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
-    ...withTypescript({ ...options, namedGroups: [...VUE_GROUPS, ...namedGroups] }),
+    ...withTypescript({ ...options, namedGroups: [...VUE_GROUPS, ...namedGroups], tsconfigRootDir }),
     ...vue.configs['flat/recommended'],
     {
       // This block looks redundant and is not. typescript-eslint's shared configs set
@@ -62,6 +64,24 @@ export const withVue = ({
         },
       },
       name: 'dabay6/vue-sfc-parser',
+      // withTypescript scopes its import-x resolver settings to `**/*.ts` and friends, so an
+      // SFC would otherwise get no resolver at all and fall back to plain Node resolution.
+      // That fails on everything an app actually imports -- a `@/…` tsconfig path alias, and a
+      // sibling `./thing.vue` -- and reports it as `import-x/no-unresolved`, which reads as
+      // "this import is wrong" when the import is fine and the resolver was never configured.
+      //
+      // `.vue` has to be in `extensions` as well as the settings being applied here: importing
+      // `@/components/app-input.vue` resolves only if the resolver is willing to consider that
+      // extension.
+      settings: {
+        'import-x/resolver': {
+          typescript: {
+            alwaysTryTypes: true,
+            extensions: ['.ts', '.tsx', '.d.ts', '.js', '.jsx', '.json', '.vue'],
+            project: path.join(tsconfigRootDir, 'tsconfig.json'),
+          },
+        },
+      },
     }
   );
 
