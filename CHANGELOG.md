@@ -1,5 +1,97 @@
 # Changelog
 
+## [7.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.0.2...eslint-config-v7.1.0) (2026-09-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* catch up to upstream 7.0.2
+* **rules:** add no-union-member-comment ([#73](https://github.com/dabay6/eslint-config/issues/73))
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/dabay6/eslint-config/issues/69))
+* **rules:** `no-inline-object-type` now reports object shapes nested inside type and interface bodies, and `one-type-per-type-file` now permits unlimited non-exported types per file.
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/dabay6/eslint-config/issues/45))
+* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23))
+* peer bumped to eslint >=10; eslint-plugin-import replaced by eslint-plugin-import-x (rules re-prefixed to import-x/*); eslint-plugin-jest-dom rules removed pending its eslint 10 release.
+* **config:** the hsp/jest-dom-tests-only config block is removed from withReact(); jest-dom rules are no longer enforced by this config.
+* **config:** all import/* rule names are now import-x/* in the emitted config; consumers overriding those rules must update their rule names accordingly.
+* **deps:** drop eslint 9 support; peer is now >=10 <11. eslint-plugin-import migrated to eslint-plugin-import-x (import-x/ prefix). eslint-plugin-jest-dom removed; hsp/jest-dom-tests-only config block dropped.
+
+### Features
+
+* add a withVue preset ([831d82b](https://github.com/dabay6/eslint-config/commit/831d82b2cf424543c64c9fd5ec5b3e9f3b7868e2))
+* add biome-compat preset and formatter option (closes [#12](https://github.com/dabay6/eslint-config/issues/12)) ([363dbfa](https://github.com/dabay6/eslint-config/commit/363dbfa69d55383a1aef3833d2598c2e89e11733))
+* add descriptive-generic-name rule (closes [#6](https://github.com/dabay6/eslint-config/issues/6)) ([545e63a](https://github.com/dabay6/eslint-config/commit/545e63ae332f26204dc1005c28af369e0efc43c7))
+* add hsp/no-namespace and tsconfig project overrides ([#44](https://github.com/dabay6/eslint-config/issues/44), [#31](https://github.com/dabay6/eslint-config/issues/31)) ([#47](https://github.com/dabay6/eslint-config/issues/47)) ([56c8cf5](https://github.com/dabay6/eslint-config/commit/56c8cf53e2c7669cab73d4d0ec7e831c229c854e))
+* add the five deferred type-hygiene rules ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([8e73c6f](https://github.com/dabay6/eslint-config/commit/8e73c6f2101941b66c2f892b6fa1fc3b73abfd85))
+* add withHtml preset for htmx/HTML linting ([#62](https://github.com/dabay6/eslint-config/issues/62)) ([d6122a1](https://github.com/dabay6/eslint-config/commit/d6122a1b739bfb83225c005f92612efd42c7ec72))
+* add withWorkspace monorepo boundary factory ([#37](https://github.com/dabay6/eslint-config/issues/37)) ([#49](https://github.com/dabay6/eslint-config/issues/49)) ([3abd4ab](https://github.com/dabay6/eslint-config/commit/3abd4ab8f61d68f55c50ebff76953f5b01962ec7))
+* assemble the plugin (rules + config-preset getters + factories) ([007f6d2](https://github.com/dabay6/eslint-config/commit/007f6d220a3be8a3d1570f6a11b6ad1bb1e4415c))
+* catch up to upstream 7.0.2 ([96791a1](https://github.com/dabay6/eslint-config/commit/96791a133f45930b55861dfe54b50966219b953e))
+* **config:** add biomeCompat rule list and off-block ([5612e50](https://github.com/dabay6/eslint-config/commit/5612e5036819e82926b59d269682d8cc32b079f6))
+* **config:** add formatter:'biome' option to withBase ([32e3ba1](https://github.com/dabay6/eslint-config/commit/32e3ba1f70f666cf174cd6749453448d033266bb))
+* **config:** architectural boundaries — withArchitecture + withModularity (Phase 1) ([#40](https://github.com/dabay6/eslint-config/issues/40)) ([cf4b986](https://github.com/dabay6/eslint-config/commit/cf4b986ad8f35a43e5e22a027ae1996a29a0768f))
+* **config:** drop eslint-plugin-jest-dom (no eslint 10 support) ([0eb617e](https://github.com/dabay6/eslint-config/commit/0eb617e0617393def5cecb95d98b1f93a36d88db))
+* **config:** enforce tier-1 stock convention rules ([#35](https://github.com/dabay6/eslint-config/issues/35)) ([5d86872](https://github.com/dabay6/eslint-config/commit/5d86872e773efe05db36a0843ded84f55ef8afd2))
+* **config:** export biomeCompat and expose configs.biomeCompat ([1cf2346](https://github.com/dabay6/eslint-config/commit/1cf2346e1cec2a75a0f5d589d7a3d5d9e67a61e3))
+* **config:** framework presets — withInk + withPreact (shared jsx-rules) ([#41](https://github.com/dabay6/eslint-config/issues/41)) ([e8db0a5](https://github.com/dabay6/eslint-config/commit/e8db0a53b39fee880962a37803847c1d358d1fa9))
+* **config:** migrate eslint-plugin-import to eslint-plugin-import-x ([38d7cb6](https://github.com/dabay6/eslint-config/commit/38d7cb629fce530a7b0163a28c9acb1469a74472))
+* **config:** per-consumer configurability — implement [#11](https://github.com/dabay6/eslint-config/issues/11) design ([#27](https://github.com/dabay6/eslint-config/issues/27)) ([5f7d860](https://github.com/dabay6/eslint-config/commit/5f7d860f76df8fd6bb79e57a20949820eb96a0e7))
+* **config:** thread formatter option through withTypescript and withReact ([ea9693a](https://github.com/dabay6/eslint-config/commit/ea9693aa1fe0709aa20a6898d03c65770e682632))
+* **config:** wire descriptive-generic-name into withTypescript at error ([bf065b6](https://github.com/dabay6/eslint-config/commit/bf065b6f5c286cf70902459b381c99e4ea74a27d))
+* **config:** wire the five deferred rules at error ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([d8f7eb4](https://github.com/dabay6/eslint-config/commit/d8f7eb40bb99435e52346febd2eee7016f2fd951))
+* **config:** withBase with caller-configurable import groups ([f1875c7](https://github.com/dabay6/eslint-config/commit/f1875c757be5ecc27b4d3c3293873255f52802dd))
+* **config:** withReact (+ componentLibrary) and withTailwind ([c4b3657](https://github.com/dabay6/eslint-config/commit/c4b3657e64d74c8ad3f6d8da2665c33bb59e6ddb))
+* **config:** withTypescript wires the hsp rules at error ([7d69960](https://github.com/dabay6/eslint-config/commit/7d69960e4c8f7d9f17cc8ffca52cf61d75d5fa4f))
+* **deps:** move to eslint 10 and bump plugins ([ada546a](https://github.com/dabay6/eslint-config/commit/ada546a6e264ac0957967fa536feabe814edee9f))
+* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23)) ([95f4e15](https://github.com/dabay6/eslint-config/commit/95f4e150e854bb4cec76f95b4d437d597fca81a2))
+* port eslint-config to dabay6, and add a withVue preset ([3a83dc3](https://github.com/dabay6/eslint-config/commit/3a83dc362dfcc51150892058b16b825800b7f50a))
+* rebrand to @dabay6/eslint-config ([3cfd3d7](https://github.com/dabay6/eslint-config/commit/3cfd3d78198c7e09afb302da98bc93511fe95230))
+* rule-coverage audit rules — require-jsdoc, naming-convention, +5 custom rules (v4) ([#45](https://github.com/dabay6/eslint-config/issues/45)) ([e41b1ce](https://github.com/dabay6/eslint-config/commit/e41b1ceb910ce57b98a535a2ecccb2683b7614f4))
+* **rules:** add descriptive-generic-name detection ([1284048](https://github.com/dabay6/eslint-config/commit/1284048a6913ced76d5946d25f4410f669643643))
+* **rules:** add dts-in-typings ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([a6c5d2e](https://github.com/dabay6/eslint-config/commit/a6c5d2e704f678888ab996e7b6929efbedaefe5d))
+* **rules:** add named-hook-return-type ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([bee3381](https://github.com/dabay6/eslint-config/commit/bee33812d47a3fa318a175308c5802d087870eb5))
+* **rules:** add no-jsx-ternary ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([e4e11df](https://github.com/dabay6/eslint-config/commit/e4e11df64a37b42163d4671b28581c1fe135d656))
+* **rules:** add no-type-suffix-in-name ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([5876dc6](https://github.com/dabay6/eslint-config/commit/5876dc660eea533675fde8424a472e14a10ecb6e))
+* **rules:** add no-union-member-comment ([#73](https://github.com/dabay6/eslint-config/issues/73)) ([c56c5fc](https://github.com/dabay6/eslint-config/commit/c56c5fc905873b4ff6bf70171462465cc3dc86a3))
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/dabay6/eslint-config/issues/69)) ([e3d82df](https://github.com/dabay6/eslint-config/commit/e3d82dfc8864c9ef3c49043a3a7407a6eb0a73de))
+* **rules:** add rename suggestions to descriptive-generic-name ([35900c4](https://github.com/dabay6/eslint-config/commit/35900c4cada644ad7a576bf84a8f21d309a32b68))
+* **rules:** add schema-one-per-file ([#2](https://github.com/dabay6/eslint-config/issues/2)) ([2afa64a](https://github.com/dabay6/eslint-config/commit/2afa64a96c9ca9d9434e83e7b40545319bd3d6e8))
+* **rules:** flag and autofix nested inline object types ([#67](https://github.com/dabay6/eslint-config/issues/67)) ([bca36ef](https://github.com/dabay6/eslint-config/commit/bca36ef4a00a08a18b1d83006587e99762ceeba9))
+* **rules:** port the three HSP type-hygiene rules to TypeScript ([7397cfe](https://github.com/dabay6/eslint-config/commit/7397cfe595926a69734b1fffb1ebe038ec0faa42))
+* upgrade to eslint 10 ([998bae8](https://github.com/dabay6/eslint-config/commit/998bae868c006bd1d0a8bb89e3c6267bf71ac2df))
+* withWorkspace tsconfigPath + wider deep-import globs ([#37](https://github.com/dabay6/eslint-config/issues/37)) ([#51](https://github.com/dabay6/eslint-config/issues/51)) ([6ad3699](https://github.com/dabay6/eslint-config/commit/6ad3699f7a079fc81e980ede73ebc4159843191d))
+* Zod schema rules + opt-in eslint-plugin-zod adoption ([#53](https://github.com/dabay6/eslint-config/issues/53)) ([310796a](https://github.com/dabay6/eslint-config/commit/310796a49e49b851c9e920da90cdbd2ce942e090))
+
+
+### Bug Fixes
+
+* **biome-compat:** return a fresh array from configs.biomeCompat getter (copilot: PRRT_kwDOTJtZQM6OBoOF) ([ad0f928](https://github.com/dabay6/eslint-config/commit/ad0f92822b000a4f07a6216ab29305e8a7b47336))
+* **ci:** repair the two failures the upstream merge exposed ([31aa353](https://github.com/dabay6/eslint-config/commit/31aa353aec51f3e4f7108818e4d136044e904d24))
+* **commitlint:** strip breaking-change marker in header-length rule ([d78421f](https://github.com/dabay6/eslint-config/commit/d78421f85e3ea997fad4ebc5e42fc21b8385d947))
+* **config:** anchor exact tsconfig path aliases as internal ([#81](https://github.com/dabay6/eslint-config/issues/81)) ([79fad95](https://github.com/dabay6/eslint-config/commit/79fad9599b33357acdba9ed3d81b8cdbea9d7723))
+* **config:** scope the type-aware TS config to TS files ([d4bd204](https://github.com/dabay6/eslint-config/commit/d4bd204767f9a231a757cbf81a73dd8e020f8119))
+* **config:** scope the type-aware TS config to TS files ([4f764b9](https://github.com/dabay6/eslint-config/commit/4f764b9203155cd08df3ac800014fabe6c69951b))
+* **config:** sort biome-compat imports, exports, and object keys per perfectionist ([48c7108](https://github.com/dabay6/eslint-config/commit/48c7108583ed0eb6cb0cc6d8630daf81940169a1))
+* **config:** use named import for import-x flatConfigs to clear lint warnings ([123df48](https://github.com/dabay6/eslint-config/commit/123df48ea35bb332671c911f8df29bcd13f02b82))
+* give withVue an explicit return type so the built types resolve ([4c74270](https://github.com/dabay6/eslint-config/commit/4c74270b3f7261f138c2e91949939e2cbc7757f7))
+* harden ci gate + resolve named-as-default-member warnings ([b1c8acf](https://github.com/dabay6/eslint-config/commit/b1c8acffb8b9394b9b08a8d5795ff62b7161e540))
+* **package:** raise node engines floor to match cspell deps ([78827e5](https://github.com/dabay6/eslint-config/commit/78827e5b051b4af6086df7c11e0fc71e86cac3c4))
+* read tsconfig.json as JSONC, not strict JSON ([ea5bb89](https://github.com/dabay6/eslint-config/commit/ea5bb891e8850fa96fbe8c08b30b49628ea3af75))
+* read tsconfig.json as JSONC, not strict JSON ([c1019aa](https://github.com/dabay6/eslint-config/commit/c1019aabbd2f7094f0e03dcd7055b14229aede04))
+* repair the two lint failures the namespace rename caused ([a8f3c57](https://github.com/dabay6/eslint-config/commit/a8f3c57b0369ca84913d7a10123dc973dda01388))
+* **rules:** address Copilot review — report node, message wording, spec status ([2a14492](https://github.com/dabay6/eslint-config/commit/2a1449246ab9538e6f6d8fecee8cd823f0aa40dc))
+* **rules:** give descriptive-generic-name a clear error on invalid pattern option ([1a0727f](https://github.com/dabay6/eslint-config/commit/1a0727f89895ea862aa7316cbcc405f1105b2a1d))
+* **rules:** guard suggestName against non-conforming and no-op suggestions ([fb59058](https://github.com/dabay6/eslint-config/commit/fb5905826a79d729673af8730d8e0e060f5b335b))
+* **rules:** require-jsdoc sees JSDoc past disable comments + exempts constructors ([#25](https://github.com/dabay6/eslint-config/issues/25)) ([e81b8a6](https://github.com/dabay6/eslint-config/commit/e81b8a675088392f5fd68a43977944e616215e3b))
+* **rules:** resolve TypeScript and lint errors in descriptive-generic-name ([2a7f443](https://github.com/dabay6/eslint-config/commit/2a7f443f7476978b76388bba51462b6c325d2798))
+* **rules:** treat .d.mts and .d.cts as declaration files ([#65](https://github.com/dabay6/eslint-config/issues/65)) ([0c91ae0](https://github.com/dabay6/eslint-config/commit/0c91ae0c7f87b2eb15f9d6f0577cf2a049b40207))
+* **types:** annotate the published config return types ([#78](https://github.com/dabay6/eslint-config/issues/78)) ([8c85334](https://github.com/dabay6/eslint-config/commit/8c85334f9fdac70c99fddb1c480763982ae2a45f))
+
+
+### Miscellaneous Chores
+
+* release as 7.1.0, not 8.0.0 ([c50394c](https://github.com/dabay6/eslint-config/commit/c50394cb7ebea49876d67fe2e795bd1f109b6c9a))
+
 ## [7.0.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.0.1...eslint-config-v7.0.2) (2026-09-09)
 
 
