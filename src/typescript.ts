@@ -1,6 +1,7 @@
 import tsParser from '@typescript-eslint/parser';
 import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import globals from 'globals';
+import { parse as parseJsonc } from 'jsonc-parser';
 import fs from 'node:fs';
 import path from 'node:path';
 import tsEslint, { type ConfigArray, configs as tsEslintConfigs } from 'typescript-eslint';
@@ -92,8 +93,17 @@ export const withTypescript = ({
   });
 
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
-  // read tsconfig to get path aliases
-  const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
+  // Read tsconfig to get path aliases. Parsed as JSONC, not JSON: `tsconfig.json` is JSONC by
+  // specification -- TypeScript's own loader accepts `//` and `/* */` comments and trailing
+  // commas -- and real tsconfigs use them, frequently to record why an option is set the way it
+  // is. `JSON.parse` throws on the first comment, and because this runs while the flat config is
+  // being constructed, the failure surfaces as `SyntaxError: Expected double-quoted property
+  // name in JSON` with a byte offset and no filename, which reads like a broken eslint config
+  // rather than an unparsed tsconfig.
+  //
+  // Stripping comments with a regex is not a substitute: a `//` inside a string value (a URL in
+  // `paths`, or in a comment this parser must skip correctly) would be mangled by one.
+  const tsconfig = parseJsonc(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
   // map path aliases to internalPattern regexes (anchored exact-match for a literal
   // key, prefix-match for a glob key)
   const aliases = Object.keys(tsconfig.compilerOptions?.paths ?? {}).map((alias) => {

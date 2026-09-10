@@ -6,6 +6,7 @@ dabay
 dabay6
 generalises
 gnu
+jsonc
 lockfile
 noEmit
 npmrc
@@ -17,6 +18,7 @@ PRRT
 rescoped
 rolldown
 rollup
+tsconfig
 tseslint
 tsup
 vite
