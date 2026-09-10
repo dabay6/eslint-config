@@ -4,5 +4,11 @@ import type { VarDeclarator } from './var-declarator.type.ts';
 export type VarDeclNode = {
   declarations?: VarDeclarator[];
   kind?: string;
-  parent?: { parent?: { type?: string }; type?: string };
+  parent?: Parent;
 };
+
+/** The grandparent node: only its kind is needed. */
+type GrandparentNode = { type?: string };
+
+/** Shape of `parent` in {@link VarDeclNode}. */
+type Parent = { parent?: GrandparentNode; type?: string };

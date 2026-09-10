@@ -1,4 +1,4 @@
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithInkOptions } from './types/with-ink-options.type.ts';
@@ -21,7 +21,7 @@ const INK_GROUPS: NamedImportGroup[] = [
  * @param options - The same options as {@link withTypescript}.
  * @returns A typescript-eslint flat-config array.
  */
-export const withInk = ({ namedGroups = [], overrides, ...options }: WithInkOptions = {}) => {
+export const withInk = ({ namedGroups = [], overrides, ...options }: WithInkOptions = {}): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.

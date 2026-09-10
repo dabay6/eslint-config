@@ -1,5 +1,6 @@
 import type { Rule } from 'eslint';
 
+import { isDeclarationFile } from './declaration-file.ts';
 import {
   hasJsDoc,
   isDocumentableDeclaration,
@@ -24,7 +25,7 @@ const rule: Rule.RuleModule = {
   create(context) {
     // Ambient declaration files carry vendor/global type shims we don't own; do not
     // require JSDoc there (consistent with no-type-outside-type-file / no-inline-object-type).
-    if (context.filename.endsWith('.d.ts')) {
+    if (isDeclarationFile(context.filename)) {
       return {};
     }
 

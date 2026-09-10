@@ -1,7 +1,8 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
+import pluginJestDom from 'eslint-plugin-jest-dom';
 import { reactRefresh } from 'eslint-plugin-react-refresh';
 import pluginTestingLibrary from 'eslint-plugin-testing-library';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithReactOptions } from './types/with-react-options.type.ts';
@@ -28,13 +29,18 @@ export const withReact = ({
   namedGroups = [],
   overrides,
   ...options
-}: WithReactOptions = {}) => {
+}: WithReactOptions = {}): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
     ...withTypescript({ ...options, namedGroups: [...REACT_GROUPS, ...namedGroups] }),
+    {
+      ...(pluginJestDom.configs['flat/recommended'] as FlatConfig.Config),
+      files: TEST_GLOBS,
+      name: 'dabay6/jest-dom-tests-only',
+    },
     {
       ...(pluginTestingLibrary.configs['flat/dom'] as FlatConfig.Config),
       files: TEST_GLOBS,

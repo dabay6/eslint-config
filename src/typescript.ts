@@ -3,7 +3,7 @@ import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import globals from 'globals';
 import fs from 'node:fs';
 import path from 'node:path';
-import tsEslint, { configs as tsEslintConfigs } from 'typescript-eslint';
+import tsEslint, { type ConfigArray, configs as tsEslintConfigs } from 'typescript-eslint';
 
 import type { TsProjectBlock } from './types/ts-project-block.type.ts';
 import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
@@ -28,6 +28,19 @@ const noUnsafeOff = tsEslint.config({
 });
 
 /**
+ * Escape the regular-expression metacharacters in `literal` so it matches itself.
+ *
+ * `internalPattern` entries are regular expressions, but a tsconfig `paths` key is a
+ * literal specifier: the `.` in `index.js` must match a dot, not any character.
+ *
+ * @param literal - Text to match literally.
+ * @returns `literal` with every metacharacter backslash-escaped.
+ */
+const escapeRegExp = (literal: string): string => {
+  return literal.replace(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
+};
+
+/**
  * Build the dabay6 TypeScript ESLint flat-config: the base config plus
  * typescript-eslint (recommended + strict/stylistic type-checked), the import
  * resolver settings, and the dabay6 custom rules at error (off in test files).
@@ -39,6 +52,7 @@ const noUnsafeOff = tsEslint.config({
 export const withTypescript = ({
   formatter,
   idLength,
+  importPaths,
   internalPatterns = [],
   namedGroups = [],
   overrides,
@@ -46,7 +60,7 @@ export const withTypescript = ({
   testFiles,
   tsconfigRootDir = process.cwd(),
   unsafe = true,
-}: WithTypescriptOptions = {}) => {
+}: WithTypescriptOptions = {}): ConfigArray => {
   const testFileGlobs = [...TEST_GLOBS, ...(testFiles?.globs ?? [])];
   const testFileOff = Object.fromEntries(
     (testFiles?.off ?? []).map((rule) => {
@@ -80,9 +94,13 @@ export const withTypescript = ({
   const tsConfigFilePath = path.join(tsconfigRootDir, 'tsconfig.json');
   // read tsconfig to get path aliases
   const tsconfig = JSON.parse(fs.readFileSync(tsConfigFilePath, 'utf-8')) as TsconfigShape;
-  // map path aliases to glob patterns
+  // map path aliases to internalPattern regexes (anchored exact-match for a literal
+  // key, prefix-match for a glob key)
   const aliases = Object.keys(tsconfig.compilerOptions?.paths ?? {}).map((alias) => {
-    return `^${alias.replace('*', '')}.+`;
+    // A glob key stands in for whatever follows it, so it keeps the `.+` suffix. An
+    // exact key names one specifier and must be anchored instead: `^index.js.+` demands
+    // a character after `index.js` and so never matches the very import it declares.
+    return alias.includes('*') ? `^${escapeRegExp(alias.replace('*', ''))}.+` : `^${escapeRegExp(alias)}$`;
   });
   // get all folders in src to add as internal patterns (guard: missing dir returns [])
   let folders: string[] = [];
@@ -104,8 +122,10 @@ export const withTypescript = ({
     ...withBase({
       formatter,
       idLength,
+      importPaths,
       internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'],
       namedGroups,
+      tsconfigRootDir,
     }),
   ];
 
@@ -216,6 +236,7 @@ export const withTypescript = ({
         'dabay6/no-schema-outside-schema-file': 'error',
         'dabay6/no-type-outside-type-file': 'error',
         'dabay6/no-type-suffix-in-name': 'error',
+        'dabay6/no-union-member-comment': 'error',
         'dabay6/one-type-per-type-file': 'error',
         'dabay6/require-jsdoc-internal': 'warn',
         'dabay6/require-jsdoc-public': 'error',
@@ -245,6 +266,7 @@ export const withTypescript = ({
         'dabay6/no-inline-object-type': 'off',
         'dabay6/no-schema-outside-schema-file': 'off',
         'dabay6/no-type-outside-type-file': 'off',
+        'dabay6/no-union-member-comment': 'off',
         'dabay6/require-jsdoc-internal': 'off',
         'dabay6/require-jsdoc-public': 'off',
         'id-length': 'off',

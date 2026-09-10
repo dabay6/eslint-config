@@ -9,6 +9,7 @@ import { expectFinalOverridesBlock, expectFormatterStylisticOff } from './test-u
 
 const ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 const SCRIPTS_ROOT = fileURLToPath(new URL('./fixtures/ts-scripts', import.meta.url));
+const EXACT_ALIAS_ROOT = fileURLToPath(new URL('./fixtures/ts-exact-alias', import.meta.url));
 
 describe('withTypescript', () => {
   test('wires the three dabay6 rules at error in a base (non-test) block', () => {
@@ -148,5 +149,45 @@ describe('withTypescript', () => {
     const testsBlock = cfg.find((c) => { return c.name === 'dabay6/tests' });
 
     expect(testsBlock!.files).toEqual(['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}']);
+  });
+});
+
+describe('withTypescript internalPattern derivation from tsconfig paths', () => {
+  /** Derived `internalPattern` list for the tsconfig at `root`. */
+  const patternsFor = (root: string) => {
+    const cfg = withTypescript({ tsconfigRootDir: root });
+    const block = cfg.find((c) => { return c.rules?.['perfectionist/sort-imports'] });
+    const [, options] = block!.rules!['perfectionist/sort-imports'] as [string, { internalPattern: string[] }];
+
+    return options.internalPattern;
+  };
+
+  /** True when at least one derived pattern classifies `specifier` as internal. */
+  const matchesInternal = (root: string, specifier: string) => {
+    return patternsFor(root).some((pattern) => { return new RegExp(pattern).test(specifier) });
+  };
+
+  test('an exact (non-glob) paths key matches its own specifier', () => {
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'index.js')).toBe(true);
+  });
+
+  test('a glob paths key still matches a specifier beneath it', () => {
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'lib/foo.js')).toBe(true);
+    expect(matchesInternal(EXACT_ALIAS_ROOT, '@scope/core/lib/foo.js')).toBe(true);
+  });
+
+  test('a glob paths key does not match its own bare prefix', () => {
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'lib/')).toBe(false);
+  });
+
+  test('dots in a paths key are escaped, not treated as any-character', () => {
+    // Over-matching guard: an unescaped `.` in `^index.js.+` swallows these.
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'indexXjsY')).toBe(false);
+    // Anchoring alone is not enough — `^index.js$` would still match this.
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'indexXjs')).toBe(false);
+  });
+
+  test('an unrelated external specifier is not classified internal', () => {
+    expect(matchesInternal(EXACT_ALIAS_ROOT, 'vitest')).toBe(false);
   });
 });

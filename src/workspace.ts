@@ -1,5 +1,5 @@
 import path from 'node:path';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { PackageSpec } from './types/package-spec.type.ts';
 import type { WithWorkspaceOptions } from './types/with-workspace-options.type.ts';
@@ -142,7 +142,7 @@ export const withWorkspace = ({
   rootDir,
   scope,
   tsconfigPath,
-}: WithWorkspaceOptions) => {
+}: WithWorkspaceOptions): ConfigArray => {
   const emitPublicApi = publicApiImports ?? Boolean(scope);
 
   if (emitPublicApi && scope == null) {

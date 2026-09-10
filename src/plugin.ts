@@ -13,7 +13,9 @@ import noRelativeParentImport from './rules/no-relative-parent-import.ts';
 import noSchemaOutsideSchemaFile from './rules/no-schema-outside-schema-file.ts';
 import noTypeOutsideTypeFile from './rules/no-type-outside-type-file.ts';
 import noTypeSuffixInName from './rules/no-type-suffix-in-name.ts';
+import noUnionMemberComment from './rules/no-union-member-comment.ts';
 import oneTypePerTypeFile from './rules/one-type-per-type-file.ts';
+import preferRelativeImport from './rules/prefer-relative-import.ts';
 import propsNameSuffix from './rules/props-name-suffix.ts';
 import requireJsdocInternal from './rules/require-jsdoc-internal.ts';
 import requireJsdocPublic from './rules/require-jsdoc-public.ts';
@@ -38,7 +40,9 @@ export const dabay6Plugin: ESLint.Plugin = {
     'no-schema-outside-schema-file': noSchemaOutsideSchemaFile,
     'no-type-outside-type-file': noTypeOutsideTypeFile,
     'no-type-suffix-in-name': noTypeSuffixInName,
+    'no-union-member-comment': noUnionMemberComment,
     'one-type-per-type-file': oneTypePerTypeFile,
+    'prefer-relative-import': preferRelativeImport,
     'props-name-suffix': propsNameSuffix,
     'require-jsdoc-internal': requireJsdocInternal,
     'require-jsdoc-public': requireJsdocPublic,

@@ -1,0 +1,5 @@
+{
+  "name": "relative-import-fixture",
+  "type": "module",
+  "imports": { "#src/*": "./src/*" }
+}

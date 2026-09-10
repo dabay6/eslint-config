@@ -1,18 +1,60 @@
 # Changelog
 
-## [4.6.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.5.0...eslint-config-v4.6.0) (2026-09-10)
-
-
-### Features
-
-* add a withVue preset ([831d82b](https://github.com/dabay6/eslint-config/commit/831d82b2cf424543c64c9fd5ec5b3e9f3b7868e2))
-* port eslint-config to dabay6, and add a withVue preset ([3a83dc3](https://github.com/dabay6/eslint-config/commit/3a83dc362dfcc51150892058b16b825800b7f50a))
-* rebrand to @dabay6/eslint-config ([3cfd3d7](https://github.com/dabay6/eslint-config/commit/3cfd3d78198c7e09afb302da98bc93511fe95230))
+## [7.0.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.0.1...eslint-config-v7.0.2) (2026-09-09)
 
 
 ### Bug Fixes
 
-* repair the two lint failures the namespace rename caused ([a8f3c57](https://github.com/dabay6/eslint-config/commit/a8f3c57b0369ca84913d7a10123dc973dda01388))
+* **config:** anchor exact tsconfig path aliases as internal ([#81](https://github.com/dabay6/eslint-config/issues/81)) ([79fad95](https://github.com/dabay6/eslint-config/commit/79fad9599b33357acdba9ed3d81b8cdbea9d7723))
+
+## [7.0.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.0.0...eslint-config-v7.0.1) (2026-09-01)
+
+
+### Bug Fixes
+
+* **types:** annotate the published config return types ([#78](https://github.com/dabay6/eslint-config/issues/78)) ([8c85334](https://github.com/dabay6/eslint-config/commit/8c85334f9fdac70c99fddb1c480763982ae2a45f))
+
+## [7.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v6.0.0...eslint-config-v7.0.0) (2026-08-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rules:** add no-union-member-comment ([#73](https://github.com/dabay6/eslint-config/issues/73))
+* **config:** restore eslint-plugin-jest-dom ([#72](https://github.com/dabay6/eslint-config/issues/72))
+
+### Features
+
+* **rules:** add no-union-member-comment ([#73](https://github.com/dabay6/eslint-config/issues/73)) ([c56c5fc](https://github.com/dabay6/eslint-config/commit/c56c5fc905873b4ff6bf70171462465cc3dc86a3))
+* **config:** restore eslint-plugin-jest-dom ([#72](https://github.com/dabay6/eslint-config/issues/72)) ([00ab8d0](https://github.com/dabay6/eslint-config/commit/00ab8d0eae63698e45b6d39b4393fe5af51109ef))
+
+## [6.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v5.0.0...eslint-config-v6.0.0) (2026-08-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/dabay6/eslint-config/issues/69))
+
+### Features
+
+* **rules:** add prefer-relative-import and scope import-shape rules ([#69](https://github.com/dabay6/eslint-config/issues/69)) ([e3d82df](https://github.com/dabay6/eslint-config/commit/e3d82dfc8864c9ef3c49043a3a7407a6eb0a73de))
+
+## [5.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.5.1...eslint-config-v5.0.0) (2026-08-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **rules:** `no-inline-object-type` now reports object shapes nested inside type and interface bodies, and `one-type-per-type-file` now permits unlimited non-exported types per file.
+
+### Features
+
+* **rules:** flag and autofix nested inline object types ([#67](https://github.com/dabay6/eslint-config/issues/67)) ([bca36ef](https://github.com/dabay6/eslint-config/commit/bca36ef4a00a08a18b1d83006587e99762ceeba9))
+
+## [4.5.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.5.0...eslint-config-v4.5.1) (2026-08-17)
+
+
+### Bug Fixes
+
+* **rules:** treat .d.mts and .d.cts as declaration files ([#65](https://github.com/dabay6/eslint-config/issues/65)) ([0c91ae0](https://github.com/dabay6/eslint-config/commit/0c91ae0c7f87b2eb15f9d6f0577cf2a049b40207))
 
 ## [4.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.4.0...eslint-config-v4.5.0) (2026-07-20)
 

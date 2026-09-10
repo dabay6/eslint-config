@@ -1,3 +1,5 @@
+import type { ConfigArray } from 'typescript-eslint';
+
 import type { LayerSpec } from './types/layer-spec.type.ts';
 import type { WithArchitectureOptions } from './types/with-architecture-options.type.ts';
 
@@ -125,7 +127,7 @@ export const withArchitecture = ({
   layers = DABAY6_ARCHITECTURE_LAYERS,
   rootDir,
   src = 'src',
-}: WithArchitectureOptions) => {
+}: WithArchitectureOptions): ConfigArray => {
   const { elements, rules } = buildGraph(layers, src);
 
   return boundariesBlock({ elements, ignore, name: 'dabay6/architecture', rootDir, rules });
