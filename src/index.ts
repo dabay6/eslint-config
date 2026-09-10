@@ -34,9 +34,11 @@ export type { WithModularityOptions } from './types/with-modularity-options.type
 export type { WithPreactOptions } from './types/with-preact-options.type.ts';
 export type { WithReactOptions } from './types/with-react-options.type.ts';
 export type { WithTypescriptOptions } from './types/with-typescript-options.type.ts';
+export type { WithVueOptions } from './types/with-vue-options.type.ts';
 export type { WithWorkspaceOptions } from './types/with-workspace-options.type.ts';
 export type { WithZodOptions } from './types/with-zod-options.type.ts';
 export { withTypescript } from './typescript.ts';
+export { withVue } from './vue.ts';
 export { withWorkspace } from './workspace.ts';
 export { withZod } from './zod.ts';
 
