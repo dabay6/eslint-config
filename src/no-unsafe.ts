@@ -1,4 +1,4 @@
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 /**
  * The `@typescript-eslint/no-unsafe-*` rule family (single source of truth,
@@ -21,7 +21,7 @@ export const NO_UNSAFE_RULES = [
  * Used internally by {@link disableUnsafe} and by the `configs.disableUnsafe`
  * plugin getter.
  */
-export const createDisableUnsafe = () => {
+export const createDisableUnsafe = (): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
@@ -43,4 +43,4 @@ export const createDisableUnsafe = () => {
  *
  *   export default [...dabay6.configs.typescript, ...dabay6.configs.disableUnsafe];
  */
-export const disableUnsafe = createDisableUnsafe();
+export const disableUnsafe: ConfigArray = createDisableUnsafe();

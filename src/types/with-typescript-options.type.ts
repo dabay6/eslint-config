@@ -1,6 +1,6 @@
 import type { WithBaseOptions } from './with-base-options.type.ts';
 
-/** Options for {@link withTypescript}. Extends {@link WithBaseOptions} with the tsconfig root. */
+/** Options for {@link withTypescript}. Extends {@link WithBaseOptions} with TS-only knobs. */
 export type WithTypescriptOptions = WithBaseOptions & {
   /**
    * Scope a secondary `parserOptions.project` to arbitrary file subsets — e.g.
@@ -11,7 +11,7 @@ export type WithTypescriptOptions = WithBaseOptions & {
    * matches `.js`/`.mjs` sets `parserOptions.project` on them without the
    * type-aware parser, so the project is effectively ignored there).
    */
-  projectOverrides?: { files: string[]; project: string }[];
+  projectOverrides?: ProjectOverride[];
   /**
    * Extend the shared test-file config block (`dabay6/tests`): `globs` are extra
    * test-file patterns appended to the defaults (see `TEST_GLOBS`: files under
@@ -19,9 +19,7 @@ export type WithTypescriptOptions = WithBaseOptions & {
    * names set to `'off'` in test files; `project` scopes a secondary
    * `parserOptions.project` (relative to `tsconfigRootDir`) to the test files.
    */
-  testFiles?: { globs?: string[]; off?: string[]; project?: string };
-  /** Directory containing the project `tsconfig.json` (defaults to `process.cwd()`). */
-  tsconfigRootDir?: string;
+  testFiles?: TestFiles;
   /**
    * When `false`, turns off the entire `@typescript-eslint/no-unsafe-*` family
    * (argument, assignment, call, member-access, return) in one flag. Defaults to
@@ -29,3 +27,9 @@ export type WithTypescriptOptions = WithBaseOptions & {
    */
   unsafe?: boolean;
 };
+
+/** Shape of `projectOverrides` in {@link WithTypescriptOptions}. */
+type ProjectOverride = { files: string[]; project: string };
+
+/** Shape of `testFiles` in {@link WithTypescriptOptions}. */
+type TestFiles = { globs?: string[]; off?: string[]; project?: string };

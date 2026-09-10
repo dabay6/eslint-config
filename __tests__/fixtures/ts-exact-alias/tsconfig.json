@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "index.js": ["src/index.js"],
+      "lib/*": ["src/lib/*"],
+      "@scope/core/*": ["../core/src/*"]
+    }
+  }
+}

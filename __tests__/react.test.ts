@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { withReact } from '@/react.ts';
+import { TEST_GLOBS } from '@/test-globs.ts';
 
 import {
   expectFinalOverridesBlock,
@@ -64,6 +65,25 @@ describe('withReact', () => {
 
     expect(block).toBeTruthy();
     expect(block!.files).toContain('**/*.props.ts');
+  });
+
+  test('wires the jest-dom recommended block, scoped to test files', () => {
+    const cfg = withReact({ tsconfigRootDir: ROOT });
+    const block = cfg.find((c) => { return c.name === 'dabay6/jest-dom-tests-only' });
+
+    expect(block).toBeTruthy();
+    expect(block!.files).toEqual(TEST_GLOBS);
+    expect(block!.plugins?.['jest-dom']).toBeTruthy();
+    expect(block!.rules?.['jest-dom/prefer-to-have-text-content']).toBeTruthy();
+  });
+
+  test('jest-dom block precedes the testing-library blocks', () => {
+    const cfg = withReact({ tsconfigRootDir: ROOT });
+    const names = cfg.map((c) => { return c.name });
+
+    expect(names.indexOf('dabay6/jest-dom-tests-only')).toBeLessThan(
+      names.indexOf('dabay6/testing-library-dom-tests-only'),
+    );
   });
 
   test('formatter "biome" disables formatter-owned stylistic rules', () => {

@@ -1,4 +1,4 @@
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 /**
  * The `@stylistic/*` rules a formatter (Biome) owns — indentation, quotes, line
@@ -36,7 +36,7 @@ export const BIOME_OWNED_STYLISTIC_RULES = [
  * Used internally by {@link biomeCompat} and by the `configs.biomeCompat`
  * plugin getter.
  */
-export const createBiomeCompat = () => {
+export const createBiomeCompat = (): ConfigArray => {
   // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
@@ -58,4 +58,4 @@ export const createBiomeCompat = () => {
  *
  *   export default [...dabay6.configs.typescript, ...dabay6.configs.biomeCompat];
  */
-export const biomeCompat = createBiomeCompat();
+export const biomeCompat: ConfigArray = createBiomeCompat();

@@ -66,8 +66,15 @@ ruleTester.run('no-type-outside-type-file', rule, {
     { code: 'export type FooProps = { a: string };', filename: 'foo.props.ts' },
     // Unexported local type exempt in .type.ts
     { code: 'type Local = { a: number };', filename: 'src/foo.type.ts' },
-    // Ambient declaration
+    // Ambient declaration, in all three extensions. A `.type.d.mts` shim is one
+    // type, alone, in a `types/` folder — yet before `.d.mts` was recognised it
+    // was told to "move it to a types/ subfolder", which it cannot do: the
+    // `.type.ts` this rule names fails `tsc` under a `rootDir` that excludes it,
+    // which is why the `.d.mts` form exists.
     { code: 'type Amb = { a: number };', filename: 'src/foo.d.ts' },
+    { code: 'type Amb = { a: number };', filename: 'src/foo.d.mts' },
+    { code: 'type Amb = { a: number };', filename: 'src/foo.d.cts' },
+    { code: 'export type LintMessage = { line: number };', filename: 'hooks/lib/types/lint-message.type.d.mts' },
     // Props file
     { code: 'type P = { a: number };', filename: 'src/foo.props.ts' },
     // Re-export (with from-clause) carries no local declaration — barrels stay legal.

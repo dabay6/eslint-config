@@ -1,6 +1,6 @@
 {
   "name": "@dabay6/eslint-config",
-  "version": "4.6.0",
+  "version": "7.0.2",
   "description": "Shared ESLint flat-config and custom type-hygiene rules for dabay6 Node projects.",
   "keywords": [
     "eslint",
@@ -35,13 +35,20 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
+    "typecheck:dist": "tsc -p tsconfig.dist.json",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix",
     "prepare": "husky"
   },
   "peerDependencies": {
-    "eslint": ">=10 <11"
+    "eslint": ">=10 <11",
+    "typescript": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@eslint/js": "10.0.1",
@@ -51,6 +58,7 @@
     "eslint-import-resolver-typescript": "4.4.5",
     "eslint-plugin-boundaries": "6.0.2",
     "eslint-plugin-import-x": "4.17.1",
+    "eslint-plugin-jest-dom": "5.10.1",
     "eslint-plugin-perfectionist": "5.9.1",
     "eslint-plugin-react-refresh": "0.5.3",
     "eslint-plugin-tailwindcss": "3.18.3",

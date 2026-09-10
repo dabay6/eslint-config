@@ -119,8 +119,11 @@ ruleTester.run('require-jsdoc-public', rule, {
     { code: 'type Foo = { a: string };', filename: 'foo.type.ts' },
     // Plain exported const — internal-tier, not public
     { code: 'export const MAX = 5;', filename: 'foo.ts' },
-    // Ambient .d.ts files are exempt (consistent with no-type-outside-type-file /
+    // Ambient declaration files are exempt (consistent with no-type-outside-type-file /
     // no-inline-object-type) — would otherwise error as an undocumented exported type.
+    // All three extensions, since `.d.mts` shims are as ambient as `.d.ts`.
     { code: 'export type Foo = { a: string };', filename: 'globals.d.ts' },
+    { code: 'export type Foo = { a: string };', filename: 'globals.d.mts' },
+    { code: 'export type Foo = { a: string };', filename: 'globals.d.cts' },
   ],
 });

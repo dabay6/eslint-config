@@ -1,6 +1,6 @@
 import type { Linter } from 'eslint';
 import zodPlugin from 'eslint-plugin-zod';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { WithZodOptions } from './types/with-zod-options.type.ts';
 
@@ -66,7 +66,7 @@ const V4_LAYER: Linter.RulesRecord = {
  * @param options - Zod major version (default 4) and extra rule overrides.
  * @returns A typescript-eslint flat-config array.
  */
-export const withZod = ({ overrides, version = 4 }: WithZodOptions = {}) => {
+export const withZod = ({ overrides, version = 4 }: WithZodOptions = {}): ConfigArray => {
   const rules: Linter.RulesRecord = {
     ...CORRECTNESS_CORE,
     ...(version === 4 ? V4_LAYER : {}),

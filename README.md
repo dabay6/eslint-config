@@ -53,7 +53,7 @@ Named groups with `position: 'internal'` sort in the order they appear in the `n
 |--------|-------------|
 | `dabay6.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
 | `dabay6.configs.typescript` | Extends `base` with typed TypeScript rules and the dabay6 custom rules |
-| `dabay6.configs.react` | Extends `typescript` with React and testing-library rules |
+| `dabay6.configs.react` | Extends `typescript` with React, jest-dom, and testing-library rules |
 | `dabay6.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
 | `dabay6.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
 | `dabay6.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
@@ -148,10 +148,36 @@ Zero-config blocks you spread **after** a preset (flat-config is last-wins) to o
 
 See [Per-consumer configuration](#per-consumer-configuration) for the factory options and [Using a formatter (Biome)](#using-a-formatter-biome) for `biomeCompat`. Every `dabay6.configs.*` getter returns a **fresh array** on each access, so spreading a block into multiple configs never risks cross-config mutation.
 
-> **Note (v2.0.0):** `eslint-plugin-jest-dom` rules are **not included** in the
-> `react` preset. The plugin has no ESLint 10 release (upstream merged support
-> Feb 2026 but has not published it). jest-dom rules will be restored in a
-> follow-up release once the upstream package ships ESLint 10 support.
+### Exports
+
+Everything the package exposes, beyond the `dabay6.configs.*` presets above.
+
+| Export | Kind | What it is |
+|--------|------|------------|
+| `default` | plugin | The `dabay6` plugin object: the custom rules plus the `configs` presets |
+| `withBase` | factory | JS/TS-agnostic base config (import order, unicorn, stylistic, perfectionist) |
+| `withTypescript` | factory | `withBase` + typed typescript-eslint rules + the dabay6 custom rules |
+| `withReact` | factory | `withTypescript` + React, jest-dom, testing-library, and fast-refresh rules |
+| `withInk` | factory | `withTypescript` + the shared JSX rules for Ink |
+| `withPreact` | factory | `withTypescript` + Preact JSX, DOM testing-library, fast-refresh |
+| `withHtml` | factory | Standalone: `.html` templates and `html` tagged templates (htmx) |
+| `withTailwind` | factory | Standalone: `eslint-plugin-tailwindcss`; opt in only if you use Tailwind |
+| `withZod` | factory | Standalone: `eslint-plugin-zod` correctness rules (`{ version: 3 }` for Zod v3) |
+| `withArchitecture` | factory | Layered React-app boundary graph — see [Architectural boundaries](#architectural-boundaries) |
+| `withModularity` | factory | Plain-TS folder encapsulation graph |
+| `withWorkspace` | factory | Monorepo cross-package boundary graph |
+| `biomeCompat` | block | Pre-built array disabling the formatter-owned `@stylistic/*` rules |
+| `disableUnsafe` | block | Pre-built array turning the `@typescript-eslint/no-unsafe-*` family off |
+| `relaxTests` | block | Pre-built array turning test-noisy rules off, scoped to test files |
+| `BIOME_OWNED_STYLISTIC_RULES` | constant | The `@stylistic/*` rule names Biome owns — the single source of truth behind `biomeCompat` and `formatter: 'biome'` |
+| `NO_UNSAFE_RULES` | constant | The `@typescript-eslint/no-unsafe-*` rule names behind `disableUnsafe` and `unsafe: false` |
+| `DABAY6_ARCHITECTURE_LAYERS` | constant | The default layer specs used by `withArchitecture` |
+
+Types: `LayerSpec`, `NamedImportGroup`, and the option types for every factory —
+`WithArchitectureOptions`, `WithBaseOptions`, `WithHtmlOptions`,
+`WithInkOptions`, `WithModularityOptions`, `WithPreactOptions`,
+`WithReactOptions`, `WithTypescriptOptions`, `WithWorkspaceOptions`,
+`WithZodOptions`.
 
 ## Custom rules
 
@@ -164,32 +190,145 @@ dabay6 type-hygiene rules (namespaced `dabay6/`), enabled by the presets that in
 | `hook-naming` | `typescript` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix; exported hooks must be `use`-prefixed |
 | `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
 | `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
-| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, or type annotations |
+| `no-inferred-type-from-private-schema` | `typescript` | error | An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an *exported* schema |
+| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, type annotations, or nested inside a type/interface body |
 | `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
 | `no-namespace` | `base` | **warn** | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
-| `no-relative-parent-import` | `typescript` | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
+| `no-relative-parent-import` | `typescript`; also `base` when the project has an alias mechanism | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
 | `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
 | `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
 | `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
-| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file declares at most one type |
+| `no-union-member-comment` | `typescript` | error | No leading comment on an inline union/intersection member — `perfectionist` sorting reorders the member and leaves the comment behind, so the doc ends up describing a different member. Use a named type, or a trailing comment |
+| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file *exports* at most one type; non-exported helper types are unlimited |
+| `prefer-relative-import` | `base` (`**/src/**` by default) | error | An alias, `baseUrl`-relative, or root-relative import whose target sits at or below the importing file's own directory must be written as a relative `./` import (autofixable) |
 | `props-name-suffix` | `react` | error | In a `*.props.ts` file, exported type/interface names must end in `Props` |
 | `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions/methods, non-exported types, interfaces, and `…Schema` consts, and plain top-level consts/variables must have a JSDoc block comment |
 | `require-jsdoc-public` | `typescript` | error | Exported functions, public class methods, exported types/interfaces, and exported `…Schema` consts must have a JSDoc block comment |
+| `schema-file-in-schemas-folder` | `typescript` | error | A `*.schema.ts` file must live under a `schemas/` folder (any depth) |
 | `schema-one-per-file` | `typescript` | error | A `*.schema.ts` file declares at most one `…Schema` |
 | `type-file-in-types-folder` | `typescript` | error | A `*.type.ts` file must live under a `types/` folder (any depth) |
 
 ### Test-file exemptions
 
 In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules are turned **off** automatically:
-`no-inline-object-type`, `no-schema-outside-schema-file`, `no-type-outside-type-file`, `require-jsdoc-public`,
-`require-jsdoc-internal` (via the `typescript` preset), and `props-name-suffix` (via the `react` preset).
-`no-relative-parent-import`, `no-children-prop`, `hook-naming`, and `type-file-in-types-folder` remain **on** in test files.
+`no-inferred-type-from-private-schema`, `no-inline-object-type`, `no-schema-outside-schema-file`,
+`no-type-outside-type-file`, `no-union-member-comment`, `require-jsdoc-public`, `require-jsdoc-internal`
+(via the `typescript` preset), and
+`props-name-suffix` (via the `react` preset). The same block also turns off the stock rules `id-length`,
+`unicorn/no-empty-file`, and `react-refresh/only-export-components`.
+
+`no-relative-parent-import`, `prefer-relative-import`, `no-children-prop`, `hook-naming`,
+`schema-file-in-schemas-folder`, and `type-file-in-types-folder` remain **on** in test files — though the
+import-shape pair only applies to test files that live under a `src` directory (see
+[`importPaths`](#importpaths--scope-the-import-shape-rules)).
 
 ### Rule notes
+
+**`prefer-relative-import`** — new in v6 (breaking). When VS Code writes an
+import for you it starts from the highest-priority `tsconfig.json` path alias
+and works down, so a file importing its own neighbour ends up with a specifier
+like `@feat/user-management/components/roles/role-detail-slide-out/hooks/types/x.type`
+where `./types/x.type` says the same thing in a fraction of the width. This rule
+flags any import whose target resolves **at or below the importing file's own
+directory** and autofixes it to the `./` form.
+
+It resolves a specifier three ways, in order:
+
+1. **Alias patterns** — `compilerOptions.paths` from `tsconfig.json` (falling
+   back to `jsconfig.json`), plus the `#`-prefixed subpath aliases in
+   package.json `imports`. Longest-prefix wins, matching TypeScript. When a
+   `paths` entry lists several targets, the first that exists on disk is used.
+2. **`baseUrl`-relative** — a bare specifier containing `/`, resolved against
+   `compilerOptions.baseUrl`.
+3. **Root-relative** — a leading-`/` specifier (the Vite/webpack form),
+   resolved against the project root.
+
+Forms 2 and 3 are ambiguous with real package names, so they are only reported
+when the resolved target actually exists on disk — `lodash/get` is never
+mistaken for a `baseUrl` path. Form 1 is an exact prefix match and needs no
+disk access.
+
+Covered nodes: `import` / `import type`, `export … from`, `export *`, and
+dynamic `import()` with a string-literal source. `require()` is not covered.
+Specifiers that are already relative, are `node:`/`data:`/`http(s):`/`file:`
+prefixed, or carry a `?`/`!` suffix (Vite `?raw`, webpack loaders) are skipped,
+as is a self-import.
+
+Because the fix only ever emits `./`, it can never conflict with
+`no-relative-parent-import` — the two rules are complements, and a specifier
+they both leave alone is one that genuinely needs the alias.
+
+Two things to know:
+
+- Alias sources are read through the **TypeScript compiler API** when
+  `typescript` is resolvable — an optional peer dependency, present for every
+  `withTypescript` consumer because typescript-eslint peer-depends on it. That
+  means comments, trailing commas, and `extends` chains all work, and `paths`
+  inherited from a base config resolve against the config that declared them.
+  A JavaScript-only project without TypeScript installed falls back to
+  `JSON.parse`, which handles none of those; if the config then fails to parse,
+  the package warns once on the console naming the file rather than silently
+  disabling the rules.
+- The autofix moves an import out of its alias group and into the sibling
+  group, which `perfectionist/sort-imports` then wants re-sorted. A single
+  `eslint --fix` run settles both, because ESLint applies fixes in multiple
+  passes; a fix-less lint immediately after a manual edit may report the
+  ordering.
 
 **`no-inline-object-type`** — extended in v3 to cover type annotation positions
 (variable types, parameter types, return types) in addition to casts and generic
 arguments. Exemptions for `Record<…>`, `Array<…>`, and `Partial<…>` still apply.
+
+**Extended again in v5 (breaking)** to cover object shapes *nested inside* a
+type or interface body, reported under a separate `nested` message. Nested
+positions are: property, index, method, and call/construct signatures;
+mapped-type values; and function-type returns (`type F = () => { a: number }`).
+Previously all of these were exempt. So this:
+
+```ts
+export type RawIssueRow = {
+  assignees: { login: string }[];   // ← now an error
+  author: { login: string };        // ← now an error
+  labels: { color: string; name: string }[];
+};
+```
+
+becomes:
+
+```ts
+/** One row of the raw issue query result. */
+export type RawIssueRow = {
+  assignees: Actor[];
+  author: Actor;
+  labels: Label[];
+};
+
+/** A GitHub account referenced by an issue. */
+type Actor = { login: string };
+
+/** A label attached to an issue. */
+type Label = { color: string; name: string };
+```
+
+Note the layout: the exported type comes **first**, helpers after — type aliases
+hoist, and `perfectionist/sort-modules` requires exports to precede
+non-exports. Helper types need a JSDoc block or `require-jsdoc-internal` warns.
+
+Two things are deliberately *not* reported. A literal that **is** the alias body
+has nothing to extract, so `type Rows = { id: string }[]` and inline
+discriminated unions (`type Msg = { kind: 'a' } | { kind: 'b' }`) stay legal.
+And only the **outermost** literal of a nest is reported — `{ a: { b: number } }`
+is one problem, not two; re-run after extracting to catch the inner shape.
+`.d.ts` files remain fully exempt.
+
+This rule depends on the v5 `one-type-per-type-file` relax below: without it the
+extracted helper would itself be an error.
+
+**`one-type-per-type-file`** — relaxed in v5 (breaking) from "at most one
+declaration" to "at most one **exported** declaration". Non-exported helper
+types in a `*.type.ts` file are now unlimited, which is what makes the
+`no-inline-object-type` extraction above legal. A second `export` is still
+reported.
 
 **`no-type-outside-type-file`** — extended in v3 from exported-only to any
 top-level named type or interface. Renamed from `no-exported-type-outside-type-file`.
@@ -350,6 +489,72 @@ export default withTypescript({
   idLength: { exceptions: ['x', 'y', 'z'], min: 3 },
 });
 ```
+
+### `internalPatterns` / `namedGroups` — import sorting
+
+`perfectionist/sort-imports` classifies a specifier as `internal` when it
+matches one of its `internalPattern` regexes. `withTypescript` derives those
+automatically from your `tsconfig.json` `paths` keys, every directory directly
+under `src/`, and `^#` (package.json subpath imports); `internalPatterns` adds
+more on top.
+
+`namedGroups` splits specific packages out of that pile into their own sorted
+cluster. `position: 'leading'` puts the cluster above `builtin`/`external`
+(where `react` belongs); `position: 'internal'` puts it below, and several
+internal groups sort in the order you list them.
+
+```js
+import { withTypescript } from '@dabay6/eslint-config';
+
+export default withTypescript({
+  internalPatterns: ['^@acme/.+'],
+  namedGroups: [
+    { name: 'react', patterns: ['^react$', '^react-.+'], position: 'leading' },
+    { name: 'dabay6', patterns: ['^@dabay6/.+'], position: 'internal' },
+  ],
+});
+```
+
+### `importPaths` — scope the import-shape rules
+
+`dabay6/prefer-relative-import` and `dabay6/no-relative-parent-import` are wired in a
+dedicated `dabay6/import-paths` config block, scoped by `files`. It defaults to
+`['**/src/**']` — every `src` directory at any depth below your
+`eslint.config.mjs`, which covers both a plain `src/` layout and a monorepo's
+`apps/*/src` and `packages/*/src` — so build scripts, `vite.config.ts`, and
+root-level config files are left alone.
+
+```js
+import { withTypescript } from '@dabay6/eslint-config';
+
+export default withTypescript({
+  importPaths: { files: ['**/src/**', 'tools/**'] },
+});
+```
+
+Because the default pattern ends in `/**`, ESLint treats it as
+*subdirectory-wide*: it scopes rules onto files another block already matches,
+and never pulls a file type into the lint set on its own. Widening it to
+`['**/*']` therefore restores the pre-v6 blast radius rather than adding new
+files.
+
+`dabay6/no-relative-parent-import` is only added to this block when the project
+actually has an alias mechanism — `paths` in `tsconfig.json`/`jsconfig.json`, or
+`imports` in package.json. Without one, `../` is the only specifier that can
+work, and the rule (which has no autofix, and whose message tells you to use an
+alias) would be unsatisfiable. This gate applies to the `withBase` wiring only:
+the `typescript` preset still wires the rule unconditionally and repo-wide for
+`.ts`/`.tsx` files, exactly as it did before v6 — so an alias-less TypeScript
+project keeps the v5 behavior rather than gaining a new exemption.
+
+### `tsconfigRootDir` — where aliases are discovered
+
+Directory holding the project's `tsconfig.json` / `jsconfig.json` and
+`package.json`; defaults to `process.cwd()`. `withTypescript` has always used it
+to resolve `parserOptions.project` and derive import-sort groups; as of v6
+`withBase` accepts it too, because that is where the import aliases above are
+read from. Pass `import.meta.dirname` if you invoke ESLint from anywhere but the
+project root.
 
 ### `unsafe` — the `no-unsafe-*` family toggle
 

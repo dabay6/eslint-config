@@ -4,10 +4,11 @@ import { flatConfigs as importXConfigs } from 'eslint-plugin-import-x';
 import { configs as perfectionistConfigs } from 'eslint-plugin-perfectionist';
 import pluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
-import tseslint from 'typescript-eslint';
+import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
+import { resolveAliasMap } from './alias-map.ts';
 import { biomeCompat } from './biome-compat.ts';
 import { dabay6Plugin } from './plugin.ts';
 
@@ -25,10 +26,20 @@ const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
 export const withBase = ({
   formatter,
   idLength,
+  importPaths,
   internalPatterns = [],
   namedGroups = [],
   overrides,
-}: WithBaseOptions = {}) => {
+  tsconfigRootDir = process.cwd(),
+}: WithBaseOptions = {}): ConfigArray => {
+  const aliasMap = resolveAliasMap(tsconfigRootDir);
+  const importPathOptions = {
+    aliases: aliasMap.aliases,
+    rootDir: aliasMap.rootDir,
+    // Omitted rather than passed as undefined: the rule's schema is strict.
+    ...(aliasMap.baseUrl == null ? {} : { baseUrl: aliasMap.baseUrl }),
+  };
+
   const customGroups = namedGroups.map((g) => {
     return { elementNamePattern: g.patterns, groupName: g.name, type: 'alphabetical' as const };
   });
@@ -448,6 +459,20 @@ export const withBase = ({
         'unicorn/prefer-switch': 'error',
         // migrated to biome
         'unicorn/throw-new-error': 'off',
+      },
+    },
+    // Import-shape rules, scoped so build scripts and root-level config files are
+    // left alone. `no-relative-parent-import` is wired here only when the project
+    // has an alias mechanism: a `withBase`-only (JavaScript) consumer without one
+    // has no specifier but `../`, and the rule has no autofix and no advice to
+    // give. This gate governs the base wiring only — `withTypescript` still wires
+    // the rule unconditionally for TypeScript files, as it did before v6.
+    {
+      files: importPaths?.files ?? ['**/src/**'],
+      name: 'dabay6/import-paths',
+      rules: {
+        ...(aliasMap.hasAliases ? { 'dabay6/no-relative-parent-import': 'error' } : {}),
+        'dabay6/prefer-relative-import': ['error', importPathOptions],
       },
     },
     ...(formatter === 'biome' ? biomeCompat : []),
