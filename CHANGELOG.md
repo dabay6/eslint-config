@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.6.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.5.0...eslint-config-v4.6.0) (2026-09-10)
+
+
+### Features
+
+* add a withVue preset ([831d82b](https://github.com/dabay6/eslint-config/commit/831d82b2cf424543c64c9fd5ec5b3e9f3b7868e2))
+* port eslint-config to dabay6, and add a withVue preset ([3a83dc3](https://github.com/dabay6/eslint-config/commit/3a83dc362dfcc51150892058b16b825800b7f50a))
+* rebrand to @dabay6/eslint-config ([3cfd3d7](https://github.com/dabay6/eslint-config/commit/3cfd3d78198c7e09afb302da98bc93511fe95230))
+
+
+### Bug Fixes
+
+* repair the two lint failures the namespace rename caused ([a8f3c57](https://github.com/dabay6/eslint-config/commit/a8f3c57b0369ca84913d7a10123dc973dda01388))
+
 ## [4.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v4.4.0...eslint-config-v4.5.0) (2026-07-20)
 
 
