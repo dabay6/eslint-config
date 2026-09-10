@@ -20,7 +20,7 @@ export const createRelaxTests = () => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: TEST_GLOBS,
-    name: 'hsp/relax-tests',
+    name: 'dabay6/relax-tests',
     rules: {
       'id-length': 'off',
       ...Object.fromEntries(
@@ -39,6 +39,6 @@ export const createRelaxTests = () => {
  * The zero-config, preset-consumer counterpart to the `testFiles` factory
  * option. Spread it after a preset (flat-config is last-wins):
  *
- *   export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
+ *   export default [...dabay6.configs.typescript, ...dabay6.configs.relaxTests];
  */
 export const relaxTests = createRelaxTests();

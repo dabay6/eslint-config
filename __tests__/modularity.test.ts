@@ -12,7 +12,7 @@ const ROOT = fileURLToPath(new URL('./fixtures/mod-pkg', import.meta.url));
 describe('withModularity structure', () => {
   test('orders types/typings elements before the generic module patterns (first-match)', () => {
     const cfg = withModularity({ rootDir: '/r' });
-    const block = cfg.find((c) => { return c.name === 'hsp/modularity' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/modularity' })!;
     const elements = block.settings!['boundaries/elements'] as Array<{ type: string }>;
     const order = elements.map((e) => { return e.type });
 

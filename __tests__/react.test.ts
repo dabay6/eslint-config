@@ -45,22 +45,22 @@ describe('withReact', () => {
 
   test('wires no-jsx-ternary at error in the tsx block', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/no-jsx-ternary'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/no-jsx-ternary'] === 'error' });
 
     expect(block).toBeTruthy();
-    expect(block!.plugins?.hsp).toBeTruthy();
+    expect(block!.plugins?.dabay6).toBeTruthy();
   });
 
   test('wires no-children-prop at error in the tsx block', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/no-children-prop'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/no-children-prop'] === 'error' });
 
     expect(block).toBeTruthy();
   });
 
   test('wires props-name-suffix at error for *.props.ts', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/props-name-suffix'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/props-name-suffix'] === 'error' });
 
     expect(block).toBeTruthy();
     expect(block!.files).toContain('**/*.props.ts');

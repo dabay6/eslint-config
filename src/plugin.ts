@@ -21,9 +21,9 @@ import schemaFileInSchemasFolder from './rules/schema-file-in-schemas-folder.ts'
 import schemaOnePerFile from './rules/schema-one-per-file.ts';
 import typeFileInTypesFolder from './rules/type-file-in-types-folder.ts';
 
-/** The HSP custom-rules plugin (namespaced `hsp/` by the configs). */
-export const hspPlugin: ESLint.Plugin = {
-  meta: { name: '@hsp-direct-llc/eslint-config' },
+/** The dabay6 custom-rules plugin (namespaced `dabay6/` by the configs). */
+export const dabay6Plugin: ESLint.Plugin = {
+  meta: { name: '@dabay6/eslint-config' },
   rules: {
     'descriptive-generic-name': descriptiveGenericName,
     'dts-in-typings': dtsInTypings,

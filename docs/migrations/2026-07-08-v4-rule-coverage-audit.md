@@ -8,10 +8,10 @@
 
 ## New errors consumers will see on upgrade
 
-### `hsp/no-children-prop` (new — error, React only) — #33
+### `dabay6/no-children-prop` (new — error, React only) — #33
 
 Fires on any JSX attribute named `children`. `React.createElement` and JSX both
-support passing `children` as a prop, but HSP convention nests children between
+support passing `children` as a prop, but dabay6 convention nests children between
 the tags for readability.
 
 **Fix:** Nest children between the opening and closing tags instead of passing
@@ -27,11 +27,11 @@ a `children` prop.
 </Panel>
 ```
 
-### `hsp/no-schema-outside-schema-file` (new — error) — #34
+### `dabay6/no-schema-outside-schema-file` (new — error) — #34
 
 Fires on a top-level exported `…Schema` const (a Zod schema, by naming
 convention) declared in any file that is not `*.schema.ts`. The inverse of the
-existing `hsp/schema-one-per-file` rule. Off in test files.
+existing `dabay6/schema-one-per-file` rule. Off in test files.
 
 **Fix:** Move the schema const into its own `*.schema.ts` file.
 
@@ -43,7 +43,7 @@ export const UserSchema = z.object({ id: z.string() });
 export const UserSchema = z.object({ id: z.string() });
 ```
 
-### `hsp/type-file-in-types-folder` (new — error) — #34
+### `dabay6/type-file-in-types-folder` (new — error) — #34
 
 Fires once per `*.type.ts` file whose path does not include a `types/` segment
 at any depth. Grouping subfolders (`types/math/`, `types/literals/`) are
@@ -59,7 +59,7 @@ src/lib/user.type.ts
 src/lib/types/user.type.ts
 ```
 
-### `hsp/hook-naming` (new — error) — #34
+### `dabay6/hook-naming` (new — error) — #34
 
 Active only in `*.hook.ts` files. Fires in two cases:
 
@@ -90,7 +90,7 @@ export function auth() { … }
 export function useAuth() { … }
 ```
 
-### `hsp/props-name-suffix` (new — error, React only) — #34
+### `dabay6/props-name-suffix` (new — error, React only) — #34
 
 Active only in `*.props.ts` files. Fires on a top-level exported `type` or
 `interface` whose name does not end in `Props`. Non-exported helper types in
@@ -106,7 +106,7 @@ export type ButtonOptions = { … };
 export type ButtonProps = { … };
 ```
 
-### `hsp/require-jsdoc-public` / `hsp/require-jsdoc-internal` (extended) — #30
+### `dabay6/require-jsdoc-public` / `dabay6/require-jsdoc-internal` (extended) — #30
 
 "Documentable" now additionally covers top-level `TSTypeAliasDeclaration`,
 `TSInterfaceDeclaration`, and top-level `…Schema` consts, on top of the

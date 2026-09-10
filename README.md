@@ -1,15 +1,15 @@
-# @hsp-direct-llc/eslint-config
+# @dabay6/eslint-config
 
-Shared ESLint flat-config + custom rules for HSP Node projects.
+Shared ESLint flat-config + custom rules for dabay6 Node projects.
 
 ## Usage
 
 ### Install
 
-Add a `.npmrc` to your project root to point the `@hsp-direct-llc` scope at the GitHub Packages registry:
+Add a `.npmrc` to your project root to point the `@dabay6` scope at the GitHub Packages registry:
 
 ```ini
-@hsp-direct-llc:registry=https://npm.pkg.github.com
+@dabay6:registry=https://npm.pkg.github.com
 ```
 
 You will also need a GitHub personal access token (PAT) or `GH_TOKEN` with the `read:packages` scope set as the `NODE_AUTH_TOKEN` environment variable (or configured in your `~/.npmrc`).
@@ -17,27 +17,27 @@ You will also need a GitHub personal access token (PAT) or `GH_TOKEN` with the `
 Then install:
 
 ```sh
-npm i -D @hsp-direct-llc/eslint-config eslint
+npm i -D @dabay6/eslint-config eslint
 ```
 
 > **ESLint 10 required (v2.0.0+).** This package requires ESLint 10
 > (`peerDependencies: "eslint": ">=10 <11"`). ESLint 9 support was dropped in
 > v2.0.0 (breaking change). If you are still on ESLint 9, pin
-> `@hsp-direct-llc/eslint-config@^1`.
+> `@dabay6/eslint-config@^1`.
 
 ### Preset one-liner (TypeScript projects)
 
 ```js
 // eslint.config.mjs
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
-export default [...hsp.configs.typescript];
+export default [...dabay6.configs.typescript];
 ```
 
 ### Factory path (non-standard layout / scoped import groups)
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   tsconfigRootDir: import.meta.dirname,
@@ -45,31 +45,31 @@ export default withTypescript({
 });
 ```
 
-Named groups with `position: 'internal'` sort in the order they appear in the `namedGroups` array — for example, to place an `hsp` cluster before an `enterprise` cluster, list `hsp` before `enterprise`.
+Named groups with `position: 'internal'` sort in the order they appear in the `namedGroups` array — for example, to place an `dabay6` cluster before an `enterprise` cluster, list `dabay6` before `enterprise`.
 
 ### Available presets
 
 | Preset | Description |
 |--------|-------------|
-| `hsp.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
-| `hsp.configs.typescript` | Extends `base` with typed TypeScript rules and the HSP custom rules |
-| `hsp.configs.react` | Extends `typescript` with React and testing-library rules |
-| `hsp.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
-| `hsp.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
-| `hsp.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
-| `hsp.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
-| `hsp.configs.html` | Opt-in: lints plain `.html` templates and `html` templates (htmx) — attribute order/formatting + fragment-safe HTML correctness |
+| `dabay6.configs.base` | JS/TS-agnostic rules (import order, unicorn, stylistic, perfectionist) |
+| `dabay6.configs.typescript` | Extends `base` with typed TypeScript rules and the dabay6 custom rules |
+| `dabay6.configs.react` | Extends `typescript` with React and testing-library rules |
+| `dabay6.configs.ink` | Extends `typescript` for [Ink](https://github.com/vadimdemedes/ink) (React for the terminal) — shared JSX rules, no HMR/DOM testing |
+| `dabay6.configs.preact` | Extends `typescript` for [Preact](https://preactjs.com/) — shared JSX rules, DOM testing-library, fast-refresh hygiene |
+| `dabay6.configs.tailwind` | Adds `eslint-plugin-tailwindcss` (opt-in; keep separate from React) |
+| `dabay6.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
+| `dabay6.configs.html` | Opt-in: lints plain `.html` templates and `html` templates (htmx) — attribute order/formatting + fragment-safe HTML correctness |
 
 Use `withReact({ componentLibrary: true })` to disable `react-refresh/only-export-components` for internal component library packages that are not direct HMR entry points.
 
 ### Zod schema linting (opt-in)
 
 ```js
-import hsp, { withZod } from '@hsp-direct-llc/eslint-config';
+import dabay6, { withZod } from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.typescript,
-  ...hsp.configs.zod,            // Zod v4 (default)
+  ...dabay6.configs.typescript,
+  ...dabay6.configs.zod,            // Zod v4 (default)
   // ...withZod({ version: 3 }), // for a Zod v3 project
 ];
 ```
@@ -77,19 +77,19 @@ export default [
 ### JSX presets: React, Ink, Preact
 
 `withReact`, `withInk`, and `withPreact` all share one set of JSX hygiene rules
-(the `@stylistic/jsx-*` rules, `hsp/no-jsx-ternary`, and
+(the `@stylistic/jsx-*` rules, `dabay6/no-jsx-ternary`, and
 `perfectionist/sort-jsx-props`), then add framework-specific pieces:
 
 ```js
 // Ink CLI (React for the terminal): Node env, no react-refresh, no DOM testing-library.
-import { withInk } from '@hsp-direct-llc/eslint-config';
+import { withInk } from '@dabay6/eslint-config';
 
 export default withInk({ tsconfigRootDir: import.meta.dirname });
 ```
 
 ```js
 // Preact app: browser env, DOM testing-library, fast-refresh (Prefresh) hygiene.
-import { withPreact } from '@hsp-direct-llc/eslint-config';
+import { withPreact } from '@dabay6/eslint-config';
 
 export default withPreact({ tsconfigRootDir: import.meta.dirname });
 ```
@@ -109,10 +109,10 @@ Lints plain `.html` templates and `html` tagged-template literals. Standalone �
 spread after your JS/TS preset:
 
 ```js
-import hsp, { withHtml } from '@hsp-direct-llc/eslint-config';
+import dabay6, { withHtml } from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.react,
+  ...dabay6.configs.react,
   ...withHtml(),
 ];
 ```
@@ -138,15 +138,15 @@ on both surfaces — Biome does not touch `.html` or template-literal HTML.
 
 ### Appended blocks
 
-Zero-config blocks you spread **after** a preset (flat-config is last-wins) to opt into a fixed adjustment without switching to the factory form. Each is also available as a named export (e.g. `import { disableUnsafe } from '@hsp-direct-llc/eslint-config'`), and each has a factory-option equivalent for factory consumers.
+Zero-config blocks you spread **after** a preset (flat-config is last-wins) to opt into a fixed adjustment without switching to the factory form. Each is also available as a named export (e.g. `import { disableUnsafe } from '@dabay6/eslint-config'`), and each has a factory-option equivalent for factory consumers.
 
 | Block | Spread after a preset to… | Factory equivalent |
 |-------|---------------------------|--------------------|
-| `hsp.configs.biomeCompat` | disable the `@stylistic/*` rules a formatter (Biome) owns | `formatter: 'biome'` |
-| `hsp.configs.disableUnsafe` | turn the `@typescript-eslint/no-unsafe-*` family off | `unsafe: false` |
-| `hsp.configs.relaxTests` | turn test-noisy rules (`id-length`, `no-unsafe-*`) off in test files | `testFiles: { off: [...] }` |
+| `dabay6.configs.biomeCompat` | disable the `@stylistic/*` rules a formatter (Biome) owns | `formatter: 'biome'` |
+| `dabay6.configs.disableUnsafe` | turn the `@typescript-eslint/no-unsafe-*` family off | `unsafe: false` |
+| `dabay6.configs.relaxTests` | turn test-noisy rules (`id-length`, `no-unsafe-*`) off in test files | `testFiles: { off: [...] }` |
 
-See [Per-consumer configuration](#per-consumer-configuration) for the factory options and [Using a formatter (Biome)](#using-a-formatter-biome) for `biomeCompat`. Every `hsp.configs.*` getter returns a **fresh array** on each access, so spreading a block into multiple configs never risks cross-config mutation.
+See [Per-consumer configuration](#per-consumer-configuration) for the factory options and [Using a formatter (Biome)](#using-a-formatter-biome) for `biomeCompat`. Every `dabay6.configs.*` getter returns a **fresh array** on each access, so spreading a block into multiple configs never risks cross-config mutation.
 
 > **Note (v2.0.0):** `eslint-plugin-jest-dom` rules are **not included** in the
 > `react` preset. The plugin has no ESLint 10 release (upstream merged support
@@ -155,7 +155,7 @@ See [Per-consumer configuration](#per-consumer-configuration) for the factory op
 
 ## Custom rules
 
-HSP type-hygiene rules (namespaced `hsp/`), enabled by the presets that include them:
+dabay6 type-hygiene rules (namespaced `dabay6/`), enabled by the presets that include them:
 
 | Rule | Wired in | Severity | What it enforces |
 |------|----------|----------|------------------|
@@ -212,27 +212,27 @@ consts/variables (non-schema, non-function) are always `require-jsdoc-internal`
 (warn), regardless of export status. `require-jsdoc-internal` is wired at
 `warn` (not `error`) to allow gradual adoption.
 
-**`hsp/no-children-prop`** — new in v4 (React). Flags any JSX attribute named
+**`dabay6/no-children-prop`** — new in v4 (React). Flags any JSX attribute named
 `children`; nest children between the tags instead of passing them as a prop.
 
-**`hsp/no-schema-outside-schema-file`** — new in v4. A top-level exported
+**`dabay6/no-schema-outside-schema-file`** — new in v4. A top-level exported
 `…Schema` const found in any file that is not `*.schema.ts` is flagged; move it
 into its own `*.schema.ts` file. The inverse of `schema-one-per-file`.
 
-**`hsp/type-file-in-types-folder`** — new in v4. A `*.type.ts` file must live
+**`dabay6/type-file-in-types-folder`** — new in v4. A `*.type.ts` file must live
 under a `types/` folder at any depth (`types/`, `types/math/`, etc.).
 
-**`hsp/hook-naming`** — new in v4. Active only in `*.hook.ts` files: the
+**`dabay6/hook-naming`** — new in v4. Active only in `*.hook.ts` files: the
 filename stem must not start with the redundant `use` prefix (`useAuth.hook.ts`
 → `auth.hook.ts`), and every top-level exported function or arrow/function
 const must be `use`-prefixed. Non-function exports (types, constants) are not
 checked.
 
-**`hsp/props-name-suffix`** — new in v4 (React). In a `*.props.ts` file, every
+**`dabay6/props-name-suffix`** — new in v4 (React). In a `*.props.ts` file, every
 top-level exported `type` or `interface` name must end in `Props`.
 Non-exported helper types are out of scope.
 
-**`hsp/no-namespace`** — new in v4.1, replaces the stock `import-x/no-namespace`
+**`dabay6/no-namespace`** — new in v4.1, replaces the stock `import-x/no-namespace`
 in the `base` block (same `warn` severity, same JS+TS scope). Flags a namespace
 import (`import * as X`) unless it is type-only (`import type * as X`) — a
 type-only namespace import is erased at compile time (no runtime namespace
@@ -243,18 +243,18 @@ the `typeof import('x')` idiom (e.g. vitest's
 `no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
 
 ```js
-'hsp/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
+'dabay6/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
 ```
 
 `descriptive-generic-name` accepts a `pattern` option (default `^T[A-Z][A-Za-z]+$`) and an `allow` option for exact names to exempt. It also offers an opt-in rename suggestion when scope resolution succeeds. Note: the suggested name always targets the default `T`-prefixed convention (e.g. `TData`, `TValue`), even when a custom `pattern` is configured, so a suggestion may not match a non-default `pattern`.
 
 ```js
-'hsp/descriptive-generic-name': ['error', { allow: ['T'], pattern: '^T[A-Z][A-Za-z]+$' }],
+'dabay6/descriptive-generic-name': ['error', { allow: ['T'], pattern: '^T[A-Z][A-Za-z]+$' }],
 ```
 
 ### Enforced stock rules
 
-Beyond the custom `hsp/` rules above, the presets turn on these stock rules to enforce hsp-dev-os conventions that don't need a custom rule (not the full stock set — just the convention-enforcing additions worth calling out):
+Beyond the custom `dabay6/` rules above, the presets turn on these stock rules to enforce hsp-dev-os conventions that don't need a custom rule (not the full stock set — just the convention-enforcing additions worth calling out):
 
 | Rule | Wired in | Severity | Convention |
 |------|----------|----------|------------|
@@ -275,18 +275,18 @@ indentation, quotes, line width, and spacing. Two equivalent ways:
 last-wins):
 
 ```js
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.typescript,
-  ...hsp.configs.biomeCompat,
+  ...dabay6.configs.typescript,
+  ...dabay6.configs.biomeCompat,
 ];
 ```
 
 **Factory consumers** — pass `formatter: 'biome'`:
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({ formatter: 'biome' });
 ```
@@ -302,16 +302,16 @@ enabled.
 The factories (`withBase` / `withTypescript` / `withReact`) accept typed,
 JSDoc'd options so a project can tune the shared config without abandoning the
 shared presets. All options are optional and backward-compatible — the defaults
-preserve current behavior. The `hsp.configs.*` presets are themselves
+preserve current behavior. The `dabay6.configs.*` presets are themselves
 discoverable: they autocomplete with their documentation in your editor.
 
 ### `overrides` — arbitrary rule-severity changes
 
 The universal, typed escape hatch. A rules map merged as the **final** config
-block (`hsp/overrides`), so it wins last (flat-config is last-wins):
+block (`dabay6/overrides`), so it wins last (flat-config is last-wins):
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   overrides: {
@@ -330,10 +330,10 @@ flat-config block after the spread (also last-wins), rather than switching to th
 factory form:
 
 ```js
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.typescript,
+  ...dabay6.configs.typescript,
   { name: 'my-project/overrides', rules: { 'id-length': 'off' } },
 ];
 ```
@@ -344,7 +344,7 @@ export default [
 (`['_', 'a', 'b', 'e', 'g', 'i', 'r']`); `min` overrides the default of `2`:
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   idLength: { exceptions: ['x', 'y', 'z'], min: 3 },
@@ -358,7 +358,7 @@ member-access, return) can be noisy in projects that lean on `any` at trust
 boundaries. Turn the whole family off with one flag (defaults to `true`):
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({ unsafe: false });
 ```
@@ -367,9 +367,9 @@ export default withTypescript({ unsafe: false });
 preset (last-wins):
 
 ```js
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
-export default [...hsp.configs.typescript, ...hsp.configs.disableUnsafe];
+export default [...dabay6.configs.typescript, ...dabay6.configs.disableUnsafe];
 ```
 
 Both drive off the same canonical rule list, so they never drift apart. Because
@@ -383,7 +383,7 @@ Add extra test-file `globs` (appended to the defaults —
 extra rule names to turn `off` in test files:
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   testFiles: {
@@ -398,9 +398,9 @@ preset. It is scoped to the default test globs and turns off a fixed set of
 rules that are noisy in tests (`id-length` and the `no-unsafe-*` family):
 
 ```js
-import hsp from '@hsp-direct-llc/eslint-config';
+import dabay6 from '@dabay6/eslint-config';
 
-export default [...hsp.configs.typescript, ...hsp.configs.relaxTests];
+export default [...dabay6.configs.typescript, ...dabay6.configs.relaxTests];
 ```
 
 ### `testFiles.project` / `projectOverrides` — secondary tsconfig projects
@@ -427,7 +427,7 @@ them. Scope override globs to `.ts`/`.tsx` (e.g. `vite-plugins/**/*.ts`, not
 defaults plus any `testFiles.globs`), so you don't restate them:
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   testFiles: { project: 'tsconfig.spec.json' },
@@ -439,7 +439,7 @@ file subset (e.g. a Vite config folder that isn't part of the main tsconfig's
 `include`):
 
 ```js
-import { withTypescript } from '@hsp-direct-llc/eslint-config';
+import { withTypescript } from '@dabay6/eslint-config';
 
 export default withTypescript({
   projectOverrides: [{ files: ['vite-plugins/**/*.ts'], project: 'tsconfig.node.json' }],
@@ -461,7 +461,7 @@ ESLint runs from a monorepo root.
 ### `withArchitecture` — layered React-app graph
 
 ```js
-import { withReact, withArchitecture } from '@hsp-direct-llc/eslint-config';
+import { withReact, withArchitecture } from '@dabay6/eslint-config';
 
 export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),
@@ -469,7 +469,7 @@ export default [
 ];
 ```
 
-`layers` defaults to the exported `HSP_ARCHITECTURE_LAYERS` (app / feature /
+`layers` defaults to the exported `DABAY6_ARCHITECTURE_LAYERS` (app / feature /
 component / context / hooks / store / global). Each layer is a `LayerSpec`:
 
 | Field | Meaning |
@@ -482,13 +482,13 @@ component / context / hooks / store / global). Each layer is a `LayerSpec`:
 Pass a custom `layers` map for a non-standard layout, or extend the standard one:
 
 ```js
-import { withArchitecture, HSP_ARCHITECTURE_LAYERS } from '@hsp-direct-llc/eslint-config';
+import { withArchitecture, DABAY6_ARCHITECTURE_LAYERS } from '@dabay6/eslint-config';
 
 export default [
   ...withArchitecture({
     rootDir: import.meta.dirname,
     layers: {
-      ...HSP_ARCHITECTURE_LAYERS,
+      ...DABAY6_ARCHITECTURE_LAYERS,
       widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] },
     },
   }),
@@ -498,7 +498,7 @@ export default [
 ### `withModularity` — plain-TS folder encapsulation
 
 ```js
-import { withTypescript, withModularity } from '@hsp-direct-llc/eslint-config';
+import { withTypescript, withModularity } from '@dabay6/eslint-config';
 
 export default [
   ...withTypescript({ tsconfigRootDir: import.meta.dirname }),
@@ -521,7 +521,7 @@ sub-folders are private to it. Two folders are special:
 ### `withWorkspace` — monorepo cross-package graph
 
 ```js
-import { withReact, withWorkspace } from '@hsp-direct-llc/eslint-config';
+import { withReact, withWorkspace } from '@dabay6/eslint-config';
 
 export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),
@@ -562,11 +562,11 @@ Other options:
 | `packagesRoot` | where packages live, relative to `rootDir`; builds the default per-package pattern `${packagesRoot}/${name}/**`. Default `'packages'` |
 | `crossCutting` | package names (e.g. `['test-utils']`) auto-appended to every *other* package's allow-list, deduped; a cross-cutting package keeps only its own list, not itself |
 | `scope` | the import-name prefix (e.g. `'@enterprise'`) — used only by the `publicApiImports` companion block below |
-| `publicApiImports` | emit an `hsp/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
+| `publicApiImports` | emit an `dabay6/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
 | `ignore` | import patterns boundaries treats as external. Default `[]` |
 | `tsconfigPath` | path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to their source, for boundaries classification. A relative path resolves under `rootDir`; an absolute path is used as-is. Default `<rootDir>/tsconfig.json` |
 
-The `publicApiImports` companion block (`hsp/workspace-imports`) applies to both
+The `publicApiImports` companion block (`dabay6/workspace-imports`) applies to both
 TS and JS files (`.ts`/`.tsx`/`.cts`/`.mts` and `.js`/`.jsx`/`.cjs`/`.mjs`) — a
 deep import into another package is flagged regardless of which file type it's
 written in.

@@ -28,7 +28,7 @@ onto it.
 ### New files
 
 `src/rules/types/folder-rule-option.type.ts` — the factory's option shape. The repo
-dogfoods `hsp.configs.typescript` on its own `src/`, so an inline object type in the
+dogfoods `dabay6.configs.typescript` on its own `src/`, so an inline object type in the
 function signature would violate `no-inline-object-type`; the shape lives in a
 `.type.ts` file under `types/`, matching the existing `descriptive-generic-rule-option.type.ts`
 precedent.

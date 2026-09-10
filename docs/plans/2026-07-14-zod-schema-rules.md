@@ -13,8 +13,8 @@
 - **ESLint 10 only:** `peerDependencies.eslint` is `">=10 <11"`. Any new dependency must work under ESLint 10.6.
 - **Node ESM with explicit extensions:** all intra-repo imports use `.ts` suffixes (e.g. `import x from './foo.ts'`). Test imports use the `@/` alias mapping to `src/` (e.g. `@/rules/foo.ts`).
 - **Self-lint compliance:** rule/factory source is linted by the repo's own `withTypescript` config. Do NOT put multi-field object types inline in `.ts` rule files — define them as `src/rules/types/<name>.type.ts` (one exported type per file). Nested inline object literals *inside a `.type.ts` alias* are allowed (see `export-decl.type.ts`).
-- **Schema naming convention:** HSP Zod schemas use the `…Schema` suffix (PascalCase, e.g. `TaskMetaSchema`). Existing rules key off this suffix.
-- **Custom rule severity:** always-on custom rules are `'error'` in the `hsp/typescript` block. Placement/leak rules follow the precedent: folder rules are NOT disabled in the tests block; `.schema.ts`-content rules (like `no-schema-outside-schema-file`) ARE disabled in the tests block.
+- **Schema naming convention:** dabay6 Zod schemas use the `…Schema` suffix (PascalCase, e.g. `TaskMetaSchema`). Existing rules key off this suffix.
+- **Custom rule severity:** always-on custom rules are `'error'` in the `dabay6/typescript` block. Placement/leak rules follow the precedent: folder rules are NOT disabled in the tests block; `.schema.ts`-content rules (like `no-schema-outside-schema-file`) ARE disabled in the tests block.
 - **Commits:** Conventional Commits. New rules/factory are `feat:` (minor via release-please). Note the schema-migration impact in the commit body as an "action required" line; do NOT mark BREAKING (minor, per approved spec).
 - **`withZod()` version default:** `4`.
 
@@ -28,12 +28,12 @@ A `.schema.ts` file must live under a `schemas/` directory at any depth. Near-ex
 - Create: `src/rules/schema-file-in-schemas-folder.ts`
 - Create: `__tests__/schema-file-in-schemas-folder.test.ts`
 - Modify: `src/plugin.ts` (import + register)
-- Modify: `src/typescript.ts` (wire at `'error'` in the `hsp/typescript` rules block)
+- Modify: `src/typescript.ts` (wire at `'error'` in the `dabay6/typescript` rules block)
 - Modify: `__tests__/index.test.ts` (add rule key to the exact-list assertion)
 - Modify: `__tests__/typescript-preset.test.ts` (assert severity for a source `.ts` file)
 
 **Interfaces:**
-- Produces: default export `rule: Rule.RuleModule`; registered plugin key `hsp/schema-file-in-schemas-folder`; messageId `notInSchemasFolder`.
+- Produces: default export `rule: Rule.RuleModule`; registered plugin key `dabay6/schema-file-in-schemas-folder`; messageId `notInSchemasFolder`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -156,13 +156,13 @@ And add to the `rules` object (alphabetical, before `schema-one-per-file`):
 
 - [ ] **Step 6: Wire the rule at `error` in the TypeScript config**
 
-In `src/typescript.ts`, in the `hsp/typescript` block's `rules` (the `// HSP custom rules` group), add (alphabetical, after `'hsp/no-type-suffix-in-name': 'error',`):
+In `src/typescript.ts`, in the `dabay6/typescript` block's `rules` (the `// dabay6 custom rules` group), add (alphabetical, after `'dabay6/no-type-suffix-in-name': 'error',`):
 
 ```ts
-        'hsp/schema-file-in-schemas-folder': 'error',
+        'dabay6/schema-file-in-schemas-folder': 'error',
 ```
 
-Do NOT add it to the `hsp/tests` block (folder rules stay on in tests, mirroring `type-file-in-types-folder`).
+Do NOT add it to the `dabay6/tests` block (folder rules stay on in tests, mirroring `type-file-in-types-folder`).
 
 - [ ] **Step 7: Update the plugin rule-list test**
 
@@ -170,10 +170,10 @@ In `__tests__/index.test.ts`, add `'schema-file-in-schemas-folder',` to the arra
 
 - [ ] **Step 8: Add a preset severity assertion**
 
-In `__tests__/typescript-preset.test.ts`, in the first test (`resolves the … HSP-convention rules …`), add after the `type-file-in-types-folder` assertion:
+In `__tests__/typescript-preset.test.ts`, in the first test (`resolves the … dabay6-convention rules …`), add after the `type-file-in-types-folder` assertion:
 
 ```ts
-    expect(r['hsp/schema-file-in-schemas-folder']).toEqual([2]);
+    expect(r['dabay6/schema-file-in-schemas-folder']).toEqual([2]);
 ```
 
 - [ ] **Step 9: Run the full test suite + self-lint**
@@ -185,7 +185,7 @@ Expected: all green. (`npm run lint` runs `biome check . && eslint .` — confir
 
 ```bash
 git add src/rules/schema-file-in-schemas-folder.ts __tests__/schema-file-in-schemas-folder.test.ts src/plugin.ts src/typescript.ts __tests__/index.test.ts __tests__/typescript-preset.test.ts
-git commit -m "feat: require .schema.ts files to live under a schemas/ folder" -m "New always-on hsp/schema-file-in-schemas-folder rule mirrors type-file-in-types-folder. Action required: move existing .schema.ts files into a schemas/ directory."
+git commit -m "feat: require .schema.ts files to live under a schemas/ folder" -m "New always-on dabay6/schema-file-in-schemas-folder rule mirrors type-file-in-types-folder. Action required: move existing .schema.ts files into a schemas/ directory."
 ```
 
 ---
@@ -200,13 +200,13 @@ In a `.schema.ts` file, an **exported** type alias defined as `z.infer<typeof X>
 - Create: `src/rules/no-inferred-type-from-private-schema.ts`
 - Create: `__tests__/no-inferred-type-from-private-schema.test.ts`
 - Modify: `src/plugin.ts` (import + register)
-- Modify: `src/typescript.ts` (wire at `'error'`; add to `hsp/tests` off-list)
+- Modify: `src/typescript.ts` (wire at `'error'`; add to `dabay6/tests` off-list)
 - Modify: `__tests__/index.test.ts` (add rule key)
 - Modify: `__tests__/typescript-preset.test.ts` (assert error for source, off for test file)
 
 **Interfaces:**
 - Consumes: `VarDeclarator` from `src/rules/types/var-declarator.type.ts` (existing: `{ id?: { name?: string }; type?: string }`).
-- Produces: default export `rule: Rule.RuleModule`; plugin key `hsp/no-inferred-type-from-private-schema`; messageId `privateSchemaType` (data: `name`, `schema`).
+- Produces: default export `rule: Rule.RuleModule`; plugin key `dabay6/no-inferred-type-from-private-schema`; messageId `privateSchemaType` (data: `name`, `schema`).
 - Produces types: `TypeAliasNode`, `VarDeclNode`.
 
 - [ ] **Step 1: Write the AST-shape type files**
@@ -332,7 +332,7 @@ import type { VarDeclNode } from './types/var-decl-node.type.ts';
  * this enforces: an exported inferred type must come from the file's single
  * exported schema. Private helper schemas stay fully private — schema and type.
  *
- * Assumes the HSP convention `import { z } from 'zod'` (namespace `z`). Type
+ * Assumes the dabay6 convention `import { z } from 'zod'` (namespace `z`). Type
  * aliases referencing an imported or non-local identifier are out of scope.
  */
 const rule: Rule.RuleModule = {
@@ -476,16 +476,16 @@ Add to the `rules` object (alphabetical, before `'no-inline-object-type'`):
 
 - [ ] **Step 7: Wire at `error` and disable in tests**
 
-In `src/typescript.ts`, add to the `// HSP custom rules` group (alphabetical, before `'hsp/no-inline-object-type'`):
+In `src/typescript.ts`, add to the `// dabay6 custom rules` group (alphabetical, before `'dabay6/no-inline-object-type'`):
 
 ```ts
-        'hsp/no-inferred-type-from-private-schema': 'error',
+        'dabay6/no-inferred-type-from-private-schema': 'error',
 ```
 
-In the `hsp/tests` block, add alongside `'hsp/no-schema-outside-schema-file': 'off',`:
+In the `dabay6/tests` block, add alongside `'dabay6/no-schema-outside-schema-file': 'off',`:
 
 ```ts
-        'hsp/no-inferred-type-from-private-schema': 'off',
+        'dabay6/no-inferred-type-from-private-schema': 'off',
 ```
 
 - [ ] **Step 8: Update the plugin rule-list test**
@@ -495,8 +495,8 @@ In `__tests__/index.test.ts`, add `'no-inferred-type-from-private-schema',` to t
 - [ ] **Step 9: Add preset severity assertions**
 
 In `__tests__/typescript-preset.test.ts`:
-- First test (source `.ts`): add `expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([2]);`
-- Second test (`*.test.ts` off-list): add `expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([0]);`
+- First test (source `.ts`): add `expect(r['dabay6/no-inferred-type-from-private-schema']).toEqual([2]);`
+- Second test (`*.test.ts` off-list): add `expect(r['dabay6/no-inferred-type-from-private-schema']).toEqual([0]);`
 
 - [ ] **Step 10: Run the full suite + self-lint**
 
@@ -507,7 +507,7 @@ Expected: all green.
 
 ```bash
 git add src/rules/no-inferred-type-from-private-schema.ts src/rules/types/type-alias-node.type.ts src/rules/types/var-decl-node.type.ts __tests__/no-inferred-type-from-private-schema.test.ts src/plugin.ts src/typescript.ts __tests__/index.test.ts __tests__/typescript-preset.test.ts
-git commit -m "feat: forbid exported inferred types from private schemas" -m "New always-on hsp/no-inferred-type-from-private-schema rule: in a .schema.ts file, an exported z.infer<typeof X> type requires X to be exported. Action required: move private helper schemas whose types are exported into their own .schema.ts files."
+git commit -m "feat: forbid exported inferred types from private schemas" -m "New always-on dabay6/no-inferred-type-from-private-schema rule: in a .schema.ts file, an exported z.infer<typeof X> type requires X to be exported. Action required: move private helper schemas whose types are exported into their own .schema.ts files."
 ```
 
 ---
@@ -528,7 +528,7 @@ Install `eslint-plugin-zod`, verify ESLint 10 compatibility, and build the `with
 
 **Interfaces:**
 - Produces: `withZod(options?: WithZodOptions) => FlatConfig[]`; type `WithZodOptions = { version?: 3 | 4; overrides?: Record<string, unknown> }`; preset getter `configs.zod`.
-- The `hsp/zod` config block name is used to locate the block in tests.
+- The `dabay6/zod` config block name is used to locate the block in tests.
 
 - [ ] **Step 1: Install the plugin**
 
@@ -591,11 +591,11 @@ import { describe, expect, test } from 'vitest';
 import { withZod } from '@/zod.ts';
 
 const block = (cfg: ReturnType<typeof withZod>) => {
-  return cfg.find((c) => { return c.name === 'hsp/zod' }) as { rules?: Record<string, unknown> };
+  return cfg.find((c) => { return c.name === 'dabay6/zod' }) as { rules?: Record<string, unknown> };
 };
 
 describe('withZod correctness core', () => {
-  test('returns a flat-config array with the hsp/zod block', () => {
+  test('returns a flat-config array with the dabay6/zod block', () => {
     const cfg = withZod();
 
     expect(Array.isArray(cfg)).toBe(true);
@@ -639,7 +639,7 @@ import type { WithZodOptions } from './types/with-zod-options.type.ts';
 /**
  * Version-agnostic correctness / footgun rules. Safe for both Zod v3 and v4
  * because they do not depend on v4-only APIs. `consistent-schema-var-name`
- * defaults to the `Schema` suffix, matching the HSP naming convention and
+ * defaults to the `Schema` suffix, matching the dabay6 naming convention and
  * closing the gap where an unsuffixed schema evades the file-placement rules.
  */
 const CORRECTNESS_CORE: Record<string, string> = {
@@ -672,7 +672,7 @@ export const withZod = ({ overrides }: WithZodOptions = {}) => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
-    name: 'hsp/zod',
+    name: 'dabay6/zod',
     plugins: { zod: zodPlugin },
     rules: {
       ...CORRECTNESS_CORE,
@@ -714,7 +714,7 @@ In `__tests__/index.test.ts`, add a test:
     const mod = await import('@/index.ts');
 
     expect(typeof mod.withZod).toBe('function');
-    expect(hsp.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
+    expect(dabay6.configs.zod.some((c) => { return c.rules?.['zod/no-any-schema'] === 'error' })).toBe(true);
   });
 ```
 
@@ -723,7 +723,7 @@ In `__tests__/index.test.ts`, add a test:
 In `README.md`, add a row to the "Available presets" table:
 
 ```
-| `hsp.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
+| `dabay6.configs.zod` | Adds `eslint-plugin-zod` correctness rules; v4 preference/deprecation rules by default (`withZod({ version: 3 })` for Zod v3) |
 ```
 
 And add a short usage section after the presets table:
@@ -732,11 +732,11 @@ And add a short usage section after the presets table:
 ### Zod schema linting (opt-in)
 
 ```js
-import hsp, { withZod } from '@hsp-direct-llc/eslint-config';
+import dabay6, { withZod } from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.typescript,
-  ...hsp.configs.zod,            // Zod v4 (default)
+  ...dabay6.configs.typescript,
+  ...dabay6.configs.zod,            // Zod v4 (default)
   // ...withZod({ version: 3 }), // for a Zod v3 project
 ];
 ```
@@ -752,7 +752,7 @@ Expected: all green. `npm run build` confirms tsup bundles the new module and th
 ```bash
 git add package.json package-lock.json src/zod.ts src/types/with-zod-options.type.ts __tests__/zod.test.ts src/index.ts __tests__/index.test.ts README.md
 git add src/typings/vendor.d.ts 2>/dev/null || true
-git commit -m "feat: add opt-in withZod() factory with eslint-plugin-zod correctness rules" -m "New hsp.configs.zod preset / withZod() factory enabling the version-agnostic correctness rules from eslint-plugin-zod, including consistent-schema-var-name (Schema suffix)."
+git commit -m "feat: add opt-in withZod() factory with eslint-plugin-zod correctness rules" -m "New dabay6.configs.zod preset / withZod() factory enabling the version-agnostic correctness rules from eslint-plugin-zod, including consistent-schema-var-name (Schema suffix)."
 ```
 
 ---
@@ -847,7 +847,7 @@ export const withZod = ({ overrides, version = 4 }: WithZodOptions = {}) => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
-    name: 'hsp/zod',
+    name: 'dabay6/zod',
     plugins: { zod: zodPlugin },
     rules,
   });
@@ -864,7 +864,7 @@ Expected: PASS (core + v4 gating).
 - [ ] **Step 5: Sanity-check the v4 set against a real schema (validation gate)**
 
 Point `withZod()` at a known v4 project to confirm the rules load and fire sensibly (no crashes, no absurd false positives):
-Run (adjust path): `npx eslint --no-config-lookup --plugin zod -c /dev/stdin F:/hspdirect/tools/tasks/packages/core/src/core/task/task-meta.schema.ts <<'EOF'` … or simpler, add a temporary fixture. Minimum bar: `npm test` green and the plugin emits no loader errors.
+Run (adjust path): `npx eslint --no-config-lookup --plugin zod -c /dev/stdin F:/dabay6direct/tools/tasks/packages/core/src/core/task/task-meta.schema.ts <<'EOF'` … or simpler, add a temporary fixture. Minimum bar: `npm test` green and the plugin emits no loader errors.
 Expected: rules evaluate without runtime errors. (Findings themselves are the consumer's to fix.)
 
 - [ ] **Step 6: Run the full suite + self-lint + build**
@@ -893,4 +893,4 @@ git commit -m "feat: layer Zod v4 preference/deprecation rules into withZod()" -
 
 **Placeholder scan:** No stubs or TBDs. Every code step contains complete, ready-to-save code. The Task 4 Step 5 command is a sanity gate with a clear minimum bar (`npm test` green + no loader errors) rather than a vague instruction. The "reconcile rule name" notes in Tasks 3–4 are concrete recovery actions (run a specific command, correct the name), not open-ended TODOs.
 
-**Type consistency:** `WithZodOptions` (`version?: 3 | 4; overrides?`) is defined in Task 3 Step 3 and consumed unchanged in Task 4 Step 3. `withZod` returns `tseslint.config(...)` in both tasks. The `hsp/zod` block name is used consistently in the factory and all tests. `TypeAliasNode` / `VarDeclNode` are defined in Task 2 Step 1 and imported in Step 4. Rule keys (`hsp/schema-file-in-schemas-folder`, `hsp/no-inferred-type-from-private-schema`) are identical across plugin registration, config wiring, and preset tests.
+**Type consistency:** `WithZodOptions` (`version?: 3 | 4; overrides?`) is defined in Task 3 Step 3 and consumed unchanged in Task 4 Step 3. `withZod` returns `tseslint.config(...)` in both tasks. The `dabay6/zod` block name is used consistently in the factory and all tests. `TypeAliasNode` / `VarDeclNode` are defined in Task 2 Step 1 and imported in Step 4. Rule keys (`dabay6/schema-file-in-schemas-folder`, `dabay6/no-inferred-type-from-private-schema`) are identical across plugin registration, config wiring, and preset tests.

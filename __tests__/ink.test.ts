@@ -11,7 +11,7 @@ describe('withInk', () => {
   test('wires the shared JSX rules (no-jsx-ternary at error, sort-jsx-props)', () => {
     const cfg = withInk({ tsconfigRootDir: ROOT });
 
-    expect(cfg.some((c) => { return c.rules?.['hsp/no-jsx-ternary'] === 'error' })).toBe(true);
+    expect(cfg.some((c) => { return c.rules?.['dabay6/no-jsx-ternary'] === 'error' })).toBe(true);
     expect(cfg.some((c) => { return c.rules?.['perfectionist/sort-jsx-props'] })).toBe(true);
   });
 
@@ -39,7 +39,7 @@ describe('withInk', () => {
   test('overrides is the final block', () => {
     const cfg = withInk({ overrides: { 'id-length': 'off' }, tsconfigRootDir: ROOT });
 
-    expect(cfg.at(-1)!.name).toBe('hsp/overrides');
+    expect(cfg.at(-1)!.name).toBe('dabay6/overrides');
     expect(cfg.at(-1)!.rules!['id-length']).toBe('off');
   });
 });

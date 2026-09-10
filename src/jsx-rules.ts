@@ -1,11 +1,11 @@
 import tseslint from 'typescript-eslint';
 
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 
 /**
  * Shared JSX hygiene for `.tsx` files, used by every JSX-based preset
  * (`withReact`, `withInk`, `withPreact`): enables JSX parsing and wires the
- * `@stylistic/jsx-*` rules, `hsp/no-jsx-ternary`, and `perfectionist/sort-jsx-props`.
+ * `@stylistic/jsx-*` rules, `dabay6/no-jsx-ternary`, and `perfectionist/sort-jsx-props`.
  * Framework-agnostic — it carries no `react-refresh` rule and no `react` settings
  * (those are React/Preact-web concerns the individual presets add themselves).
  */
@@ -22,8 +22,8 @@ export const jsxRules = tseslint.config({
       },
     },
   },
-  name: 'hsp/jsx',
-  plugins: { hsp: hspPlugin },
+  name: 'dabay6/jsx',
+  plugins: { dabay6: dabay6Plugin },
   rules: {
     '@stylistic/jsx-curly-spacing': [
       'error',
@@ -46,7 +46,7 @@ export const jsxRules = tseslint.config({
         html: true,
       },
     ],
-    'hsp/no-jsx-ternary': 'error',
+    'dabay6/no-jsx-ternary': 'error',
     'perfectionist/sort-jsx-props': [
       'error',
       {

@@ -1,7 +1,7 @@
 # Deferred type-hygiene custom rules — design
 
 - **Date:** 2026-06-30
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #2 — Add deferred type-hygiene custom rules
 - **Status:** implemented
 - **Version impact:** five new rules = `feat` → release-please bumps **1.0.0 → 1.1.0**.
@@ -76,7 +76,7 @@ Source: `rules/typescript.md` §Types — one Zod schema (plus its inferred type
 per `.schema.ts` file.
 
 - **Active only** for files matching `**/*.schema.ts`.
-- **Detection (name-based, matches the HSP `Schema`-suffix convention):** counts
+- **Detection (name-based, matches the dabay6 `Schema`-suffix convention):** counts
   top-level exported `const` declarations whose identifier name **ends with
   `Schema`**. Reports the **2nd and subsequent** such declarations.
 - **Allowed alongside:** the one inferred type (`export type X = z.infer<…>`) is
@@ -102,14 +102,14 @@ named type in its own file, never inline.
 ## Plugin + config wiring
 
 - Add the five `src/rules/*.ts` modules; register them in the plugin's `rules`
-  (the `index.ts` / `plugin.ts` barrel) under the `hsp/` namespace.
-- `withTypescript`: add `hsp/no-type-suffix-in-name`, `hsp/dts-in-typings`,
-  `hsp/schema-one-per-file` at `error` in the main block. **No test-block
+  (the `index.ts` / `plugin.ts` barrel) under the `dabay6/` namespace.
+- `withTypescript`: add `dabay6/no-type-suffix-in-name`, `dabay6/dts-in-typings`,
+  `dabay6/schema-one-per-file` at `error` in the main block. **No test-block
   exemption needed for these** — unlike `no-inline-object-type` (which tests
   rely on for inline mock/JSON casts), none of the five conflict with normal
   test patterns, so they stay on in `__tests__/`. (Revisit only if a real
   fixture is found to need an exemption.)
-- `withReact`: add `hsp/no-jsx-ternary` and `hsp/named-hook-return-type` at
+- `withReact`: add `dabay6/no-jsx-ternary` and `dabay6/named-hook-return-type` at
   `error` (the React `**/*.tsx` block for the JSX rule; hook rule applies to the
   React file set).
 

@@ -7,7 +7,7 @@ import type { WithZodOptions } from './types/with-zod-options.type.ts';
 /**
  * Version-agnostic correctness / footgun rules. Safe for both Zod v3 and v4
  * because they do not depend on v4-only APIs. `consistent-schema-var-name`
- * defaults to the `Schema` suffix, matching the HSP naming convention and
+ * defaults to the `Schema` suffix, matching the dabay6 naming convention and
  * closing the gap where an unsuffixed schema evades the file-placement rules.
  */
 const CORRECTNESS_CORE: Linter.RulesRecord = {
@@ -79,7 +79,7 @@ export const withZod = ({ overrides, version = 4 }: WithZodOptions = {}) => {
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
-    name: 'hsp/zod',
+    name: 'dabay6/zod',
     plugins: { zod: zodPlugin },
     rules,
   });

@@ -68,7 +68,7 @@ describe('withHtml behavior', () => {
       overrideConfig: withHtml({ pageFiles: ['**/*.page.htm'] }) as ESLint.Options['overrideConfig'],
       overrideConfigFile: true,
     });
-    // `.htm` is NOT matched by the hsp/html block (**/*.html), so the pages block
+    // `.htm` is NOT matched by the dabay6/html block (**/*.html), so the pages block
     // must carry its own language + plugin; otherwise html/* rules would error out.
     const [result] = await eslint.lintText('<html><body>x</body></html>\n', { filePath: 'home.page.htm' });
 

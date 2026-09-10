@@ -20,9 +20,9 @@
 ## Global Constraints
 
 - **Authoritative design:** `docs/specs/2026-07-07-architectural-boundaries-design.md`.
-- **Known-good reference config** (model the emitted plugin shape on this working file): `F:\hspdirect\datastream\clients\apps\datastream\eslint.config.mjs` (the `ELEMENTS` array + `boundaries/element-types` + `boundaries/no-private` block).
+- **Known-good reference config** (model the emitted plugin shape on this working file): `F:\dabay6direct\datastream\clients\apps\datastream\eslint.config.mjs` (the `ELEMENTS` array + `boundaries/element-types` + `boundaries/no-private` block).
 - All new options optional except `rootDir`; defaults preserve zero extra config.
-- **HSP repo rules apply to `src/`:** every top-level `type`/`interface` lives in its own `*.type.ts` file (one per file); import upward with the `@/` alias, never `../`; every exported function/const and every option field carries a JSDoc block; follow the `tseslint.config()` idiom incl. the standing `// eslint-disable-next-line @typescript-eslint/no-deprecated` comment above each `tseslint.config(` call.
+- **dabay6 repo rules apply to `src/`:** every top-level `type`/`interface` lives in its own `*.type.ts` file (one per file); import upward with the `@/` alias, never `../`; every exported function/const and every option field carries a JSDoc block; follow the `tseslint.config()` idiom incl. the standing `// eslint-disable-next-line @typescript-eslint/no-deprecated` comment above each `tseslint.config(` call.
 - **Value object literals are fine; inline object *type* literals are not** — `no-inline-object-type` flags object type literals in annotations/returns. Do not annotate helper return types with inline object types; let TypeScript infer them. Named option types go in `*.type.ts`.
 - **`configs.*` getters return a fresh array per access** — these factories return fresh arrays per call (they build via `tseslint.config()` each call).
 - **Capture-interpolation strings are literals:** write `'${from.name}'` with single quotes so the `${…}` reaches the plugin verbatim (it is the plugin's own template syntax, not JS interpolation). Only use a JS template literal when injecting a layer name, e.g. `` `${'$'}{from.${name}}` `` → the string `${from.feature}`.
@@ -142,7 +142,7 @@ const ROOT = fileURLToPath(new URL('./fixtures/arch-app', import.meta.url));
 // Hand-authored config modeled on the datastream reference. This is the shape
 // the generator (Task 4) must emit.
 const boundariesConfig = {
-  name: 'hsp/architecture',
+  name: 'dabay6/architecture',
   plugins: { boundaries: boundaries as unknown as ESLint.Plugin },
   settings: {
     'boundaries/elements': [
@@ -225,7 +225,7 @@ git commit -m "test(config): characterize eslint-plugin-boundaries element match
 ```ts
 /** Inputs for {@link boundariesBlock}: a pre-built element list + element-types rule list. */
 export type BoundariesBlockOptions = {
-  /** Config block name, e.g. `'hsp/architecture'`. */
+  /** Config block name, e.g. `'dabay6/architecture'`. */
   name: string;
   /** Anchors `boundaries/root-path` (absolute). */
   rootDir: string;
@@ -249,13 +249,13 @@ import { boundariesBlock } from '@/boundaries-block.ts';
 describe('boundariesBlock', () => {
   test('assembles a single boundaries block with plugin, settings, and rules', () => {
     const cfg = boundariesBlock({
-      name: 'hsp/test',
+      name: 'dabay6/test',
       rootDir: '/abs/root',
       ignore: ['@scope/**'],
       elements: [{ type: 'global', pattern: ['src/global/**'] }],
       rules: [{ from: ['global'], allow: ['global'] }],
     });
-    const block = cfg.find((c) => { return c.name === 'hsp/test' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/test' });
 
     expect(block).toBeDefined();
     expect(block!.plugins?.boundaries).toBeDefined();
@@ -332,7 +332,7 @@ git commit -m "feat(config): add boundariesBlock helper for eslint-plugin-bounda
 
 ---
 
-## Task 4: Architecture graph generator + `LayerSpec` + `withArchitecture` + `HSP_ARCHITECTURE_LAYERS`
+## Task 4: Architecture graph generator + `LayerSpec` + `withArchitecture` + `DABAY6_ARCHITECTURE_LAYERS`
 
 **Files:**
 - Create: `src/architecture.ts`
@@ -344,7 +344,7 @@ git commit -m "feat(config): add boundariesBlock helper for eslint-plugin-bounda
 - Consumes: `boundariesBlock` (Task 3); the working `mode` from Task 2.
 - Produces:
   - `LayerSpec = { path: string | string[]; canImport?: string[]; siblings?: boolean; encapsulated?: boolean }`
-  - `HSP_ARCHITECTURE_LAYERS: Record<string, LayerSpec>`
+  - `DABAY6_ARCHITECTURE_LAYERS: Record<string, LayerSpec>`
   - `withArchitecture(options: WithArchitectureOptions) => ConfigArray`
   - `WithArchitectureOptions = { rootDir: string; src?: string; layers?: Record<string, LayerSpec>; ignore?: string[] }`
 
@@ -375,7 +375,7 @@ export type WithArchitectureOptions = {
   rootDir: string;
   /** Source root under `rootDir`. Default `'src'`. */
   src?: string;
-  /** The layer graph. Defaults to `HSP_ARCHITECTURE_LAYERS`. */
+  /** The layer graph. Defaults to `DABAY6_ARCHITECTURE_LAYERS`. */
   layers?: Record<string, LayerSpec>;
   /** Import patterns treated as external. Default `[]`. */
   ignore?: string[];
@@ -388,10 +388,10 @@ export type WithArchitectureOptions = {
 ```ts
 import { describe, expect, test } from 'vitest';
 
-import { HSP_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
+import { DABAY6_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
 
 const block = (cfg: ReturnType<typeof withArchitecture>) => {
-  return cfg.find((c) => { return c.name === 'hsp/architecture' })!;
+  return cfg.find((c) => { return c.name === 'dabay6/architecture' })!;
 };
 const elements = (cfg: ReturnType<typeof withArchitecture>) => {
   return block(cfg).settings!['boundaries/elements'] as Array<{ type: string; pattern: string[]; capture?: string[] }>;
@@ -432,13 +432,13 @@ describe('withArchitecture generator', () => {
     expect(fromFeature.allow).toContainEqual(['feature', { name: '${from.name}' }]);
   });
 
-  test('HSP_ARCHITECTURE_LAYERS covers the standard React layers', () => {
-    expect(Object.keys(HSP_ARCHITECTURE_LAYERS).sort()).toEqual(
+  test('DABAY6_ARCHITECTURE_LAYERS covers the standard React layers', () => {
+    expect(Object.keys(DABAY6_ARCHITECTURE_LAYERS).sort()).toEqual(
       ['app', 'component', 'context', 'feature', 'global', 'hooks', 'store'].sort()
     );
   });
 
-  test('defaults layers to HSP_ARCHITECTURE_LAYERS', () => {
+  test('defaults layers to DABAY6_ARCHITECTURE_LAYERS', () => {
     const cfg = withArchitecture({ rootDir: '/r' });
 
     expect(elements(cfg).some((e) => { return e.type === 'feature' })).toBe(true);
@@ -459,8 +459,8 @@ import { boundariesBlock } from '@/boundaries-block.ts';
 import type { LayerSpec } from '@/types/layer-spec.type.ts';
 import type { WithArchitectureOptions } from '@/types/with-architecture-options.type.ts';
 
-/** The standard HSP React-app layer graph (see the architectural-boundaries design). */
-export const HSP_ARCHITECTURE_LAYERS: Record<string, LayerSpec> = {
+/** The standard dabay6 React-app layer graph (see the architectural-boundaries design). */
+export const DABAY6_ARCHITECTURE_LAYERS: Record<string, LayerSpec> = {
   app: { path: 'app/**', canImport: ['feature', 'component', 'context', 'hooks', 'store', 'global'] },
   component: { path: 'components/(*)/*', encapsulated: true, canImport: ['component', 'context', 'hooks', 'store', 'global'] },
   context: { path: 'context/**', canImport: ['hooks', 'store', 'global'] },
@@ -526,13 +526,13 @@ const buildGraph = (layers: Record<string, LayerSpec>, src: string) => {
  *   export default [...withReact({ tsconfigRootDir: import.meta.dirname }),
  *                   ...withArchitecture({ rootDir: import.meta.dirname })];
  *
- * @param options - Root dir, optional src root, layer graph (default {@link HSP_ARCHITECTURE_LAYERS}), and ignore patterns.
+ * @param options - Root dir, optional src root, layer graph (default {@link DABAY6_ARCHITECTURE_LAYERS}), and ignore patterns.
  * @returns A typescript-eslint flat-config array.
  */
-export const withArchitecture = ({ rootDir, src = 'src', layers = HSP_ARCHITECTURE_LAYERS, ignore = [] }: WithArchitectureOptions) => {
+export const withArchitecture = ({ rootDir, src = 'src', layers = DABAY6_ARCHITECTURE_LAYERS, ignore = [] }: WithArchitectureOptions) => {
   const { elements, rules } = buildGraph(layers, src);
 
-  return boundariesBlock({ name: 'hsp/architecture', rootDir, ignore, elements, rules });
+  return boundariesBlock({ name: 'dabay6/architecture', rootDir, ignore, elements, rules });
 };
 ```
 
@@ -545,7 +545,7 @@ Expected: PASS.
 
 ```bash
 git add src/architecture.ts src/types/layer-spec.type.ts src/types/with-architecture-options.type.ts __tests__/architecture.test.ts
-git commit -m "feat(config): add withArchitecture and the HSP layer graph"
+git commit -m "feat(config): add withArchitecture and the dabay6 layer graph"
 ```
 
 ---
@@ -707,7 +707,7 @@ const ROOT = fileURLToPath(new URL('./fixtures/mod-pkg', import.meta.url));
 describe('withModularity structure', () => {
   test('orders types/typings elements before the generic module patterns', () => {
     const cfg = withModularity({ rootDir: '/r' });
-    const block = cfg.find((c) => { return c.name === 'hsp/modularity' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/modularity' })!;
     const els = block.settings!['boundaries/elements'] as Array<{ type: string }>;
     const order = els.map((e) => { return e.type });
 
@@ -837,7 +837,7 @@ export const withModularity = ({ rootDir, src = 'src', ignore = [] }: WithModula
     { from: ['module-internal'], allow: ['module', 'types', ['module-internal', { name: '${from.name}' }]] },
   ];
 
-  return boundariesBlock({ name: 'hsp/modularity', rootDir, ignore, elements, rules });
+  return boundariesBlock({ name: 'dabay6/modularity', rootDir, ignore, elements, rules });
 };
 ```
 
@@ -862,7 +862,7 @@ git commit -m "feat(config): add withModularity folder-encapsulation factory"
 - Test: `__tests__/index.test.ts`
 
 **Interfaces:**
-- Produces: named exports `withArchitecture`, `withModularity`, `HSP_ARCHITECTURE_LAYERS`, and the `LayerSpec` / `WithArchitectureOptions` / `WithModularityOptions` types.
+- Produces: named exports `withArchitecture`, `withModularity`, `DABAY6_ARCHITECTURE_LAYERS`, and the `LayerSpec` / `WithArchitectureOptions` / `WithModularityOptions` types.
 
 - [ ] **Step 1: Write the failing test** — add to `__tests__/index.test.ts`:
 
@@ -872,7 +872,7 @@ git commit -m "feat(config): add withModularity folder-encapsulation factory"
 
     expect(typeof mod.withArchitecture).toBe('function');
     expect(typeof mod.withModularity).toBe('function');
-    expect(typeof mod.HSP_ARCHITECTURE_LAYERS).toBe('object');
+    expect(typeof mod.DABAY6_ARCHITECTURE_LAYERS).toBe('object');
   });
 ```
 
@@ -884,7 +884,7 @@ Expected: FAIL — undefined exports.
 - [ ] **Step 3: Implement** — add to `src/index.ts` (keep import/export groups alphabetically sorted per `perfectionist/sort-imports`):
 
 ```ts
-export { HSP_ARCHITECTURE_LAYERS, withArchitecture } from './architecture.ts';
+export { DABAY6_ARCHITECTURE_LAYERS, withArchitecture } from './architecture.ts';
 export { withModularity } from './modularity.ts';
 export type { LayerSpec } from './types/layer-spec.type.ts';
 export type { WithArchitectureOptions } from './types/with-architecture-options.type.ts';
@@ -912,7 +912,7 @@ git commit -m "feat(config): export withArchitecture and withModularity"
 
 - [ ] **Step 1: Add an "Architectural boundaries" section** to `README.md` (after the "Per-consumer configuration" section) documenting:
   - The two factories, that they wrap `eslint-plugin-boundaries`, and that they are spread after a preset and require `rootDir`.
-  - `withArchitecture`: the `LayerSpec` fields (`path`, `canImport`, `siblings`, `encapsulated`) with the sugar semantics; the consumption example; using/extending `HSP_ARCHITECTURE_LAYERS`.
+  - `withArchitecture`: the `LayerSpec` fields (`path`, `canImport`, `siblings`, `encapsulated`) with the sugar semantics; the consumption example; using/extending `DABAY6_ARCHITECTURE_LAYERS`.
   - `withModularity`: the element table (`types` / `types-internal` / `typings` / `module` / `module-internal`) and the plain-TS consumption example.
 
 Use this content:
@@ -925,7 +925,7 @@ Enforce architectural import rules by spreading a boundaries block after a prese
 ### `withArchitecture` — layered React-app graph
 
 ```js
-import hsp, { withReact, withArchitecture, HSP_ARCHITECTURE_LAYERS } from '@hsp-direct-llc/eslint-config';
+import dabay6, { withReact, withArchitecture, DABAY6_ARCHITECTURE_LAYERS } from '@dabay6/eslint-config';
 
 export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),
@@ -933,7 +933,7 @@ export default [
 ];
 ```
 
-`layers` defaults to `HSP_ARCHITECTURE_LAYERS` (app / feature / component / context / hooks / store / global). Each layer is a `LayerSpec`:
+`layers` defaults to `DABAY6_ARCHITECTURE_LAYERS` (app / feature / component / context / hooks / store / global). Each layer is a `LayerSpec`:
 
 | Field | Meaning |
 |-------|---------|
@@ -947,14 +947,14 @@ Pass a custom `layers` map for a non-standard layout, or extend the standard one
 ```js
 withArchitecture({
   rootDir: import.meta.dirname,
-  layers: { ...HSP_ARCHITECTURE_LAYERS, widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] } },
+  layers: { ...DABAY6_ARCHITECTURE_LAYERS, widgets: { path: 'widgets/(*)/*', encapsulated: true, canImport: ['global'] } },
 });
 ```
 
 ### `withModularity` — plain-TS folder encapsulation
 
 ```js
-import { withTypescript, withModularity } from '@hsp-direct-llc/eslint-config';
+import { withTypescript, withModularity } from '@dabay6/eslint-config';
 
 export default [
   ...withTypescript({ tsconfigRootDir: import.meta.dirname }),
@@ -991,7 +991,7 @@ git commit -m "docs(config): document withArchitecture and withModularity"
 
 **Spec coverage:**
 - `withArchitecture` factory + `LayerSpec` DSL + sugar → Task 4. ✓
-- `HSP_ARCHITECTURE_LAYERS` (standard graph, exported data) → Task 4. ✓
+- `DABAY6_ARCHITECTURE_LAYERS` (standard graph, exported data) → Task 4. ✓
 - `withModularity` + `types`/`typings` model + element ordering → Task 6. ✓
 - Wrap eslint-plugin-boundaries (dep + block helper) → Tasks 1, 3. ✓
 - Behavior verification (real ESLint on fixtures) → Tasks 2, 5, 6. ✓
@@ -1002,4 +1002,4 @@ git commit -m "docs(config): document withArchitecture and withModularity"
 
 **Placeholder scan:** none — every code and test step contains concrete content. The one variable is the plugin `mode` value, which Task 2 pins empirically and Tasks 4/6 reference explicitly (not a placeholder — a de-risked decision point).
 
-**Type/name consistency:** `LayerSpec`, `WithArchitectureOptions`, `WithModularityOptions`, `BoundariesBlockOptions`, `boundariesBlock`, `buildGraph`, `withArchitecture`, `withModularity`, `HSP_ARCHITECTURE_LAYERS`, and block names `hsp/architecture` / `hsp/modularity` are used consistently across tasks.
+**Type/name consistency:** `LayerSpec`, `WithArchitectureOptions`, `WithModularityOptions`, `BoundariesBlockOptions`, `boundariesBlock`, `buildGraph`, `withArchitecture`, `withModularity`, `DABAY6_ARCHITECTURE_LAYERS`, and block names `dabay6/architecture` / `dabay6/modularity` are used consistently across tasks.

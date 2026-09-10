@@ -1,7 +1,7 @@
 # `descriptive-generic-name` rule — design
 
 - **Date:** 2026-07-01
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #6 — Add descriptive-generic-name rule (obviates id-length generics exemption)
 - **Status:** implemented
 - **Version impact:** one new custom rule wired at `error` = `feat` → release-please bumps the minor.
@@ -22,7 +22,7 @@ recommendation — a single rule, not two).
   `minLength` knob — it is redundant once a pattern is enforced. Mirrors the
   shape of the existing `no-type-suffix-in-name` rule (`allow` option).
 - **Severity / scope:** wired into `withTypescript` at `'error'`, applied
-  **everywhere including test files** (NOT added to the `hsp/tests` off-block) —
+  **everywhere including test files** (NOT added to the `dabay6/tests` off-block) —
   generics in tests should be descriptive too. Landing at `error` is potentially
   breaking for consumers with single-letter generics; they opt in by bumping the
   version and rename on adoption, consistent with the other custom rules.
@@ -77,9 +77,9 @@ Reference renaming:
 ## Wiring
 
 - Register in `src/plugin.ts`: `'descriptive-generic-name': descriptiveGenericName`.
-- Add to the `hsp/typescript` `rules` block in `src/typescript.ts`:
-  `'hsp/descriptive-generic-name': 'error'`.
-- Do **not** add it to the `hsp/tests` off-block.
+- Add to the `dabay6/typescript` `rules` block in `src/typescript.ts`:
+  `'dabay6/descriptive-generic-name': 'error'`.
+- Do **not** add it to the `dabay6/tests` off-block.
 
 ## Tests
 

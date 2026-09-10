@@ -17,7 +17,7 @@ label**:
   `type:question` (open design question)
 
 **Confirm-then-file.** When a brainstorm or plan (superpowers or the
-`hsp-team-*` skills) produces deferred / out-of-scope items, do **not** write
+`dabay6-team-*` skills) produces deferred / out-of-scope items, do **not** write
 them to a file and do **not** file them silently. Instead:
 
 1. Present the deferred items as a list, each with a proposed `priority` and
@@ -26,7 +26,7 @@ them to a file and do **not** file them silently. Instead:
    `hsp-dev-os roadmap add --title "…" --body "…" --priority <p> --type <t>`.
 
 The body should carry the item's context (why it's deferred, open questions,
-spec cross-references). The `/hsp-roadmap` skill is the manual entry point for
+spec cross-references). The `/dabay6-roadmap` skill is the manual entry point for
 adding a single item. `hsp-dev-os roadmap list` renders the current roadmap;
 `hsp-dev-os roadmap labels sync` provisions the canonical labels in a repo
 (`hsp-dev-os doctor` also flags/fixes missing labels).
@@ -35,7 +35,7 @@ adding a single item. `hsp-dev-os roadmap list` renders the current roadmap;
 
 # Commit messages — Conventional Commits
 
-All commits in HSP repos follow the Conventional Commits format: `type(scope): description`. Each commit represents one logical change.
+All commits in dabay6 repos follow the Conventional Commits format: `type(scope): description`. Each commit represents one logical change.
 
 ### Type reference
 

@@ -34,7 +34,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Auth for the @hsp-direct-llc scope (GitHub Packages). Needed by both
+      # Auth for the @dabay6 scope (GitHub Packages). Needed by both
       # `npm ci` (to resolve the internal biome-config dep) and `npm publish`.
       # The committed .npmrc maps only that scope to npm.pkg.github.com; the
       # default registry stays npmjs, so public deps are unaffected.

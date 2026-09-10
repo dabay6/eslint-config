@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Close four rule-coverage-audit gaps (#30, #32, #33, #34) by adding five new custom ESLint rules, one stock rule config, and one classifier extension to `@hsp-direct-llc/eslint-config`, shipped as v4.0.0.
+**Goal:** Close four rule-coverage-audit gaps (#30, #32, #33, #34) by adding five new custom ESLint rules, one stock rule config, and one classifier extension to `@dabay6/eslint-config`, shipped as v4.0.0.
 
 **Architecture:** Each new custom rule is a `Rule.RuleModule` in `src/rules/`, registered in `src/plugin.ts`, and wired into a preset (`withTypescript` in `src/typescript.ts` or `withReact` in `src/react.ts`). File-class-scoped rules early-return on non-matching filenames. #30 extends the shared `src/rules/jsdoc-classify.ts` classifier and re-wires the two existing `require-jsdoc-*` rules. Every rule ships with a `RuleTester` unit test; presets get severity-assertion tests.
 
@@ -44,17 +44,17 @@
 
 ---
 
-## Task 1: `hsp/no-children-prop` (#33)
+## Task 1: `dabay6/no-children-prop` (#33)
 
 **Files:**
 - Create: `src/rules/no-children-prop.ts`
 - Create: `__tests__/no-children-prop.test.ts`
 - Modify: `src/plugin.ts`
-- Modify: `src/react.ts` (the `hsp/react` `**/*.tsx` block)
+- Modify: `src/react.ts` (the `dabay6/react` `**/*.tsx` block)
 - Modify: `__tests__/react.test.ts`
 
 **Interfaces:**
-- Produces: rule id `hsp/no-children-prop`, message id `noChildrenProp`. Wired at `'error'` in `withReact`'s `hsp/react` block.
+- Produces: rule id `dabay6/no-children-prop`, message id `noChildrenProp`. Wired at `'error'` in `withReact`'s `dabay6/react` block.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -154,10 +154,10 @@ Expected: PASS (4 cases).
 
 - [ ] **Step 6: Wire into `withReact`**
 
-In `src/react.ts`, in the `hsp/react` block's `rules` (the `**/*.tsx` block), add:
+In `src/react.ts`, in the `dabay6/react` block's `rules` (the `**/*.tsx` block), add:
 
 ```ts
-        'hsp/no-children-prop': 'error',
+        'dabay6/no-children-prop': 'error',
 ```
 (Add above the existing `'react-refresh/only-export-components'` line.)
 
@@ -168,7 +168,7 @@ In `__tests__/react.test.ts`, add a test inside the `describe('withReact', …)`
 ```ts
   test('wires no-children-prop at error in the tsx block', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/no-children-prop'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/no-children-prop'] === 'error' });
 
     expect(block).toBeTruthy();
   });
@@ -183,12 +183,12 @@ Expected: PASS.
 
 ```bash
 git add src/rules/no-children-prop.ts __tests__/no-children-prop.test.ts src/plugin.ts src/react.ts __tests__/react.test.ts
-git commit -m "$(printf 'feat!: add hsp/no-children-prop rule (React) (#33)\n\nFlags a JSXAttribute named children; nest children instead. Custom\nrule (no eslint-plugin-react dependency). Wired at error in withReact.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
+git commit -m "$(printf 'feat!: add dabay6/no-children-prop rule (React) (#33)\n\nFlags a JSXAttribute named children; nest children instead. Custom\nrule (no eslint-plugin-react dependency). Wired at error in withReact.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
 ```
 
 ---
 
-## Task 2: `hsp/no-schema-outside-schema-file` (#34.1)
+## Task 2: `dabay6/no-schema-outside-schema-file` (#34.1)
 
 **Files:**
 - Create: `src/rules/no-schema-outside-schema-file.ts`
@@ -199,7 +199,7 @@ git commit -m "$(printf 'feat!: add hsp/no-children-prop rule (React) (#33)\n\nF
 
 **Interfaces:**
 - Consumes: `ExportDecl` from `@/rules/types/export-decl.type.ts` (`{ declaration?: { declarations?: VarDeclarator[]; type?: string }; parent?: { type?: string } }`).
-- Produces: rule id `hsp/no-schema-outside-schema-file`, message id `misplacedSchema`. `error` in `withTypescript`, `off` in the `hsp/tests` block.
+- Produces: rule id `dabay6/no-schema-outside-schema-file`, message id `misplacedSchema`. `error` in `withTypescript`, `off` in the `dabay6/tests` block.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -324,16 +324,16 @@ Expected: PASS (5 cases).
 
 - [ ] **Step 6: Wire into `withTypescript`**
 
-In `src/typescript.ts`, in the `hsp/typescript` block's `rules`, add (after `hsp/no-relative-parent-import`):
+In `src/typescript.ts`, in the `dabay6/typescript` block's `rules`, add (after `dabay6/no-relative-parent-import`):
 
 ```ts
-        'hsp/no-schema-outside-schema-file': 'error',
+        'dabay6/no-schema-outside-schema-file': 'error',
 ```
 
-And in the `hsp/tests` block's `rules`, add (alphabetically near the other `hsp/` offs):
+And in the `dabay6/tests` block's `rules`, add (alphabetically near the other `dabay6/` offs):
 
 ```ts
-        'hsp/no-schema-outside-schema-file': 'off',
+        'dabay6/no-schema-outside-schema-file': 'off',
 ```
 
 - [ ] **Step 7: Add preset assertions**
@@ -341,13 +341,13 @@ And in the `hsp/tests` block's `rules`, add (alphabetically near the other `hsp/
 In `__tests__/typescript-preset.test.ts`, in the first test (source `.ts`) add:
 
 ```ts
-    expect(r['hsp/no-schema-outside-schema-file']).toEqual([2]);
+    expect(r['dabay6/no-schema-outside-schema-file']).toEqual([2]);
 ```
 
 In the second test (`foo.test.ts`) add:
 
 ```ts
-    expect(r['hsp/no-schema-outside-schema-file']).toEqual([0]);
+    expect(r['dabay6/no-schema-outside-schema-file']).toEqual([0]);
 ```
 
 - [ ] **Step 8: Run the affected tests**
@@ -359,12 +359,12 @@ Expected: PASS.
 
 ```bash
 git add src/rules/no-schema-outside-schema-file.ts __tests__/no-schema-outside-schema-file.test.ts src/plugin.ts src/typescript.ts __tests__/typescript-preset.test.ts
-git commit -m "$(printf 'feat!: add hsp/no-schema-outside-schema-file rule (#34)\n\nFlags a top-level exported ...Schema const in any non-.schema.ts file\n(the inverse of schema-one-per-file). error in withTypescript, off in\ntest files.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
+git commit -m "$(printf 'feat!: add dabay6/no-schema-outside-schema-file rule (#34)\n\nFlags a top-level exported ...Schema const in any non-.schema.ts file\n(the inverse of schema-one-per-file). error in withTypescript, off in\ntest files.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
 ```
 
 ---
 
-## Task 3: `hsp/type-file-in-types-folder` (#34.2)
+## Task 3: `dabay6/type-file-in-types-folder` (#34.2)
 
 **Files:**
 - Create: `src/rules/type-file-in-types-folder.ts`
@@ -374,7 +374,7 @@ git commit -m "$(printf 'feat!: add hsp/no-schema-outside-schema-file rule (#34)
 - Modify: `__tests__/typescript-preset.test.ts`
 
 **Interfaces:**
-- Produces: rule id `hsp/type-file-in-types-folder`, message id `notInTypesFolder`. `error` in `withTypescript` (not in the tests-off block).
+- Produces: rule id `dabay6/type-file-in-types-folder`, message id `notInTypesFolder`. `error` in `withTypescript` (not in the tests-off block).
 
 - [ ] **Step 1: Write the failing test**
 
@@ -493,19 +493,19 @@ Expected: PASS (6 cases).
 
 - [ ] **Step 6: Wire into `withTypescript`**
 
-In `src/typescript.ts` `hsp/typescript` block's `rules`, add (after `hsp/schema-one-per-file`):
+In `src/typescript.ts` `dabay6/typescript` block's `rules`, add (after `dabay6/schema-one-per-file`):
 
 ```ts
-        'hsp/type-file-in-types-folder': 'error',
+        'dabay6/type-file-in-types-folder': 'error',
 ```
-Do **not** add it to the `hsp/tests` block (stays on).
+Do **not** add it to the `dabay6/tests` block (stays on).
 
 - [ ] **Step 7: Add preset assertion**
 
 In `__tests__/typescript-preset.test.ts` first test add:
 
 ```ts
-    expect(r['hsp/type-file-in-types-folder']).toEqual([2]);
+    expect(r['dabay6/type-file-in-types-folder']).toEqual([2]);
 ```
 
 - [ ] **Step 8: Run the affected tests**
@@ -517,23 +517,23 @@ Expected: PASS.
 
 ```bash
 git add src/rules/type-file-in-types-folder.ts __tests__/type-file-in-types-folder.test.ts src/plugin.ts src/typescript.ts __tests__/typescript-preset.test.ts
-git commit -m "$(printf 'feat!: add hsp/type-file-in-types-folder rule (#34)\n\nA .type.ts file must live under a types/ directory at any depth\n(nested grouping subfolders allowed). error in withTypescript.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
+git commit -m "$(printf 'feat!: add dabay6/type-file-in-types-folder rule (#34)\n\nA .type.ts file must live under a types/ directory at any depth\n(nested grouping subfolders allowed). error in withTypescript.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
 ```
 
 ---
 
-## Task 4: `hsp/props-name-suffix` (#34.4)
+## Task 4: `dabay6/props-name-suffix` (#34.4)
 
 **Files:**
 - Create: `src/rules/props-name-suffix.ts`
 - Create: `__tests__/props-name-suffix.test.ts`
 - Modify: `src/plugin.ts`
-- Modify: `src/react.ts` (a `hsp/react-props` rules block for `**/*.props.ts`, plus a tests-off entry)
+- Modify: `src/react.ts` (a `dabay6/react-props` rules block for `**/*.props.ts`, plus a tests-off entry)
 - Modify: `__tests__/react.test.ts`
 
 **Interfaces:**
 - Consumes: `NamedDecl` (`{ id?: { name?: string } }`), `ParentNode` (`{ parent?: ParentNode | null; type?: string }`).
-- Produces: rule id `hsp/props-name-suffix`, message id `notPropsSuffix`. `error` in `withReact`, `off` in the shared test block.
+- Produces: rule id `dabay6/props-name-suffix`, message id `notPropsSuffix`. `error` in `withReact`, `off` in the shared test block.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -655,15 +655,15 @@ Expected: PASS (6 cases).
 
 - [ ] **Step 6: Wire into `withReact`**
 
-In `src/react.ts`, add a new config block to the `tseslint.config(...)` call, after the `hsp/react` block, scoped to props files:
+In `src/react.ts`, add a new config block to the `tseslint.config(...)` call, after the `dabay6/react` block, scoped to props files:
 
 ```ts
     {
       files: ['**/*.props.ts'],
-      name: 'hsp/react-props',
-      plugins: { hsp: hspPlugin },
+      name: 'dabay6/react-props',
+      plugins: { dabay6: dabay6Plugin },
       rules: {
-        'hsp/props-name-suffix': 'error',
+        'dabay6/props-name-suffix': 'error',
       },
     },
 ```
@@ -671,17 +671,17 @@ In `src/react.ts`, add a new config block to the `tseslint.config(...)` call, af
 Add the import at the top of `src/react.ts`:
 
 ```ts
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 ```
 
-Also disable it in test files: add a block after `hsp/react-props`:
+Also disable it in test files: add a block after `dabay6/react-props`:
 
 ```ts
     {
       files: TEST_GLOBS,
-      name: 'hsp/react-props-tests-off',
+      name: 'dabay6/react-props-tests-off',
       rules: {
-        'hsp/props-name-suffix': 'off',
+        'dabay6/props-name-suffix': 'off',
       },
     },
 ```
@@ -694,7 +694,7 @@ In `__tests__/react.test.ts` add:
 ```ts
   test('wires props-name-suffix at error for *.props.ts', () => {
     const cfg = withReact({ tsconfigRootDir: ROOT });
-    const block = cfg.find((c) => { return c.rules?.['hsp/props-name-suffix'] === 'error' });
+    const block = cfg.find((c) => { return c.rules?.['dabay6/props-name-suffix'] === 'error' });
 
     expect(block).toBeTruthy();
     expect(block!.files).toContain('**/*.props.ts');
@@ -710,12 +710,12 @@ Expected: PASS.
 
 ```bash
 git add src/rules/props-name-suffix.ts __tests__/props-name-suffix.test.ts src/plugin.ts src/react.ts __tests__/react.test.ts
-git commit -m "$(printf 'feat!: add hsp/props-name-suffix rule (#34)\n\nIn a *.props.ts file, exported type/interface names must end in Props.\nerror in withReact, off in test files. The library props-field JSDoc\nsub-item is intentionally deferred.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
+git commit -m "$(printf 'feat!: add dabay6/props-name-suffix rule (#34)\n\nIn a *.props.ts file, exported type/interface names must end in Props.\nerror in withReact, off in test files. The library props-field JSDoc\nsub-item is intentionally deferred.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
 ```
 
 ---
 
-## Task 5: `hsp/hook-naming` (#34.3)
+## Task 5: `dabay6/hook-naming` (#34.3)
 
 **Files:**
 - Create: `src/rules/hook-naming.ts`
@@ -726,7 +726,7 @@ git commit -m "$(printf 'feat!: add hsp/props-name-suffix rule (#34)\n\nIn a *.p
 
 **Interfaces:**
 - Consumes: `NamedDecl`, `ParentNode`, `InitNode` (`{ init?: { type?: string } | null; value?: … }`).
-- Produces: rule id `hsp/hook-naming`, message ids `filenameContainsUse` and `exportNotUsePrefixed`. `error` in `withTypescript`.
+- Produces: rule id `dabay6/hook-naming`, message ids `filenameContainsUse` and `exportNotUsePrefixed`. `error` in `withTypescript`.
 
 **Design note (implements the spec's open item):** "filename must not contain `use`" is implemented as **must not start with the redundant `use` prefix** — `/^use(?:-|[A-Z])/` on the stem before `.hook.ts`. This flags `useAuth.hook.ts` / `use-auth.hook.ts` (redundant, since `.hook.ts` already marks it) while not false-flagging legitimate stems that merely contain the letters `use` (`mouse.hook.ts`, `pause.hook.ts`). Every top-level **exported** function / arrow-const must be `use`-prefixed (`/^use[A-Z]/`).
 
@@ -916,19 +916,19 @@ Expected: PASS (10 cases).
 
 - [ ] **Step 6: Wire into `withTypescript`**
 
-In `src/typescript.ts` `hsp/typescript` block's `rules`, add (after `hsp/dts-in-typings`):
+In `src/typescript.ts` `dabay6/typescript` block's `rules`, add (after `dabay6/dts-in-typings`):
 
 ```ts
-        'hsp/hook-naming': 'error',
+        'dabay6/hook-naming': 'error',
 ```
-Do **not** add it to the `hsp/tests` block.
+Do **not** add it to the `dabay6/tests` block.
 
 - [ ] **Step 7: Add preset assertion**
 
 In `__tests__/typescript-preset.test.ts` first test add:
 
 ```ts
-    expect(r['hsp/hook-naming']).toEqual([2]);
+    expect(r['dabay6/hook-naming']).toEqual([2]);
 ```
 
 - [ ] **Step 8: Run the affected tests**
@@ -940,7 +940,7 @@ Expected: PASS.
 
 ```bash
 git add src/rules/hook-naming.ts __tests__/hook-naming.test.ts src/plugin.ts src/typescript.ts __tests__/typescript-preset.test.ts
-git commit -m "$(printf 'feat!: add hsp/hook-naming rule (#34)\n\nIn *.hook.ts files: filename must not start with the redundant use\nprefix, and every exported function/arrow must be use-prefixed.\nerror in withTypescript.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
+git commit -m "$(printf 'feat!: add dabay6/hook-naming rule (#34)\n\nIn *.hook.ts files: filename must not start with the redundant use\nprefix, and every exported function/arrow must be use-prefixed.\nerror in withTypescript.\n\nBREAKING CHANGE: new error-level rule surfaces violations in consumers.\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>')"
 ```
 
 ---
@@ -983,7 +983,7 @@ Expected: FAIL — `nc` is `undefined` (rule not wired yet).
 
 - [ ] **Step 3: Wire the rule**
 
-In `src/typescript.ts`, in the `hsp/typescript` block's `rules`, add under the `// TYPESCRIPT` group (alphabetically among the `@typescript-eslint/*` entries, e.g. after `@typescript-eslint/consistent-type-imports`):
+In `src/typescript.ts`, in the `dabay6/typescript` block's `rules`, add under the `// TYPESCRIPT` group (alphabetically among the `@typescript-eslint/*` entries, e.g. after `@typescript-eslint/consistent-type-imports`):
 
 ```ts
         '@typescript-eslint/naming-convention': [
@@ -1120,7 +1120,7 @@ export const isDocumentableDeclaration = (node: Rule.Node): boolean => {
 
 /**
  * Returns true when the node is a `VariableDeclarator` whose name carries the
- * HSP `Schema` suffix (a Zod schema const).
+ * dabay6 `Schema` suffix (a Zod schema const).
  *
  * @param node - The ESLint rule node to test.
  * @returns True if the node is a `…Schema`-named variable declarator.
@@ -1277,12 +1277,12 @@ git add -A && git commit -m "$(printf 'fix(config): satisfy new v4 rules in pack
 
 - [ ] **Step 3: Update the README**
 
-In `README.md`, add the five new rules to the custom-rules list/table and note the extended `require-jsdoc-*` coverage and the new `@typescript-eslint/naming-convention` config. Match the existing rule-list format (find the section listing `hsp/no-type-outside-type-file` etc. and add entries alphabetically):
-- `hsp/no-children-prop` — no `children` as a JSX prop (React).
-- `hsp/no-schema-outside-schema-file` — Zod schema consts live in `*.schema.ts`.
-- `hsp/type-file-in-types-folder` — `*.type.ts` files live under a `types/` folder.
-- `hsp/hook-naming` — `*.hook.ts` filename has no redundant `use` prefix; exported hooks are `use`-prefixed.
-- `hsp/props-name-suffix` — `*.props.ts` exported type/interface names end in `Props`.
+In `README.md`, add the five new rules to the custom-rules list/table and note the extended `require-jsdoc-*` coverage and the new `@typescript-eslint/naming-convention` config. Match the existing rule-list format (find the section listing `dabay6/no-type-outside-type-file` etc. and add entries alphabetically):
+- `dabay6/no-children-prop` — no `children` as a JSX prop (React).
+- `dabay6/no-schema-outside-schema-file` — Zod schema consts live in `*.schema.ts`.
+- `dabay6/type-file-in-types-folder` — `*.type.ts` files live under a `types/` folder.
+- `dabay6/hook-naming` — `*.hook.ts` filename has no redundant `use` prefix; exported hooks are `use`-prefixed.
+- `dabay6/props-name-suffix` — `*.props.ts` exported type/interface names end in `Props`.
 - `require-jsdoc-public`/`-internal` now also cover types, interfaces, `…Schema` consts, and constants.
 - `@typescript-eslint/naming-convention` — PascalCase type names + enum members.
 
@@ -1326,4 +1326,4 @@ Open a PR to `main`. In the body: summarize the six rule changes, note v4.0.0 (b
 
 **2. Placeholder scan:** No TBD/TODO/"add error handling"/"similar to Task N". Every code step shows complete code. ✓
 
-**3. Type consistency:** `isDocumentableDeclaration`, `isSchemaConst`, extended `isPublic` are defined in Task 7 Step 3 and consumed with matching signatures in Steps 4–5. `isHookName` regex `/^use[A-Z]/` is consistent across `hook-naming` and the classifier. Message ids (`noChildrenProp`, `misplacedSchema`, `notInTypesFolder`, `notPropsSuffix`, `filenameContainsUse`/`exportNotUsePrefixed`) match between rule modules and their tests. Plugin map keys match wiring rule ids (`hsp/<key>`). ✓
+**3. Type consistency:** `isDocumentableDeclaration`, `isSchemaConst`, extended `isPublic` are defined in Task 7 Step 3 and consumed with matching signatures in Steps 4–5. `isHookName` regex `/^use[A-Z]/` is consistent across `hook-naming` and the classifier. Message ids (`noChildrenProp`, `misplacedSchema`, `notInTypesFolder`, `notPropsSuffix`, `filenameContainsUse`/`exportNotUsePrefixed`) match between rule modules and their tests. Plugin map keys match wiring rule ids (`dabay6/<key>`). ✓

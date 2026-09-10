@@ -1,6 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.4/schema.json",
-  "extends": ["@hsp-direct-llc/biome-config/node"],
+  "extends": ["@dabay6/biome-config/node"],
   "files": {
     "includes": ["src/**/*.ts", "src/**/*.tsx"]
   }

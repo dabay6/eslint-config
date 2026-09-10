@@ -4,7 +4,7 @@ export type BoundariesBlockOptions = {
   elements: unknown[];
   /** Import patterns treated as external (`boundaries/ignore`). */
   ignore: string[];
-  /** Config block name, e.g. `'hsp/architecture'`. */
+  /** Config block name, e.g. `'dabay6/architecture'`. */
   name: string;
   /**
    * Absolute path to the tsconfig used to resolve scoped-package imports (e.g.

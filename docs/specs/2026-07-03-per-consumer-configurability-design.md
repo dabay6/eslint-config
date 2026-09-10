@@ -1,13 +1,13 @@
 # Per-consumer configurability — design
 
 - **Date:** 2026-07-03
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #11 — Brainstorm: make the factory/preset configs more configurable per-consumer
 - **Status:** implemented (2026-07-07). Design approved in the #11 brainstorm; the deliverable of #11 was this doc + the implementation plan (`docs/plans/2026-07-03-per-consumer-configurability.md`). The follow-up implementation (all three slices — `overrides`/`idLength`/`unsafe`/`testFiles` options plus the `disableUnsafe`/`relaxTests` blocks and the discoverable typed `configs`) has since shipped.
 
 ## Problem
 
-A consumer using the **preset** form (`export default [...hsp.configs.typescript]`)
+A consumer using the **preset** form (`export default [...dabay6.configs.typescript]`)
 has no clean way to tune the shared config: the presets are pre-built arrays, and
 the only escape hatch today is dropping to the factory form
 (`withTypescript({ ... })`) and hand-layering override blocks. Common per-consumer
@@ -22,7 +22,7 @@ hsp-dev-os adoption (#378 Project 2) hit all of these.
 
 - **Factories** (`withBase`/`withTypescript`/`withReact`) are the typed-options
   surface.
-- **Presets** (`hsp.configs.*`) stay zero-config defaults.
+- **Presets** (`dabay6.configs.*`) stay zero-config defaults.
 - **Named appended blocks** (like `biomeCompat`) serve preset (one-liner)
   consumers, who compose them after the spread.
 - Presets are **not** parameterized, and we do **not** read consumer `settings`
@@ -40,16 +40,16 @@ IntelliSense + JSDoc. This is a binding requirement, not a nicety:
 - **Appended blocks** are NOT discoverable today: the default export is typed
   `declare const plugin: ESLint.Plugin`, whose `configs` is a loose
   `Record<string, …>` (a side effect of the `as unknown as ESLint.Plugin` cast in
-  `src/index.ts`). So `hsp.configs.` does not autocomplete named blocks or show
+  `src/index.ts`). So `dabay6.configs.` does not autocomplete named blocks or show
   their docs. The implementation MUST fix this by:
   1. Exposing every block as a **named export** (e.g. `biomeCompat` already is) so
-     `import { disableUnsafe } from '@hsp-direct-llc/eslint-config'` autocompletes
+     `import { disableUnsafe } from '@dabay6/eslint-config'` autocompletes
      and hovers show JSDoc.
   2. Typing the default export's `configs` (and any new namespace) with
      **named, JSDoc'd members** — replacing the blanket `as unknown as
      ESLint.Plugin` with a member-preserving typed shape (a scoped cast on the
      `configs` value only, so the members keep their types) — so
-     `hsp.configs.` also autocompletes with docs. The cross-package type gap is
+     `dabay6.configs.` also autocompletes with docs. The cross-package type gap is
      resolved at that boundary, not by erasing member types.
 
 ## New typed factory options
@@ -60,11 +60,11 @@ WithReactOptions` chain, so React inherits all of them.
 
 ### `overrides?: Linter.RulesRecord` (base-level)
 
-A rules map merged as the **final** config block (`name: 'hsp/overrides'`),
+A rules map merged as the **final** config block (`name: 'dabay6/overrides'`),
 last-wins — the universal, typed escape hatch for arbitrary rule-severity changes.
 
 - **Ordering rule:** the block must be the last element of the array the consumer
-  receives. The factory the consumer *calls* owns the final `hsp/overrides` block;
+  receives. The factory the consumer *calls* owns the final `dabay6/overrides` block;
   inner factory calls do NOT re-append it. Concretely: `withTypescript`/`withReact`
   do **not** pass `overrides` down to their inner `withBase`/`withTypescript`
   call — each destructures `overrides` and appends its own final block after all
@@ -88,14 +88,14 @@ flag: `no-unsafe-argument`, `no-unsafe-assignment`, `no-unsafe-call`,
 
 ### `testFiles?: { globs?: string[]; off?: string[] }` (TS-level)
 
-Extends the internal `hsp/tests` config block:
+Extends the internal `dabay6/tests` config block:
 
 - `globs` — extra test-file globs appended to the block's `files` (defaults:
   `**/__tests__/**/*.{ts,tsx}`, `**/*.test.{ts,tsx}`, `**/*.e2e.{ts,tsx}`).
 - `off` — extra rule names set to `'off'` in test files, merged onto the block's
   existing test exemptions.
 
-## New appended blocks (named exports + `hsp.configs.*` members)
+## New appended blocks (named exports + `dabay6.configs.*` members)
 
 Fixed, zero-config bundles for preset consumers who can't pass factory options.
 Each is a named export AND a JSDoc'd `configs` member, mirroring `biomeCompat`.
@@ -129,7 +129,7 @@ grow a block per rule.
 
 ## Rejected alternatives
 
-- **Parameterizing the presets** (`hsp.configs.typescript({...})`): changes the
+- **Parameterizing the presets** (`dabay6.configs.typescript({...})`): changes the
   preset API shape (getters returning arrays), duplicates the factory options
   surface, and isn't needed — appended blocks + native trailing `{ rules }` blocks
   cover preset consumers.

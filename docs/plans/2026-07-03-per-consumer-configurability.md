@@ -4,7 +4,7 @@
 > `feat/per-consumer-configurability` (base `main` @ 3.0.1, after #7/#10/#12 all
 > merged). The `overrides`/`idLength`/`unsafe`/`testFiles` factory options, the
 > `disableUnsafe`/`relaxTests` appended blocks, and the discoverable typed
-> `configs` (via the `HspPlugin` type) all shipped with tests, README docs, and a
+> `configs` (via the `Dabay6Plugin` type) all shipped with tests, README docs, and a
 > green build/typecheck/test/lint gate.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -47,7 +47,7 @@
 ```ts
   test('configs exposes named members (compile-time discoverability guard)', () => {
     // Runtime proxy for the type-level guarantee: the known keys exist.
-    const keys = Object.keys(hsp.configs!);
+    const keys = Object.keys(dabay6.configs!);
 
     expect(keys).toEqual(expect.arrayContaining(['base', 'biomeCompat', 'react', 'tailwind', 'typescript']));
   });
@@ -61,7 +61,7 @@ Expected: PASS already for the runtime keys (the getters exist). The real delive
 - [ ] **Step 3: Replace the flattening cast with a member-preserving typed plugin**
 
   Technique: keep the `configs` object's literal type and cast ONLY at the boundary
-  (the `configs` value → `ESLint.Plugin['configs']`), so `hsp.configs.<member>`
+  (the `configs` value → `ESLint.Plugin['configs']`), so `dabay6.configs.<member>`
   retains its type + JSDoc. Note: a plain `satisfies ESLint.Plugin` will not compile
   here — the typescript-eslint `ConfigArray` values don't satisfy `@eslint/core`'s
   expected `configs` type (the documented cross-package gap), which is exactly why a
@@ -71,7 +71,7 @@ In `src/index.ts`, define the plugin so `configs` keeps precise member types whi
 
 ```ts
 const plugin = {
-  ...hspPlugin,
+  ...dabay6Plugin,
   configs: { /* getters */ },
 } as unknown as ESLint.Plugin;
 
@@ -85,7 +85,7 @@ import type { ESLint } from 'eslint';
 
 // Keep precise member types for consumer IntelliSense; the cast is scoped to the
 // `configs` VALUE (the known typescript-eslint vs @eslint/core FlatConfig gap),
-// so `hsp.configs.<member>` still autocompletes with JSDoc.
+// so `dabay6.configs.<member>` still autocompletes with JSDoc.
 const configs = {
   /** JS/TS-agnostic base rules (import order, unicorn, stylistic, perfectionist). */
   get base() {
@@ -103,21 +103,21 @@ const configs = {
   get tailwind() {
     return withTailwind();
   },
-  /** Extends `base` with typed TypeScript rules and the HSP custom rules. */
+  /** Extends `base` with typed TypeScript rules and the dabay6 custom rules. */
   get typescript() {
     return withTypescript();
   },
 };
 
 const plugin = {
-  ...hspPlugin,
+  ...dabay6Plugin,
   configs: configs as unknown as ESLint.Plugin['configs'],
 };
 
 export default plugin as ESLint.Plugin & { configs: typeof configs };
 ```
 
-Note: the exact incantation may need adjustment to satisfy `tsc` — the REQUIREMENT is that `hsp.configs.biomeCompat` autocompletes with its JSDoc in a consumer editor (verify by hovering in a scratch consumer, or by `tsc` accepting `const x: ConfigArray = hsp.configs.biomeCompat`). Keep JSDoc on each getter.
+Note: the exact incantation may need adjustment to satisfy `tsc` — the REQUIREMENT is that `dabay6.configs.biomeCompat` autocompletes with its JSDoc in a consumer editor (verify by hovering in a scratch consumer, or by `tsc` accepting `const x: ConfigArray = dabay6.configs.biomeCompat`). Keep JSDoc on each getter.
 
 - [ ] **Step 4: Verify**
 
@@ -139,14 +139,14 @@ git commit -m "feat(config): expose named typed configs members for discoverabil
 
 **Interfaces:**
 - Consumes: nothing new.
-- Produces: `WithBaseOptions.overrides?: Linter.RulesRecord`; each factory appends a final `{ name: 'hsp/overrides', rules: overrides }` block when provided.
+- Produces: `WithBaseOptions.overrides?: Linter.RulesRecord`; each factory appends a final `{ name: 'dabay6/overrides', rules: overrides }` block when provided.
 
 - [ ] **Step 1: Write the failing test** — add to `__tests__/base.test.ts`:
 
 ```ts
-  test('overrides adds a final hsp/overrides block with the given rules', () => {
+  test('overrides adds a final dabay6/overrides block with the given rules', () => {
     const cfg = withBase({ overrides: { 'id-length': 'off' } });
-    const block = cfg.find((c) => { return c.name === 'hsp/overrides' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/overrides' });
 
     expect(block).toBeDefined();
     expect(block!.rules!['id-length']).toBe('off');
@@ -160,7 +160,7 @@ and to `__tests__/typescript.test.ts`:
   test('overrides is the final block in withTypescript', () => {
     const cfg = withTypescript({ overrides: { 'id-length': 'off' }, tsconfigRootDir: ROOT });
 
-    expect(cfg.at(-1)!.name).toBe('hsp/overrides');
+    expect(cfg.at(-1)!.name).toBe('dabay6/overrides');
     expect(cfg.at(-1)!.rules!['id-length']).toBe('off');
   });
 ```
@@ -168,7 +168,7 @@ and to `__tests__/typescript.test.ts`:
 - [ ] **Step 2: Run to verify it fails**
 
 Run: `npm test -- base typescript`
-Expected: FAIL — no `hsp/overrides` block.
+Expected: FAIL — no `dabay6/overrides` block.
 
 - [ ] **Step 3: Implement**
 
@@ -184,16 +184,16 @@ import type { Linter } from 'eslint';
 In `src/base.ts`: destructure `overrides`, and append as the final arg of `tseslint.config(...)`:
 
 ```ts
-    ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
+    ...(overrides ? [{ name: 'dabay6/overrides', rules: overrides }] : [])
 ```
 
 In `src/typescript.ts`: destructure `overrides`; do NOT pass it into `withBase` (strip it); append the same final block after the ts/test blocks so it is strictly last:
 
 ```ts
   const baseConfig = [...withBase({ formatter, internalPatterns: [...], namedGroups })]; // no overrides here
-  // ... existing tseslint.config(...baseConfig, { hsp/typescript }, { hsp/tests }) ...
+  // ... existing tseslint.config(...baseConfig, { dabay6/typescript }, { dabay6/tests }) ...
   // then append last:
-  //   ...(overrides ? [{ name: 'hsp/overrides', rules: overrides }] : [])
+  //   ...(overrides ? [{ name: 'dabay6/overrides', rules: overrides }] : [])
 ```
 
 In `src/react.ts`: destructure `overrides`; do NOT pass to `withTypescript`; append the final block last in its own `tseslint.config(...)`.
@@ -215,7 +215,7 @@ git commit -m "feat(config): add overrides option merged as the final block"
 ### Task 3: Slice-1 gate + README
 
 - [ ] **Step 1: Full gate** — `npm run build && npm run typecheck && npm test && npm run lint` (all green).
-- [ ] **Step 2: README** — document `overrides` (factory option) and note `hsp.configs.*` members are discoverable. Show a preset user appending a native `{ rules }` block as the one-off escape hatch.
+- [ ] **Step 2: README** — document `overrides` (factory option) and note `dabay6.configs.*` members are discoverable. Show a preset user appending a native `{ rules }` block as the one-off escape hatch.
 - [ ] **Step 3: Commit** — `docs(config): document overrides option and configs discoverability`.
 
 ---
@@ -312,7 +312,7 @@ In `src/typescript.ts`, when `unsafe === false`, append a block:
 
 ```ts
     ...(unsafe === false
-      ? [{ name: 'hsp/no-unsafe-off', rules: Object.fromEntries(NO_UNSAFE_RULES.map((r) => [r, 'off'] as const)) }]
+      ? [{ name: 'dabay6/no-unsafe-off', rules: Object.fromEntries(NO_UNSAFE_RULES.map((r) => [r, 'off'] as const)) }]
       : [])
 ```
 
@@ -325,7 +325,7 @@ In `src/typescript.ts`, when `unsafe === false`, append a block:
 
 **Files:** Modify `src/no-unsafe.ts`, `src/index.ts`; Test `__tests__/index.test.ts` (or a dedicated `__tests__/no-unsafe.test.ts`).
 
-**Interfaces:** Produces `disableUnsafe` (flat-config array) named export + `hsp.configs.disableUnsafe`.
+**Interfaces:** Produces `disableUnsafe` (flat-config array) named export + `dabay6.configs.disableUnsafe`.
 
 - [ ] **Step 1: Failing test** (`__tests__/no-unsafe.test.ts`):
 
@@ -336,7 +336,7 @@ import { disableUnsafe, NO_UNSAFE_RULES } from '@/no-unsafe.ts';
 
 describe('disableUnsafe', () => {
   test('turns every no-unsafe-* rule off in one block', () => {
-    const block = disableUnsafe.find((c) => { return c.name === 'hsp/disable-unsafe' });
+    const block = disableUnsafe.find((c) => { return c.name === 'dabay6/disable-unsafe' });
 
     for (const rule of NO_UNSAFE_RULES) {
       expect(block!.rules![rule]).toBe('off');
@@ -354,7 +354,7 @@ import tseslint from 'typescript-eslint';
 // ...
 // eslint-disable-next-line @typescript-eslint/no-deprecated
 export const disableUnsafe = tseslint.config({
-  name: 'hsp/disable-unsafe',
+  name: 'dabay6/disable-unsafe',
   rules: Object.fromEntries(NO_UNSAFE_RULES.map((rule) => { return [rule, 'off'] as const })),
 });
 ```
@@ -366,7 +366,7 @@ In `src/index.ts`: `export { disableUnsafe, NO_UNSAFE_RULES } from './no-unsafe.
 
 ### Task 7: Slice-2 gate + README
 
-- [ ] Full gate green; README documents `idLength`, `unsafe`, and `hsp.configs.disableUnsafe`; commit `docs(config): document idLength, unsafe, and disableUnsafe`.
+- [ ] Full gate green; README documents `idLength`, `unsafe`, and `dabay6.configs.disableUnsafe`; commit `docs(config): document idLength, unsafe, and disableUnsafe`.
 
 ---
 
@@ -376,14 +376,14 @@ In `src/index.ts`: `export { disableUnsafe, NO_UNSAFE_RULES } from './no-unsafe.
 
 **Files:** Modify `src/types/with-typescript-options.type.ts`, `src/typescript.ts`; Test `__tests__/typescript.test.ts`.
 
-**Interfaces:** Produces `WithTypescriptOptions.testFiles?: { globs?: string[]; off?: string[] }`; extends the internal `hsp/tests` block's `files` and adds `off` rules.
+**Interfaces:** Produces `WithTypescriptOptions.testFiles?: { globs?: string[]; off?: string[] }`; extends the internal `dabay6/tests` block's `files` and adds `off` rules.
 
 - [ ] **Step 1: Failing test** (`__tests__/typescript.test.ts`):
 
 ```ts
-  test('testFiles extends the hsp/tests block globs and off-rules', () => {
+  test('testFiles extends the dabay6/tests block globs and off-rules', () => {
     const cfg = withTypescript({ testFiles: { globs: ['**/*.spec.ts'], off: ['no-console'] }, tsconfigRootDir: ROOT });
-    const testsBlock = cfg.find((c) => { return c.name === 'hsp/tests' });
+    const testsBlock = cfg.find((c) => { return c.name === 'dabay6/tests' });
 
     expect(testsBlock!.files).toEqual(expect.arrayContaining(['**/*.spec.ts']));
     expect(testsBlock!.rules!['no-console']).toBe('off');
@@ -399,7 +399,7 @@ In `src/index.ts`: `export { disableUnsafe, NO_UNSAFE_RULES } from './no-unsafe.
   testFiles?: { globs?: string[]; off?: string[] };
 ```
 
-In `src/typescript.ts`, build the `hsp/tests` block's `files` and `rules` from the defaults plus `testFiles`:
+In `src/typescript.ts`, build the `dabay6/tests` block's `files` and `rules` from the defaults plus `testFiles`:
 
 ```ts
 const TEST_GLOBS = ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2e.{ts,tsx}'];
@@ -414,7 +414,7 @@ const TEST_GLOBS = ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}', '**/*.e2
 
 **Files:** Create `src/relax-tests.ts`; Modify `src/index.ts`; Test `__tests__/relax-tests.test.ts`.
 
-**Interfaces:** Produces `relaxTests` named export + `hsp.configs.relaxTests` — a test-glob-scoped block turning off a fixed, documented set of rules noisy in tests.
+**Interfaces:** Produces `relaxTests` named export + `dabay6.configs.relaxTests` — a test-glob-scoped block turning off a fixed, documented set of rules noisy in tests.
 
 - [ ] **Step 1: Decide the fixed rule set** (pin here): the `no-unsafe-*` family (reuse `NO_UNSAFE_RULES`), `id-length`, and `@typescript-eslint/no-magic-numbers` if enabled. Scope to `TEST_GLOBS`.
 
@@ -429,7 +429,7 @@ import { relaxTests } from '@/relax-tests.ts';
 
 describe('relaxTests', () => {
   test('is scoped to test globs and turns off id-length + no-unsafe family', () => {
-    const block = relaxTests.find((c) => { return c.name === 'hsp/relax-tests' });
+    const block = relaxTests.find((c) => { return c.name === 'dabay6/relax-tests' });
 
     expect(block!.files).toEqual(expect.arrayContaining(['**/*.test.{ts,tsx}']));
     expect(block!.rules!['id-length']).toBe('off');
@@ -447,7 +447,7 @@ describe('relaxTests', () => {
 
 ### Task 10: Slice-3 gate + README + spec status
 
-- [ ] Full gate green; README documents `testFiles` + `hsp.configs.relaxTests`; flip the design spec's status note if tracking per-slice; commit `docs(config): document testFiles and relaxTests`.
+- [ ] Full gate green; README documents `testFiles` + `dabay6.configs.relaxTests`; flip the design spec's status note if tracking per-slice; commit `docs(config): document testFiles and relaxTests`.
 
 ---
 
@@ -467,4 +467,4 @@ describe('relaxTests', () => {
 
 **Placeholder scan:** The `relaxTests` rule set is pinned in Task 9 Step 1 (not left vague). Task 1's exact typing incantation (scoped cast on the `configs` value) is flagged as needing `tsc` adjustment with a concrete acceptance check (member autocompletes / `tsc` accepts a typed assignment) — acceptable for a forward plan where the type gap's exact resolution depends on the pinned dependency versions at implementation time.
 
-**Type/name consistency:** `NO_UNSAFE_RULES`, `disableUnsafe`/`hsp/disable-unsafe`, `relaxTests`/`hsp/relax-tests`, `hsp/overrides`, `hsp/no-unsafe-off`, and the option names (`overrides`/`idLength`/`unsafe`/`testFiles`) are consistent across tasks and match the spec.
+**Type/name consistency:** `NO_UNSAFE_RULES`, `disableUnsafe`/`dabay6/disable-unsafe`, `relaxTests`/`dabay6/relax-tests`, `dabay6/overrides`, `dabay6/no-unsafe-off`, and the option names (`overrides`/`idLength`/`unsafe`/`testFiles`) are consistent across tasks and match the spec.

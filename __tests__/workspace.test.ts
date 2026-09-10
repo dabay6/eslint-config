@@ -11,9 +11,9 @@ type NoRestrictedImportsOption = [string, { patterns: Array<{ group: string[] }>
 const ROOT = process.cwd();
 const base = { rootDir: ROOT, scope: '@ent' };
 
-/** The hsp/workspace block's boundaries elements + dependency rules. */
+/** The dabay6/workspace block's boundaries elements + dependency rules. */
 const boundaries = (cfg: ReturnType<typeof withWorkspace>) => {
-  const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+  const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
   const deps = (block.rules!['boundaries/dependencies'] as DependenciesRule)[1].rules;
 
   return {
@@ -69,15 +69,15 @@ describe('withWorkspace generator', () => {
 
   test('sets import/resolver to <rootDir>/tsconfig.json', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const resolver = block.settings!['import/resolver'] as ImportResolverSettings;
 
     expect(resolver.typescript.project).toContain('tsconfig.json');
   });
 
-  test('publicApiImports defaults on when scope is given → hsp/workspace-imports with a group', () => {
+  test('publicApiImports defaults on when scope is given → dabay6/workspace-imports with a group', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace-imports' })!;
     const opt = (block.rules!['no-restricted-imports'] as NoRestrictedImportsOption)[1];
 
     expect(opt.patterns[0].group).toEqual(['@ent/*/*', '@ent/*/**']);
@@ -86,7 +86,7 @@ describe('withWorkspace generator', () => {
   test('no scope → no companion block (publicApiImports defaults off)', () => {
     const cfg = withWorkspace({ graph: { core: [] }, rootDir: ROOT });
 
-    expect(cfg.some((c) => { return c.name === 'hsp/workspace-imports' })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/workspace-imports' })).toBe(false);
   });
 
   test('publicApiImports:true without scope throws', () => {
@@ -113,7 +113,7 @@ describe('withWorkspace generator', () => {
 
   test('tsconfigPath omitted → resolver project is <rootDir>/tsconfig.json', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 
     expect(project).toBe(path.join(ROOT, 'tsconfig.json'));
@@ -121,7 +121,7 @@ describe('withWorkspace generator', () => {
 
   test('relative tsconfigPath resolves under rootDir', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.eslint.json' });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 
     expect(project).toBe(path.join(ROOT, 'tsconfig.eslint.json'));
@@ -130,7 +130,7 @@ describe('withWorkspace generator', () => {
   test('absolute tsconfigPath is used verbatim', () => {
     const abs = path.resolve(ROOT, 'packages', 'tsconfig.base.json');
     const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: abs });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 
     expect(project).toBe(abs);
@@ -138,7 +138,7 @@ describe('withWorkspace generator', () => {
 
   test('publicApiImports block globs cover both TS and JS files', () => {
     const cfg = withWorkspace({ ...base, graph: { core: [] } });
-    const block = cfg.find((c) => { return c.name === 'hsp/workspace-imports' })!;
+    const block = cfg.find((c) => { return c.name === 'dabay6/workspace-imports' })!;
 
     expect(block.files).toContain('**/*.ts');
     expect(block.files).toContain('**/*.js');

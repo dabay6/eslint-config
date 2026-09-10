@@ -13,7 +13,7 @@ export type WithTypescriptOptions = WithBaseOptions & {
    */
   projectOverrides?: { files: string[]; project: string }[];
   /**
-   * Extend the shared test-file config block (`hsp/tests`): `globs` are extra
+   * Extend the shared test-file config block (`dabay6/tests`): `globs` are extra
    * test-file patterns appended to the defaults (see `TEST_GLOBS`: files under
    * a `__tests__` directory, `*.test.*`, and `*.e2e.*`); `off` is extra rule
    * names set to `'off'` in test files; `project` scopes a secondary

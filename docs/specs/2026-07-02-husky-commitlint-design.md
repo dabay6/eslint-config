@@ -1,7 +1,7 @@
 # husky + commitlint — design
 
 - **Date:** 2026-07-02
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Issue:** #10 — Adopt husky + commitlint (mirror the clients project)
 - **Status:** implemented
 - **Version impact:** tooling/CI only (no package runtime change). Lands as `chore`/`ci` commits → no release-please version bump.
@@ -18,7 +18,7 @@ caught.
 ## Decisions (from brainstorm)
 
 - **Include cspell rules.** cspell is already configured in this repo
-  (`cspell.json` + `.cspell/hsp-enterprise.txt`), so the `cspell/*` commitlint
+  (`cspell.json` + `.cspell/dabay6.txt`), so the `cspell/*` commitlint
   rules (via `commitlint-plugin-cspell`) add no extra setup. Commit messages get
   spell-checked against the existing dictionary.
 - **Add a CI commitlint job.** A `commitlint` job in `ci.yml` lints the PR's

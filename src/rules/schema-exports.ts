@@ -2,7 +2,7 @@ import type { Rule } from 'eslint';
 
 import type { ExportDecl } from './types/export-decl.type.ts';
 
-/** True when a binding name is a Zod schema by the HSP `Schema` suffix convention. */
+/** True when a binding name is a Zod schema by the dabay6 `Schema` suffix convention. */
 const isSchemaName = (name: string | undefined): name is string => {
   return typeof name === 'string' && name.endsWith('Schema');
 };

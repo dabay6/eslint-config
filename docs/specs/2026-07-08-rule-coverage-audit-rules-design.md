@@ -3,7 +3,7 @@
 - **Status:** Approved design, pending implementation
 - **Issues:** #30, #32, #33, #34 (the "2026-07-07 rule-coverage audit" group)
 - **Date:** 2026-07-08
-- **Repo:** `@hsp-direct-llc/eslint-config`
+- **Repo:** `@dabay6/eslint-config`
 
 ## Summary
 
@@ -20,7 +20,7 @@ own cycle: **#31** (a config-API option for a per-file-subset secondary tsconfig
 boundaries Phase 2 — a large feature explicitly deferred to its own design spec).
 
 Ships as **v4.0.0** (breaking — introduces new `error`-level rules). Same
-rationale as the v3 audit spec (`2026-07-05-hsp-convention-eslint-rules-design.md`):
+rationale as the v3 audit spec (`2026-07-05-dabay6-convention-eslint-rules-design.md`):
 hsp-dev-os is effectively the only consumer and absorbs the surfaced violations
 forward; future adopters absorb theirs on adoption.
 
@@ -42,7 +42,7 @@ and `.type.ts` pairings) rather than trying to detect schemas/props/types
 structurally in arbitrary files. This keeps each rule small, unambiguous, and
 false-positive-free.
 
-#### #34.1 — `hsp/no-schema-outside-schema-file` (error; off in tests)
+#### #34.1 — `dabay6/no-schema-outside-schema-file` (error; off in tests)
 The inverse of the existing `schema-one-per-file`. In any file **not** ending in
 `*.schema.ts`, flag a top-level `…Schema`-suffixed exported const (reusing the
 same `Schema` suffix match `schema-one-per-file` uses). Directs the author to
@@ -54,7 +54,7 @@ move the schema into its own `.schema.ts` file.
   (test mocks legitimately define inline schemas), matching how
   `no-type-outside-type-file` is disabled there.
 
-#### #34.2 — `hsp/type-file-in-types-folder` (error)
+#### #34.2 — `dabay6/type-file-in-types-folder` (error)
 `no-type-outside-type-file` enforces the type-file *extension* (`.type.ts`);
 this enforces the type-file *folder*. A `*.type.ts` file must have a `types`
 directory **somewhere in its ancestor path** (any depth) — not necessarily its
@@ -72,7 +72,7 @@ immediate parent, so nested grouping under `types/` is allowed.
   `datastream/clients/packages/core/src/types`, which nests `.type.ts` files
   under `types/math/` and `types/literals/`.)
 
-#### #34.3 — `hsp/hook-naming` (error)
+#### #34.3 — `dabay6/hook-naming` (error)
 Active only in `*.hook.ts` files. Two independent checks:
 
 - **`filenameContainsUse`:** the filename segment before `.hook.ts` must not
@@ -86,7 +86,7 @@ Active only in `*.hook.ts` files. Two independent checks:
 - **Test files:** stays **on** (test files are not `*.hook.ts`, so this is moot
   in practice; kept on for consistency with other filename-scoped rules).
 
-#### #34.4 — `hsp/props-name-suffix` (error; off in tests)
+#### #34.4 — `dabay6/props-name-suffix` (error; off in tests)
 Active only in `*.props.ts` files (already a recognized file class — it is
 exempted in `no-type-outside-type-file`). A top-level **exported** `type` or
 `interface` name must end in `Props`.
@@ -96,14 +96,14 @@ exempted in `no-type-outside-type-file`). A top-level **exported** `type` or
 - **Deferred sub-item:** "props fields JSDoc'd in library packages" is NOT built
   here (see Non-goals). A note will be left on #34.
 
-### #33 — `hsp/no-children-prop` (error, `withReact`)
+### #33 — `dabay6/no-children-prop` (error, `withReact`)
 A tiny rule: report a `JSXAttribute` whose name is `children` (passing children
 as a JSX prop instead of nesting them). Custom rather than pulling in
 `eslint-plugin-react` for one rule — keeps the dependency surface small (only
 `react-refresh` + `testing-library` today).
 
 - **Scope:** `JSXAttribute` with `name.name === 'children'`.
-- **Wiring:** the `hsp/react` block in `src/react.ts` (`**/*.tsx`).
+- **Wiring:** the `dabay6/react` block in `src/react.ts` (`**/*.tsx`).
 
 ### #32 — `@typescript-eslint/naming-convention` (stock, `withTypescript`)
 Enforce the hsp-dev-os TS naming conventions via the stock rule, carefully
@@ -168,11 +168,11 @@ is double-reported.
 
 | Issue | Rule | Preset | Severity | Off in tests? |
 |---|---|---|---|---|
-| #34.1 | `hsp/no-schema-outside-schema-file` (new) | `withTypescript` | error | yes |
-| #34.2 | `hsp/type-file-in-types-folder` (new) | `withTypescript` | error | no |
-| #34.3 | `hsp/hook-naming` (new) | `withTypescript` | error | no |
-| #34.4 | `hsp/props-name-suffix` (new) | `withReact` | error | yes |
-| #33 | `hsp/no-children-prop` (new) | `withReact` | error | no |
+| #34.1 | `dabay6/no-schema-outside-schema-file` (new) | `withTypescript` | error | yes |
+| #34.2 | `dabay6/type-file-in-types-folder` (new) | `withTypescript` | error | no |
+| #34.3 | `dabay6/hook-naming` (new) | `withTypescript` | error | no |
+| #34.4 | `dabay6/props-name-suffix` (new) | `withReact` | error | yes |
+| #33 | `dabay6/no-children-prop` (new) | `withReact` | error | no |
 | #32 | `@typescript-eslint/naming-convention` (stock) | `withTypescript` | error | no |
 | #30 | `require-jsdoc-public` / `-internal` (extended) | `withTypescript` | error / warn | yes (already) |
 

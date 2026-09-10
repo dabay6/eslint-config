@@ -13,7 +13,7 @@
 - Rule file follows the existing `src/rules/*.ts` pattern: `import type { Rule } from 'eslint'`, `const rule: Rule.RuleModule = {...}`, `export default rule`.
 - `meta.schema` must set `additionalProperties: false`.
 - Default `pattern`: `^T[A-Z][A-Za-z]+$`. Default `allow`: `[]`.
-- Wired at `error`, applied everywhere — NOT added to the `hsp/tests` off-block.
+- Wired at `error`, applied everywhere — NOT added to the `dabay6/tests` off-block.
 - Tests use `@typescript-eslint/parser` and the RuleTester Vitest shim already used by sibling tests.
 - Verify commands (run from repo root): `npm test`, `npm run build`, `npm run typecheck`, `npm run lint`.
 - Commit messages are conventional-commit (release-please): `feat(rules): …`, `test(rules): …`, etc.
@@ -294,20 +294,20 @@ git commit -m "feat(rules): add rename suggestions to descriptive-generic-name"
 
 **Files:**
 - Modify: `src/plugin.ts` (import + `rules` entry)
-- Modify: `src/typescript.ts` (add `'hsp/descriptive-generic-name': 'error'` to the `hsp/typescript` rules block)
+- Modify: `src/typescript.ts` (add `'dabay6/descriptive-generic-name': 'error'` to the `dabay6/typescript` rules block)
 - Modify: `__tests__/typescript.test.ts` (assert the rule is wired at error)
 
 **Interfaces:**
 - Consumes: `export default rule` from `src/rules/descriptive-generic-name.ts`.
-- Produces: `hspPlugin.rules['descriptive-generic-name']`; `withTypescript()` config array contains a block with `rules['hsp/descriptive-generic-name'] === 'error'`.
+- Produces: `dabay6Plugin.rules['descriptive-generic-name']`; `withTypescript()` config array contains a block with `rules['dabay6/descriptive-generic-name'] === 'error'`.
 
-- [ ] **Step 1: Write the failing test** — add to `__tests__/typescript.test.ts`, inside the existing describe, near the other `hsp/*` wiring assertions (the block found via `cfg.find((c) => c.rules?.['hsp/no-type-suffix-in-name'] === 'error')`).
+- [ ] **Step 1: Write the failing test** — add to `__tests__/typescript.test.ts`, inside the existing describe, near the other `dabay6/*` wiring assertions (the block found via `cfg.find((c) => c.rules?.['dabay6/no-type-suffix-in-name'] === 'error')`).
 
 ```ts
   test('wires descriptive-generic-name at error', () => {
     const cfg = withTypescript({ tsconfigRootDir });
     const block = cfg.find((c) => {
-      return c.rules?.['hsp/descriptive-generic-name'] === 'error';
+      return c.rules?.['dabay6/descriptive-generic-name'] === 'error';
     });
 
     expect(block).toBeDefined();
@@ -335,10 +335,10 @@ and the `rules` entry (alphabetical):
     'descriptive-generic-name': descriptiveGenericName,
 ```
 
-In `src/typescript.ts`, add to the `// HSP custom rules` group in the `hsp/typescript` block's `rules` (alphabetical):
+In `src/typescript.ts`, add to the `// dabay6 custom rules` group in the `dabay6/typescript` block's `rules` (alphabetical):
 
 ```ts
-        'hsp/descriptive-generic-name': 'error',
+        'dabay6/descriptive-generic-name': 'error',
 ```
 
 - [ ] **Step 4: Run tests to verify they pass**
@@ -368,7 +368,7 @@ git commit -m "feat(config): wire descriptive-generic-name into withTypescript a
 - [ ] **Step 1: Run the full gate**
 
 Run: `npm run build && npm run typecheck && npm test && npm run lint`
-Expected: all green. The dogfood `eslint .` step must not report new `hsp/descriptive-generic-name` violations (verified: repo `src` declares no single-letter generics).
+Expected: all green. The dogfood `eslint .` step must not report new `dabay6/descriptive-generic-name` violations (verified: repo `src` declares no single-letter generics).
 
 If lint reports a violation in the repo's own source, rename that generic to a descriptive name (do not add an `allow`/disable in this package's own config).
 
@@ -377,7 +377,7 @@ If lint reports a violation in the repo's own source, rename that generic to a d
 Locate the section of `README.md` listing the custom rules (search for `no-type-suffix-in-name`). Add an entry for `descriptive-generic-name` matching the surrounding style, e.g.:
 
 ```markdown
-- **`hsp/descriptive-generic-name`** — type-parameter names must be descriptive
+- **`dabay6/descriptive-generic-name`** — type-parameter names must be descriptive
   PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare
   single letters. Options: `pattern` (default `^T[A-Z][A-Za-z]+$`) and `allow`
   (exact names to exempt). Offers an opt-in rename suggestion.
@@ -416,4 +416,4 @@ git commit -m "docs(rules): document descriptive-generic-name and mark spec impl
 
 **Placeholder scan:** No TBD/TODO; every code step shows complete code. The two "match the existing style" notes (README table, test's `tsconfigRootDir` arg) point at concrete existing anchors rather than leaving content vague. ✓
 
-**Type consistency:** `messageId` values (`nonDescriptiveGeneric`, `renameGeneric`), option keys (`pattern`, `allow`), rule key (`descriptive-generic-name` / `hsp/descriptive-generic-name`), and helper names (`suggestName`, `CONVENTIONAL`, `toPascalCase`) are consistent across Tasks 1–4. ✓
+**Type consistency:** `messageId` values (`nonDescriptiveGeneric`, `renameGeneric`), option keys (`pattern`, `allow`), rule key (`descriptive-generic-name` / `dabay6/descriptive-generic-name`), and helper names (`suggestName`, `CONVENTIONAL`, `toPascalCase`) are consistent across Tasks 1–4. ✓

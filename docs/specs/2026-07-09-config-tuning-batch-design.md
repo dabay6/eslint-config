@@ -3,7 +3,7 @@
 - **Status:** Implemented (PR #47)
 - **Issues:** #44 (no-namespace × consistent-type-imports conflict), #31 (per-file-subset secondary tsconfig project override)
 - **Date:** 2026-07-09
-- **Repo:** `@hsp-direct-llc/eslint-config`
+- **Repo:** `@dabay6/eslint-config`
 
 ## Summary
 
@@ -14,7 +14,7 @@ Two small, independent, non-breaking config improvements batched into one cycle
   `import-x/no-namespace`) contradict each other for whole-module type references
   (`typeof import('x')`), forcing an `eslint-disable import-x/no-namespace` on the
   standard vitest `importOriginal<typeof import('x')>()` idiom (26 conversions /
-  24 disables when hsp-dev-os adopted v3.4.0). Fix: a custom `hsp/no-namespace`
+  24 disables when hsp-dev-os adopted v3.4.0). Fix: a custom `dabay6/no-namespace`
   that exempts type-only namespace imports (`import type * as X`), which are
   erased at compile time.
 - **#31** — two datastream consumers need a secondary `parserOptions.project`
@@ -36,7 +36,7 @@ does); #31 adds opt-in options with no change to existing behavior.
 - Preserving the stock `import-x/no-namespace` `ignore` (module-glob) option in
   the custom rule; it is unused in the config today — YAGNI.
 
-## #44 — custom `hsp/no-namespace`
+## #44 — custom `dabay6/no-namespace`
 
 ### Why a custom rule
 The installed `eslint-plugin-import-x@4.17.1` `no-namespace` rule has only an
@@ -63,10 +63,10 @@ not apply to it. A small custom rule expresses exactly this exemption.
 
 ### Wiring
 In `src/base.ts`, the `enterprise/base` block:
-- Add `hsp: hspPlugin` to the block's `plugins` map and
-  `import { hspPlugin } from './plugin.ts';` (no circular import — `plugin.ts`
+- Add `dabay6: dabay6Plugin` to the block's `plugins` map and
+  `import { dabay6Plugin } from './plugin.ts';` (no circular import — `plugin.ts`
   does not import `base.ts`).
-- Replace `'import-x/no-namespace': 'warn'` with `'hsp/no-namespace': 'warn'`
+- Replace `'import-x/no-namespace': 'warn'` with `'dabay6/no-namespace': 'warn'`
   (same severity, same scope — the base block governs all JS + TS files).
 
 On JS files the custom rule behaves identically to the stock rule (JS has no
@@ -79,7 +79,7 @@ On JS files the custom rule behaves identically to the stock rule (JS has no
   (named); `import D from 'x';` (default); a value namespace in a `.js`-style
   input still reported (confirms non-type path).
 
-Base-preset assertion (in `__tests__/base.test.ts`): `hsp/no-namespace` resolves
+Base-preset assertion (in `__tests__/base.test.ts`): `dabay6/no-namespace` resolves
 to `warn`, and `import-x/no-namespace` is no longer set by the base block.
 
 ## #31 — secondary tsconfig `project` overrides
@@ -92,34 +92,34 @@ Extend `src/types/with-typescript-options.type.ts`:
   `projectOverrides?: { files: string[]; project: string }[]`.
 
 ### Wiring
-In `withTypescript` (`src/typescript.ts`), after the main `hsp/typescript` block
-and the `hsp/tests` block, before the final `hsp/overrides` block, emit extra
+In `withTypescript` (`src/typescript.ts`), after the main `dabay6/typescript` block
+and the `dabay6/tests` block, before the final `dabay6/overrides` block, emit extra
 flat-config blocks that override `languageOptions.parserOptions.project` for
 their file subset (later blocks win for matching files in ESLint flat config):
 
 1. If `testFiles.project` is set, emit one block scoped to the config's own
    computed `testFileGlobs` (the same `[...TEST_GLOBS, ...testFiles.globs]` array
-   the `hsp/tests` block uses — so the consumer never restates test globs):
+   the `dabay6/tests` block uses — so the consumer never restates test globs):
    ```
-   { files: testFileGlobs, name: 'hsp/tsproject-tests',
+   { files: testFileGlobs, name: 'dabay6/tsproject-tests',
      languageOptions: { parserOptions: { project: testFiles.project, tsconfigRootDir } } }
    ```
 2. For each entry in `projectOverrides` (emitted AFTER the test block, so an
    explicit override can win over the test-file project):
    ```
-   { files: override.files, name: `hsp/tsproject-override-${i}`,
+   { files: override.files, name: `dabay6/tsproject-override-${i}`,
      languageOptions: { parserOptions: { project: override.project, tsconfigRootDir } } }
    ```
 
 The `project` value is a single string, resolved relative to `tsconfigRootDir`
 (matching the main block's `project: './tsconfig.json'` + `tsconfigRootDir`). The
 override blocks set only `languageOptions.parserOptions`, not rules, so they do
-not disturb the `hsp/tests` rule-off block (which sets only rules).
+not disturb the `dabay6/tests` rule-off block (which sets only rules).
 
 ### Ordering summary (within the `tseslint.config(...)` array)
-main `hsp/typescript` → `hsp/tests` → `hsp/tsproject-tests` (if any) →
-`hsp/tsproject-override-*` (if any) → `noUnsafeOff` (if `unsafe: false`) →
-`hsp/overrides` (if any).
+main `dabay6/typescript` → `dabay6/tests` → `dabay6/tsproject-tests` (if any) →
+`dabay6/tsproject-override-*` (if any) → `noUnsafeOff` (if `unsafe: false`) →
+`dabay6/overrides` (if any).
 
 ### Tests
 `__tests__/typescript-preset.test.ts` via `ESLint.calculateConfigForFile`
@@ -132,18 +132,18 @@ main `hsp/typescript` → `hsp/tests` → `hsp/tsproject-tests` (if any) →
 
 ## Testing (both)
 
-- Rule unit test for `hsp/no-namespace` (valid + invalid + exemption).
+- Rule unit test for `dabay6/no-namespace` (valid + invalid + exemption).
 - Preset assertions for #44 (base) and #31 (typescript preset).
 - Full gate green: `npm run typecheck && npm run test && npm run build && npm run lint`
   (build precedes lint; self-lint uses built `dist/`; `warn`-level rules don't
   fail the gate). The self-lint must stay pristine — the base config dogfoods
-  `hsp/no-namespace`; the package's own source has no value namespace imports, so
+  `dabay6/no-namespace`; the package's own source has no value namespace imports, so
   no new problems are expected.
 
 ## Release
 
 Ships as **v4.1.0**. Commits: `feat(rules):` for #44, `feat(config):` for #31 —
-neither is breaking. README updated (add `hsp/no-namespace` to the rules list;
+neither is breaking. README updated (add `dabay6/no-namespace` to the rules list;
 document `testFiles.project` + `projectOverrides` in the `withTypescript` options)
 plus a short `docs/migrations` note. release-please cuts the minor from the
 `feat` commits.

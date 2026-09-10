@@ -8,7 +8,7 @@ import type { VarDeclNode } from './types/var-decl-node.type.ts';
  * True when the alias is an inline `export type Foo = …` (parent is an
  * `ExportNamedDeclaration` directly under `Program`). A type alias exported later
  * via a specifier (`export { Foo }`) is intentionally NOT treated as exported —
- * under-reporting only; the HSP convention uses inline `export type`.
+ * under-reporting only; the dabay6 convention uses inline `export type`.
  */
 const isExportedTypeAlias = (alias: TypeAliasNode): boolean => {
   return alias.parent?.type === 'ExportNamedDeclaration' && alias.parent.parent?.type === 'Program';
@@ -26,7 +26,7 @@ const isZodInferMethod = (name?: string): boolean => {
  * True when a type-alias annotation is `z.infer<typeof X>` (also `z.output` /
  * `z.input`) — i.e. a `TSTypeReference` to the qualified name `z.infer|output|input`
  * whose first type argument is a `typeof` query (`TSTypeQuery`). Only the first type
- * argument is checked; additional type arguments are not verified. Assumes the HSP
+ * argument is checked; additional type arguments are not verified. Assumes the dabay6
  * convention `import { z } from 'zod'` (namespace `z`).
  */
 const isZodInferReference = (annotation: TypeAliasNode['typeAnnotation']): boolean => {
@@ -68,7 +68,7 @@ const isTopLevelConstDeclaration = (decl: VarDeclNode): boolean => {
  * this enforces: an exported inferred type must come from the file's single
  * exported schema. Private helper schemas stay fully private — schema and type.
  *
- * Assumes the HSP convention `import { z } from 'zod'` (namespace `z`). Type
+ * Assumes the dabay6 convention `import { z } from 'zod'` (namespace `z`). Type
  * aliases referencing an imported or non-local identifier are out of scope.
  */
 const rule: Rule.RuleModule = {

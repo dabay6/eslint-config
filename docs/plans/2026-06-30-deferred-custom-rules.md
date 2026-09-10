@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add five new custom ESLint rules to `@hsp-direct-llc/eslint-config` and wire them at `error` in the factories, closing issue #2 (bumps the package to 1.1.0).
+**Goal:** Add five new custom ESLint rules to `@dabay6/eslint-config` and wire them at `error` in the factories, closing issue #2 (bumps the package to 1.1.0).
 
 **Architecture:** Each rule is a `Rule.RuleModule` in `src/rules/`, registered in the `src/plugin.ts` barrel, RuleTester-tested in `__tests__/`, and wired at `error` in `withTypescript` (3 rules) or `withReact` (2 rules). Mirrors the three existing rules' shapes exactly.
 
@@ -10,7 +10,7 @@
 
 ## Working location
 
-All work in `F:/hspdirect/eslint-config` on branch `feat/deferred-rules` (already created off the v1.0.0 main; the design spec is already committed there). `main` is protected — this lands via a PR with the `ci` check + Copilot review.
+All work in `F:/dabay6direct/eslint-config` on branch `feat/deferred-rules` (already created off the v1.0.0 main; the design spec is already committed there). `main` is protected — this lands via a PR with the `ci` check + Copilot review.
 
 ## Global Constraints
 
@@ -417,7 +417,7 @@ type ExportDecl = {
 /**
  * A `.schema.ts` file may declare at most one Zod schema (rules/typescript.md
  * §Types — one schema, plus its inferred type, per file). Schemas are matched
- * by the HSP `Schema` naming suffix; the 2nd+ top-level exported `…Schema`
+ * by the dabay6 `Schema` naming suffix; the 2nd+ top-level exported `…Schema`
  * const is reported. The inferred `type` alias is not counted.
  */
 const rule: Rule.RuleModule = {
@@ -606,8 +606,8 @@ EOF
 ### Task 6: Wire the five rules into the factories at `error`
 
 **Files:**
-- Modify: `src/typescript.ts` (main `hsp/typescript` rules block)
-- Modify: `src/react.ts` (the `hsp/react` `**/*.tsx` block; import `hspPlugin`)
+- Modify: `src/typescript.ts` (main `dabay6/typescript` rules block)
+- Modify: `src/react.ts` (the `dabay6/react` `**/*.tsx` block; import `dabay6Plugin`)
 - Modify: `__tests__/typescript.test.ts`, `__tests__/react.test.ts` (config-introspection assertions)
 
 **Interfaces:**
@@ -619,13 +619,13 @@ EOF
 ```ts
 test('wires the four new TS hygiene rules at error', () => {
   const cfg = withTypescript({ tsconfigRootDir: ROOT });
-  const block = cfg.find((c) => c?.rules?.['hsp/no-type-suffix-in-name'] === 'error');
+  const block = cfg.find((c) => c?.rules?.['dabay6/no-type-suffix-in-name'] === 'error');
   expect(block).toBeTruthy();
-  expect(block!.rules!['hsp/dts-in-typings']).toBe('error');
-  expect(block!.rules!['hsp/schema-one-per-file']).toBe('error');
+  expect(block!.rules!['dabay6/dts-in-typings']).toBe('error');
+  expect(block!.rules!['dabay6/schema-one-per-file']).toBe('error');
   // named-hook-return-type lives in the TS block (not the .tsx-only React block)
   // so it also covers hooks declared in .hook.ts files.
-  expect(block!.rules!['hsp/named-hook-return-type']).toBe('error');
+  expect(block!.rules!['dabay6/named-hook-return-type']).toBe('error');
 });
 ```
 
@@ -634,42 +634,42 @@ In `__tests__/react.test.ts`, add (only `no-jsx-ternary` is React/`.tsx`-specifi
 ```ts
 test('wires no-jsx-ternary at error in the tsx block', () => {
   const cfg = withReact({ tsconfigRootDir: ROOT });
-  const block = cfg.find((c) => c?.rules?.['hsp/no-jsx-ternary'] === 'error');
+  const block = cfg.find((c) => c?.rules?.['dabay6/no-jsx-ternary'] === 'error');
   expect(block).toBeTruthy();
-  expect(block!.plugins?.hsp).toBeTruthy();
+  expect(block!.plugins?.dabay6).toBeTruthy();
 });
 ```
 
 Run `npm test -- typescript react` → the two new tests FAIL.
 
-- [ ] **Step 2: Wire into `src/typescript.ts`.** In the main `hsp/typescript` block's `rules` object (where `hsp/no-inline-object-type: 'error'` etc. live), add (keep alphabetical within the `hsp/` group):
+- [ ] **Step 2: Wire into `src/typescript.ts`.** In the main `dabay6/typescript` block's `rules` object (where `dabay6/no-inline-object-type: 'error'` etc. live), add (keep alphabetical within the `dabay6/` group):
 
 ```ts
-        'hsp/dts-in-typings': 'error',
-        'hsp/named-hook-return-type': 'error',
-        'hsp/no-type-suffix-in-name': 'error',
-        'hsp/schema-one-per-file': 'error',
+        'dabay6/dts-in-typings': 'error',
+        'dabay6/named-hook-return-type': 'error',
+        'dabay6/no-type-suffix-in-name': 'error',
+        'dabay6/schema-one-per-file': 'error',
 ```
 
-(Note: `named-hook-return-type` is wired here too — it is a TS-AST rule that fires only on `useX` functions and is harmless on non-React TS; wiring it in the always-applied `hsp/typescript` block guarantees it runs for hook files in any project. `no-jsx-ternary` is JSX-only and goes in the React block instead — Step 3.)
+(Note: `named-hook-return-type` is wired here too — it is a TS-AST rule that fires only on `useX` functions and is harmless on non-React TS; wiring it in the always-applied `dabay6/typescript` block guarantees it runs for hook files in any project. `no-jsx-ternary` is JSX-only and goes in the React block instead — Step 3.)
 
 - [ ] **Step 3: Wire into `src/react.ts`.** Add the import at the top (with the other internal imports):
 
 ```ts
-import { hspPlugin } from './plugin.ts';
+import { dabay6Plugin } from './plugin.ts';
 ```
 
-In the `hsp/react` block (`files: ['**/*.tsx']`), add a `plugins` key registering hsp (so `hsp/` rules resolve on `.tsx` independent of the TS block) and the JSX rule in `rules`:
+In the `dabay6/react` block (`files: ['**/*.tsx']`), add a `plugins` key registering dabay6 (so `dabay6/` rules resolve on `.tsx` independent of the TS block) and the JSX rule in `rules`:
 
 ```ts
-      plugins: { hsp: hspPlugin },
+      plugins: { dabay6: dabay6Plugin },
 ```
 and in that block's `rules`:
 ```ts
-        'hsp/no-jsx-ternary': 'error',
+        'dabay6/no-jsx-ternary': 'error',
 ```
 
-(`plugins: { hsp: hspPlugin }` re-registers the same plugin object — allowed in flat config since it is the identical reference.)
+(`plugins: { dabay6: dabay6Plugin }` re-registers the same plugin object — allowed in flat config since it is the identical reference.)
 
 - [ ] **Step 4: Run → pass + dogfood.**
 - `npm test -- typescript react` → the new assertions PASS.
@@ -684,7 +684,7 @@ git commit -F- <<'EOF'
 feat(config): wire the five deferred rules at error (#2)
 
 withTypescript adds no-type-suffix-in-name, dts-in-typings, schema-one-per-file,
-named-hook-return-type; withReact adds no-jsx-ternary (and registers the hsp
+named-hook-return-type; withReact adds no-jsx-ternary (and registers the dabay6
 plugin in the tsx block). All at error.
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
@@ -700,7 +700,7 @@ EOF
 
 - [ ] **Step 1: Document the rules.** In `README.md`, add a short "Custom rules" subsection (or extend the existing one) listing all rules now shipped: the three from 1.0.0 plus `no-type-suffix-in-name` (note its `allow: string[]` option), `no-jsx-ternary`, `dts-in-typings`, `schema-one-per-file`, `named-hook-return-type`. One line each.
 
-- [ ] **Step 2: Full gate.** From `F:/hspdirect/eslint-config`:
+- [ ] **Step 2: Full gate.** From `F:/dabay6direct/eslint-config`:
 - `npm run typecheck` → 0
 - `npm run build` → OK
 - `npx biome check .` → clean
@@ -715,8 +715,8 @@ docs: document the five new custom rules (#2)
 
 Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>
 EOF
-git -c url.https://github.com/.insteadOf= -c credential.helper='!gh auth git-credential' push https://github.com/HSP-Direct-LLC/eslint-config.git feat/deferred-rules:feat/deferred-rules
-gh pr create --repo HSP-Direct-LLC/eslint-config --base main --head feat/deferred-rules --title "feat: add the five deferred type-hygiene rules (#2)" --body-file <body file>
+git -c url.https://github.com/.insteadOf= -c credential.helper='!gh auth git-credential' push https://github.com/dabay6/eslint-config.git feat/deferred-rules:feat/deferred-rules
+gh pr create --repo dabay6/eslint-config --base main --head feat/deferred-rules --title "feat: add the five deferred type-hygiene rules (#2)" --body-file <body file>
 ```
 Expected: PR opens; CI (the `ci` ruleset) runs; on merge, release-please proposes **1.1.0** (five `feat` commits). Closes #2.
 

@@ -14,7 +14,7 @@ export const withTailwind = () => {
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(pluginTailwind.configs['flat/recommended'], {
-    name: 'hsp/tailwind',
+    name: 'dabay6/tailwind',
     rules: {
       'tailwindcss/no-custom-classname': 'off',
     },

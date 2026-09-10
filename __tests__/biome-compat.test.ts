@@ -31,9 +31,9 @@ describe('biomeCompat', () => {
     );
   });
 
-  test('has a hsp/biome-compat block turning every owned rule off', () => {
+  test('has a dabay6/biome-compat block turning every owned rule off', () => {
     const block = biomeCompat.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     expect(block).toBeDefined();
@@ -45,7 +45,7 @@ describe('biomeCompat', () => {
 
   test('does not disable the kept-on rules', () => {
     const block = biomeCompat.find((c) => {
-      return c.name === 'hsp/biome-compat';
+      return c.name === 'dabay6/biome-compat';
     });
 
     for (const rule of KEPT_ON) {

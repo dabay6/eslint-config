@@ -6,11 +6,11 @@ import { describe, expect, test } from 'vitest';
 import { withTypescript } from '@/typescript.ts';
 
 /**
- * Resolve severity codes for the HSP-convention rules wired into the preset.
+ * Resolve severity codes for the dabay6-convention rules wired into the preset.
  *
  * `calculateConfigForFile` only needs a path with the right extension — the
  * file need not exist. We use paths under `src/` (not under `__tests__/`) so
- * the `hsp/tests` override block is not triggered.
+ * the `dabay6/tests` override block is not triggered.
  */
 const FIXTURES_ROOT = fileURLToPath(new URL('./fixtures/ts', import.meta.url));
 /** Package root — used to build paths for non-test source files. */
@@ -29,7 +29,7 @@ const getResolvedRules = async (eslint: ESLint, filePath: string): Promise<Resol
 };
 
 describe('withTypescript preset severities', () => {
-  test('resolves the five v3 HSP-convention rules at the correct severity for a source .ts file', async () => {
+  test('resolves the five v3 dabay6-convention rules at the correct severity for a source .ts file', async () => {
     const eslint = new ESLint({
       overrideConfig: withTypescript({
         tsconfigRootDir: FIXTURES_ROOT,
@@ -37,20 +37,20 @@ describe('withTypescript preset severities', () => {
       overrideConfigFile: true,
     });
 
-    // A real file in src/ — outside __tests__ so the hsp/tests override does not fire.
+    // A real file in src/ — outside __tests__ so the dabay6/tests override does not fire.
     const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'plugin.ts'));
 
     // Severity codes: 2 = error, 1 = warn, 0 = off
-    expect(r['hsp/hook-naming']).toEqual([2]);
-    expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([2]);
-    expect(r['hsp/no-inline-object-type']).toEqual([2]);
-    expect(r['hsp/no-type-outside-type-file']).toEqual([2]);
-    expect(r['hsp/no-relative-parent-import']).toEqual([2]);
-    expect(r['hsp/no-schema-outside-schema-file']).toEqual([2]);
-    expect(r['hsp/require-jsdoc-public']).toEqual([2]);
-    expect(r['hsp/require-jsdoc-internal']).toEqual([1]); // warn, not error
-    expect(r['hsp/type-file-in-types-folder']).toEqual([2]);
-    expect(r['hsp/schema-file-in-schemas-folder']).toEqual([2]);
+    expect(r['dabay6/hook-naming']).toEqual([2]);
+    expect(r['dabay6/no-inferred-type-from-private-schema']).toEqual([2]);
+    expect(r['dabay6/no-inline-object-type']).toEqual([2]);
+    expect(r['dabay6/no-type-outside-type-file']).toEqual([2]);
+    expect(r['dabay6/no-relative-parent-import']).toEqual([2]);
+    expect(r['dabay6/no-schema-outside-schema-file']).toEqual([2]);
+    expect(r['dabay6/require-jsdoc-public']).toEqual([2]);
+    expect(r['dabay6/require-jsdoc-internal']).toEqual([1]); // warn, not error
+    expect(r['dabay6/type-file-in-types-folder']).toEqual([2]);
+    expect(r['dabay6/schema-file-in-schemas-folder']).toEqual([2]);
   });
 
   test('turns type-hygiene / JSDoc rules off in *.test.ts; no-relative-parent-import stays error', async () => {
@@ -64,15 +64,15 @@ describe('withTypescript preset severities', () => {
     // Hypothetical test file path (need not exist; extension drives glob matching).
     const r = await getResolvedRules(eslint, path.join(PKG_ROOT, 'src', 'foo.test.ts'));
 
-    // The hsp/tests block turns these off in test files:
-    expect(r['hsp/no-inferred-type-from-private-schema']).toEqual([0]);
-    expect(r['hsp/no-inline-object-type']).toEqual([0]);
-    expect(r['hsp/no-schema-outside-schema-file']).toEqual([0]);
-    expect(r['hsp/no-type-outside-type-file']).toEqual([0]);
-    expect(r['hsp/require-jsdoc-public']).toEqual([0]);
-    expect(r['hsp/require-jsdoc-internal']).toEqual([0]);
+    // The dabay6/tests block turns these off in test files:
+    expect(r['dabay6/no-inferred-type-from-private-schema']).toEqual([0]);
+    expect(r['dabay6/no-inline-object-type']).toEqual([0]);
+    expect(r['dabay6/no-schema-outside-schema-file']).toEqual([0]);
+    expect(r['dabay6/no-type-outside-type-file']).toEqual([0]);
+    expect(r['dabay6/require-jsdoc-public']).toEqual([0]);
+    expect(r['dabay6/require-jsdoc-internal']).toEqual([0]);
     // no-relative-parent-import is NOT in the tests-off block — stays error:
-    expect(r['hsp/no-relative-parent-import']).toEqual([2]);
+    expect(r['dabay6/no-relative-parent-import']).toEqual([2]);
   });
 
   test('wires @typescript-eslint/naming-convention with typeLike/enumMember/variable selectors', async () => {
@@ -93,9 +93,9 @@ describe('withTypescript preset severities', () => {
 });
 
 describe('withTypescript project overrides (#31)', () => {
-  test('testFiles.project emits an hsp/tsproject-tests block over the test globs', () => {
+  test('testFiles.project emits an dabay6/tsproject-tests block over the test globs', () => {
     const cfg = withTypescript({ testFiles: { project: 'tsconfig.spec.json' }, tsconfigRootDir: FIXTURES_ROOT });
-    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-tests' }) as {
+    const block = cfg.find((c) => { return c.name === 'dabay6/tsproject-tests' }) as {
       files?: string[];
       languageOptions?: { parserOptions?: { project?: string } };
     };
@@ -105,12 +105,12 @@ describe('withTypescript project overrides (#31)', () => {
     expect(block.files).toContain('**/*.test.{ts,tsx}');
   });
 
-  test('each projectOverrides entry emits an hsp/tsproject-override-<i> block', () => {
+  test('each projectOverrides entry emits an dabay6/tsproject-override-<i> block', () => {
     const cfg = withTypescript({
       projectOverrides: [{ files: ['vite-plugins/**/*.ts'], project: 'tsconfig.node.json' }],
       tsconfigRootDir: FIXTURES_ROOT,
     });
-    const block = cfg.find((c) => { return c.name === 'hsp/tsproject-override-0' }) as {
+    const block = cfg.find((c) => { return c.name === 'dabay6/tsproject-override-0' }) as {
       files?: string[];
       languageOptions?: { parserOptions?: { project?: string } };
     };
@@ -120,7 +120,7 @@ describe('withTypescript project overrides (#31)', () => {
     expect(block.languageOptions?.parserOptions?.project).toBe('tsconfig.node.json');
   });
 
-  test('override blocks come after the hsp/tests block and before hsp/overrides', () => {
+  test('override blocks come after the dabay6/tests block and before dabay6/overrides', () => {
     const cfg = withTypescript({
       overrides: { 'id-length': 'off' },
       projectOverrides: [{ files: ['x/**/*.ts'], project: 'tsconfig.x.json' }],
@@ -129,15 +129,15 @@ describe('withTypescript project overrides (#31)', () => {
     });
     const idx = (name: string) => { return cfg.findIndex((c) => { return c.name === name }) };
 
-    expect(idx('hsp/tests')).toBeLessThan(idx('hsp/tsproject-tests'));
-    expect(idx('hsp/tsproject-tests')).toBeLessThan(idx('hsp/tsproject-override-0'));
-    expect(idx('hsp/tsproject-override-0')).toBeLessThan(idx('hsp/overrides'));
+    expect(idx('dabay6/tests')).toBeLessThan(idx('dabay6/tsproject-tests'));
+    expect(idx('dabay6/tsproject-tests')).toBeLessThan(idx('dabay6/tsproject-override-0'));
+    expect(idx('dabay6/tsproject-override-0')).toBeLessThan(idx('dabay6/overrides'));
   });
 
   test('no override blocks when neither option is passed', () => {
     const cfg = withTypescript({ tsconfigRootDir: FIXTURES_ROOT });
 
-    expect(cfg.some((c) => { return c.name === 'hsp/tsproject-tests' })).toBe(false);
-    expect(cfg.some((c) => { return String(c.name).startsWith('hsp/tsproject-override') })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/tsproject-tests' })).toBe(false);
+    expect(cfg.some((c) => { return String(c.name).startsWith('dabay6/tsproject-override') })).toBe(false);
   });
 });

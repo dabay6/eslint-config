@@ -61,19 +61,19 @@ describe('withBase', () => {
     expect(cfg.some((c) => { return c.rules?.['@stylistic/indent'] === 'off' })).toBe(false);
   });
 
-  test('overrides adds a final hsp/overrides block with the given rules', () => {
+  test('overrides adds a final dabay6/overrides block with the given rules', () => {
     const cfg = withBase({ overrides: { 'id-length': 'off' } });
-    const block = cfg.find((c) => { return c.name === 'hsp/overrides' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/overrides' });
 
     expect(block).toBeDefined();
     expect(block!.rules!['id-length']).toBe('off');
     expect(cfg.at(-1)).toBe(block); // must be last (last-wins)
   });
 
-  test('without overrides, no hsp/overrides block is appended', () => {
+  test('without overrides, no dabay6/overrides block is appended', () => {
     const cfg = withBase();
 
-    expect(cfg.some((c) => { return c.name === 'hsp/overrides' })).toBe(false);
+    expect(cfg.some((c) => { return c.name === 'dabay6/overrides' })).toBe(false);
   });
 
   test('idLength extends exceptions and overrides min', () => {
@@ -90,11 +90,11 @@ describe('withBase', () => {
     expect(opts.exceptions).toEqual(['_', 'a', 'b', 'e', 'g', 'i', 'r']);
   });
 
-  test('warns on namespace imports via custom hsp/no-namespace (stock rule removed)', () => {
+  test('warns on namespace imports via custom dabay6/no-namespace (stock rule removed)', () => {
     const cfg = withBase();
     const block = cfg.find((c) => { return c.name === 'enterprise/base' });
 
-    expect(block!.rules!['hsp/no-namespace']).toBe('warn');
+    expect(block!.rules!['dabay6/no-namespace']).toBe('warn');
     expect(block!.rules!['import-x/no-namespace']).toBeUndefined();
   });
 });

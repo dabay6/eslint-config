@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Add an opt-in `withHtml` preset to `@hsp-direct-llc/eslint-config` that lints plain `.html` templates (htmx UIs) with the HSP attribute conventions plus fragment-safe HTML correctness.
+**Goal:** Add an opt-in `withHtml` preset to `@dabay6/eslint-config` that lints plain `.html` templates (htmx UIs) with the dabay6 attribute conventions plus fragment-safe HTML correctness.
 
-**Architecture:** A standalone flat-config factory built on `@html-eslint/eslint-plugin`, scoped to `**/*.html`, spread alongside a JS/TS preset. Rules are hand-listed (recommended-safe correctness + HSP stylistic) under the `html/*` prefix; the three document-structure rules are omitted (off) by default and re-enabled only for a caller-supplied `pageFiles` glob.
+**Architecture:** A standalone flat-config factory built on `@html-eslint/eslint-plugin`, scoped to `**/*.html`, spread alongside a JS/TS preset. Rules are hand-listed (recommended-safe correctness + dabay6 stylistic) under the `html/*` prefix; the three document-structure rules are omitted (off) by default and re-enabled only for a caller-supplied `pageFiles` glob.
 
 **Tech Stack:** TypeScript, `typescript-eslint` (`tseslint.config`), `@html-eslint/eslint-plugin@^0.64.0`, ESLint 10, vitest.
 
@@ -16,7 +16,7 @@
 - **Template-literal surface:** an opt-in `templateFiles` glob applies a *reduced* rule set to `.ts` files (no `language` — relies on the co-spread JS/TS preset's TS parser; the plugin detects `` html`` `` templates). `require-li-container`, `indent`, `element-newline`, and the whitespace rules are excluded there; `attrs-newline` is included tentatively and dropped if the behavior fixture shows it's noisy.
 - **File scope:** the `.html` blocks apply only to `['**/*.html']` (except the caller's `pageFiles` glob); the template block applies only to `templateFiles`.
 - **Factory name:** `withHtml`. Option `pageFiles` defaults to `[]`.
-- **Ownership rule:** `withHtml` owns its final `hsp/overrides` block (last-wins), consistent with the other factories.
+- **Ownership rule:** `withHtml` owns its final `dabay6/overrides` block (last-wins), consistent with the other factories.
 - **Deprecation shim:** `tseslint.config()` is used repo-wide despite its deprecation; prefix each call with `// eslint-disable-next-line @typescript-eslint/no-deprecated` exactly as `base.ts`/`ink.ts` do.
 
 ---
@@ -116,7 +116,7 @@ git commit -m "feat: add WithHtmlOptions type"
 
 **Interfaces:**
 - Consumes: `WithHtmlOptions` (Task 2).
-- Produces: `export const withHtml: (options?: WithHtmlOptions) => ReturnType<typeof tseslint.config>` — consumed by `src/index.ts` (Task 6). Emits a config block named `hsp/html` (scope `**/*.html`), an optional `hsp/html-pages` block, an optional `hsp/html-templates` block (scope `templateFiles`), and an optional `hsp/overrides` block.
+- Produces: `export const withHtml: (options?: WithHtmlOptions) => ReturnType<typeof tseslint.config>` — consumed by `src/index.ts` (Task 6). Emits a config block named `dabay6/html` (scope `**/*.html`), an optional `dabay6/html-pages` block, an optional `dabay6/html-templates` block (scope `templateFiles`), and an optional `dabay6/overrides` block.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -133,8 +133,8 @@ const block = (configs: ReturnType<typeof withHtml>, name: string) => {
 };
 
 describe('withHtml', () => {
-  it('emits the hsp/html block scoped to **/*.html with the HSP rule set', () => {
-    const html = block(withHtml(), 'hsp/html');
+  it('emits the dabay6/html block scoped to **/*.html with the dabay6 rule set', () => {
+    const html = block(withHtml(), 'dabay6/html');
 
     expect(html).toBeDefined();
     expect(html?.files).toEqual(['**/*.html']);
@@ -147,7 +147,7 @@ describe('withHtml', () => {
   });
 
   it('omits the document-structure rules by default (fragment-safe)', () => {
-    const html = block(withHtml(), 'hsp/html');
+    const html = block(withHtml(), 'dabay6/html');
 
     expect(html?.rules?.['html/require-doctype']).toBeUndefined();
     expect(html?.rules?.['html/require-lang']).toBeUndefined();
@@ -177,7 +177,7 @@ const HTML_FILES = ['**/*.html'];
 const DOCUMENT_RULES = ['html/require-doctype', 'html/require-lang', 'html/require-title'];
 
 /**
- * The HSP HTML rule set: recommended-safe correctness plus the HSP stylistic
+ * The dabay6 HTML rule set: recommended-safe correctness plus the dabay6 stylistic
  * conventions (one attribute per line, alphabetical attrs, 2-space indent,
  * double quotes, lowercase). Fragment-safe — no document-structure rules.
  */
@@ -246,7 +246,7 @@ export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: With
     {
       files: HTML_FILES,
       language: 'html/html',
-      name: 'hsp/html',
+      name: 'dabay6/html',
       plugins: { html },
       rules: HTML_RULES,
     } as Parameters<typeof tseslint.config>[0],
@@ -254,7 +254,7 @@ export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: With
       ? [
           {
             files: pageFiles,
-            name: 'hsp/html-pages',
+            name: 'dabay6/html-pages',
             rules: Object.fromEntries(
               DOCUMENT_RULES.map((rule) => {
                 return [rule, 'error'] as const;
@@ -267,13 +267,13 @@ export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: With
       ? [
           {
             files: templateFiles,
-            name: 'hsp/html-templates',
+            name: 'dabay6/html-templates',
             plugins: { html },
             rules: TEMPLATE_HTML_RULES,
           } as Parameters<typeof tseslint.config>[0],
         ]
       : []),
-    ...(overrides ? [{ files: HTML_FILES, name: 'hsp/overrides', rules: overrides }] : [])
+    ...(overrides ? [{ files: HTML_FILES, name: 'dabay6/overrides', rules: overrides }] : [])
   );
 };
 ```
@@ -299,7 +299,7 @@ Expected: PASS. If it fails on the first block, apply the `plugins` cast from th
 
 ```bash
 git add src/html.ts __tests__/html.test.ts
-git commit -m "feat: add withHtml preset with HSP HTML rule set"
+git commit -m "feat: add withHtml preset with dabay6 HTML rule set"
 ```
 
 ---
@@ -319,7 +319,7 @@ Append inside the `describe('withHtml', …)` block:
 ```ts
   it('re-enables document rules on the pageFiles glob only', () => {
     const configs = withHtml({ pageFiles: ['**/*.page.html'] });
-    const pages = block(configs, 'hsp/html-pages');
+    const pages = block(configs, 'dabay6/html-pages');
 
     expect(pages?.files).toEqual(['**/*.page.html']);
     expect(pages?.rules?.['html/require-doctype']).toBe('error');
@@ -328,11 +328,11 @@ Append inside the `describe('withHtml', …)` block:
   });
 
   it('omits the pages block when pageFiles is empty (default)', () => {
-    expect(block(withHtml(), 'hsp/html-pages')).toBeUndefined();
+    expect(block(withHtml(), 'dabay6/html-pages')).toBeUndefined();
   });
 
-  it('emits the hsp/html-templates block with the reduced set (no structural/whitespace/language)', () => {
-    const templates = block(withHtml({ templateFiles: ['src/views/**/*.ts'] }), 'hsp/html-templates');
+  it('emits the dabay6/html-templates block with the reduced set (no structural/whitespace/language)', () => {
+    const templates = block(withHtml({ templateFiles: ['src/views/**/*.ts'] }), 'dabay6/html-templates');
 
     expect(templates?.files).toEqual(['src/views/**/*.ts']);
     expect(templates?.rules?.['html/sort-attrs']).toBe('error');
@@ -345,12 +345,12 @@ Append inside the `describe('withHtml', …)` block:
   });
 
   it('omits the templates block when templateFiles is empty (default)', () => {
-    expect(block(withHtml(), 'hsp/html-templates')).toBeUndefined();
+    expect(block(withHtml(), 'dabay6/html-templates')).toBeUndefined();
   });
 
-  it('emits a final hsp/overrides block scoped to html when overrides given', () => {
+  it('emits a final dabay6/overrides block scoped to html when overrides given', () => {
     const configs = withHtml({ overrides: { 'html/no-inline-styles': 'error' } });
-    const ov = block(configs, 'hsp/overrides');
+    const ov = block(configs, 'dabay6/overrides');
 
     expect(ov?.files).toEqual(['**/*.html']);
     expect(ov?.rules?.['html/no-inline-styles']).toBe('error');
@@ -518,7 +518,7 @@ git commit -m "test: prove withHtml lints htmx fragments and pages correctly"
 
 **Files:**
 - Modify: `src/index.ts`
-- Modify: `src/types/hsp-plugin.type.ts`
+- Modify: `src/types/dabay6-plugin.type.ts`
 - Test: `__tests__/index.test.ts`
 
 **Interfaces:**
@@ -535,7 +535,7 @@ Append to `__tests__/index.test.ts` (match the existing getter-test style for `c
     const first = plugin.configs.html;
 
     expect(Array.isArray(first)).toBe(true);
-    expect(first.some((c) => (c as { name?: string }).name === 'hsp/html')).toBe(true);
+    expect(first.some((c) => (c as { name?: string }).name === 'dabay6/html')).toBe(true);
     expect(plugin.configs.html).not.toBe(first); // fresh per access
   });
 ```
@@ -554,16 +554,16 @@ In `src/index.ts`:
 - Add the getter to the `configs` const (alphabetical, after `disableUnsafe`, before `ink`):
 
 ```ts
-  /** Opt-in: lints plain `.html` templates (htmx) with HSP attribute + correctness rules. */
+  /** Opt-in: lints plain `.html` templates (htmx) with dabay6 attribute + correctness rules. */
   get html() {
     return withHtml();
   },
 ```
 
-In `src/types/hsp-plugin.type.ts`, add the matching member to the `configs` shape (mirror the `ink` member), typed as `ReturnType<typeof withHtml>`:
+In `src/types/dabay6-plugin.type.ts`, add the matching member to the `configs` shape (mirror the `ink` member), typed as `ReturnType<typeof withHtml>`:
 
 ```ts
-    /** Opt-in: lints plain `.html` templates (htmx) with HSP attribute + correctness rules. */
+    /** Opt-in: lints plain `.html` templates (htmx) with dabay6 attribute + correctness rules. */
     html: ReturnType<typeof import('../html.ts').withHtml>;
 ```
 
@@ -575,7 +575,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/index.ts src/types/hsp-plugin.type.ts __tests__/index.test.ts
+git add src/index.ts src/types/dabay6-plugin.type.ts __tests__/index.test.ts
 git commit -m "feat: export withHtml and configs.html from the plugin"
 ```
 
@@ -588,8 +588,8 @@ git commit -m "feat: export withHtml and configs.html from the plugin"
 
 - [ ] **Step 1: Document the preset**
 
-Add `withHtml` / `hsp.configs.html` to the presets table and add a short usage section, matching the existing preset entries. Content to include:
-- One-line table row: `hsp.configs.html` — "Opt-in: lints plain `.html` templates (htmx) — attribute order/formatting + fragment-safe HTML correctness."
+Add `withHtml` / `dabay6.configs.html` to the presets table and add a short usage section, matching the existing preset entries. Content to include:
+- One-line table row: `dabay6.configs.html` — "Opt-in: lints plain `.html` templates (htmx) — attribute order/formatting + fragment-safe HTML correctness."
 - Usage snippet:
 
 ````markdown
@@ -598,10 +598,10 @@ Add `withHtml` / `hsp.configs.html` to the presets table and add a short usage s
 Lints plain `.html` templates. Standalone — spread after your JS/TS preset:
 
 ```ts
-import hsp, { withHtml } from '@hsp-direct-llc/eslint-config';
+import dabay6, { withHtml } from '@dabay6/eslint-config';
 
 export default [
-  ...hsp.configs.react,
+  ...dabay6.configs.react,
   ...withHtml(),
 ];
 ```
@@ -643,19 +643,19 @@ git commit -m "docs: document the withHtml preset"
 
 **Spec coverage:**
 - Standalone opt-in preset scoped to `**/*.html` → Task 3. ✓
-- Recommended-safe correctness + HSP stylistic, 3 doc rules off by default → Task 3 `HTML_RULES` + omission. ✓
+- Recommended-safe correctness + dabay6 stylistic, 3 doc rules off by default → Task 3 `HTML_RULES` + omission. ✓
 - `pageFiles` (default `[]`) re-enables doc rules → Tasks 3–4. ✓
 - `templateFiles` (default `[]`) applies the reduced set to `` html`` `` in `.ts`, with `require-li-container`/`indent`/`language` excluded → Tasks 3–4 (unit), Task 5 (behavior vs the `taskList` example). ✓
 - `attrs-newline` validated on the template surface (kept or dropped) → Task 5 Step 3. ✓
 - `overrides` last-wins → Tasks 3–4. ✓
-- `configs.html` getter + exports + `HspPlugin` type → Task 6. ✓
+- `configs.html` getter + exports + `Dabay6Plugin` type → Task 6. ✓
 - htmx `hx-*`/`hx-on:` accommodations proven → Task 5 behavior fixture. ✓
 - `@html-eslint` owns HTML formatting; ESLint 10 compat; template literals deferred → recorded in spec; README note (Task 7). ✓
 - Dependency added → Task 1. ✓
 
 **Placeholder scan:** none — every code/step is concrete. The Task 5 "iterate until green" steps are TDD debugging guidance with specific failure→fix mappings, not placeholders.
 
-**Type consistency:** `withHtml(options?: WithHtmlOptions)`; block names `hsp/html`, `hsp/html-pages`, `hsp/overrides`; rule prefix `html/*`; `pageFiles`/`overrides` names consistent across Tasks 2–7. `configs.html` getter type `ReturnType<typeof withHtml>` matches the factory.
+**Type consistency:** `withHtml(options?: WithHtmlOptions)`; block names `dabay6/html`, `dabay6/html-pages`, `dabay6/overrides`; rule prefix `html/*`; `pageFiles`/`overrides` names consistent across Tasks 2–7. `configs.html` getter type `ReturnType<typeof withHtml>` matches the factory.
 
 **Known implementation risks (surfaced, not hidden):**
 - The `language`/`plugins` fields may need a cast against the pinned FlatConfig types (Task 3 note).

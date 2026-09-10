@@ -3,7 +3,7 @@
 - **Status:** Implemented (PR #51)
 - **Issue:** #37 follow-ups (noted in PR #49; not blocking the v4.2.0 ship)
 - **Date:** 2026-07-10
-- **Repo:** `@hsp-direct-llc/eslint-config`
+- **Repo:** `@dabay6/eslint-config`
 
 ## Summary
 
@@ -16,7 +16,7 @@ surfaced as non-blocking follow-ups in the #37 final review / PR:
    point the resolver at it, so cross-package classification silently no-ops.
    Add an optional `tsconfigPath` — relative paths resolve under `rootDir`,
    absolute paths are used as-is, default unchanged.
-2. **Wider companion-block file coverage** — the opt-in `hsp/workspace-imports`
+2. **Wider companion-block file coverage** — the opt-in `dabay6/workspace-imports`
    deep-import rule only globbed TypeScript files (formerly `TS_FILES`), so deep
    imports from `.js/.jsx/.cjs/.mjs` files escaped it. The boundaries graph block
    itself is unrestricted; widen the companion (shipped as `IMPORT_RULE_FILES`)
@@ -58,7 +58,7 @@ export const withWorkspace = ({ …, rootDir, scope, tsconfigPath }: WithWorkspa
         ? tsconfigPath
         : path.join(rootDir, tsconfigPath);
 
-  const blocks = boundariesBlock({ elements, ignore, name: 'hsp/workspace', resolverProject, rootDir, rules });
+  const blocks = boundariesBlock({ elements, ignore, name: 'dabay6/workspace', resolverProject, rootDir, rules });
   …
 };
 ```
@@ -88,7 +88,7 @@ removes it.
   - relative `tsconfigPath` (e.g. `'tsconfig.eslint.json'`) → resolves to
     `<rootDir>/tsconfig.eslint.json`.
   - absolute `tsconfigPath` → used verbatim.
-  - `hsp/workspace-imports` block's `files` includes both a `.ts` and a `.js`
+  - `dabay6/workspace-imports` block's `files` includes both a `.ts` and a `.js`
     glob (e.g. `**/*.ts` and `**/*.js`).
 - Existing behavior tests (`__tests__/workspace-behavior.test.ts`) remain green
   (the widened globs are a superset; the fixture is TS).

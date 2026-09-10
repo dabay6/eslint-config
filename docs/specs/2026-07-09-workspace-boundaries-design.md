@@ -3,7 +3,7 @@
 - **Status:** Approved design (revised after the Task-1 spike), pending implementation
 - **Issue:** #37 (Architectural boundaries Phase 2; umbrella #29). Phase 1 (`withArchitecture` / `withModularity`) shipped.
 - **Date:** 2026-07-09
-- **Repo:** `@hsp-direct-llc/eslint-config`
+- **Repo:** `@dabay6/eslint-config`
 
 ## Summary
 
@@ -42,7 +42,7 @@ no package names, and there is **no default graph**. It is *layout-configurable*
 
 ## Non-goals
 
-- A default/standard graph (unlike `withArchitecture`'s `HSP_ARCHITECTURE_LAYERS`).
+- A default/standard graph (unlike `withArchitecture`'s `DABAY6_ARCHITECTURE_LAYERS`).
 - Import-name element matching (proven impossible in boundaries@6.0.2).
 - Enforcing relative cross-package escape imports (`../../other-pkg/src`) — hard to
   express generically; largely prevented by the graph. Part B targets deep imports
@@ -89,7 +89,7 @@ For each `[name, spec]` in `graph`:
   Deduped.
 - **Rule:** `{ from: [{ type: name }], allow: allowList.map((t) => ({ to: { type: t } })) }`.
 
-Feed `{ elements, ignore, name: 'hsp/workspace', rootDir, rules }` to `boundariesBlock`
+Feed `{ elements, ignore, name: 'dabay6/workspace', rootDir, rules }` to `boundariesBlock`
 (modern `boundaries/dependencies` — no `boundariesBlock` rule-mode change needed).
 
 **No self-allow is generated.** `boundaries/dependencies` skips same-element
@@ -118,7 +118,7 @@ never needed this key.
 
 ### Part B — `publicApiImports` companion block
 
-`hsp/workspace-imports`: stock `no-restricted-imports` with a `patterns` group derived
+`dabay6/workspace-imports`: stock `no-restricted-imports` with a `patterns` group derived
 from `scope` — forbid `<scope>/<pkg>/<subpath>` (deep), require the bare `<scope>/<pkg>`
 public entry. Group `['${scope}/*/*', '${scope}/*/**']`; scoped to the TS globs.
 Default emitted = `Boolean(scope)` (on when a scope is given; a monorepo without a
@@ -131,7 +131,7 @@ needing their own must set `publicApiImports: false` and compose it themselves
 ### Consumption
 
 ```js
-import { withReact, withWorkspace } from '@hsp-direct-llc/eslint-config';
+import { withReact, withWorkspace } from '@dabay6/eslint-config';
 
 export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),

@@ -11,7 +11,7 @@ const HTML_FILES = ['**/*.html'];
 const DOCUMENT_RULES = ['html/require-doctype', 'html/require-lang', 'html/require-title'];
 
 /**
- * The HSP HTML rule set: recommended-safe correctness plus the HSP stylistic
+ * The dabay6 HTML rule set: recommended-safe correctness plus the dabay6 stylistic
  * conventions (one attribute per line, alphabetical attrs, 2-space indent,
  * double quotes, lowercase). Fragment-safe — no document-structure rules.
  */
@@ -64,7 +64,7 @@ const TEMPLATE_HTML_RULES: Linter.RulesRecord = {
   'html/sort-attrs': 'error',
 };
 
-/** Builds the `hsp/html-pages` block re-enabling document-structure rules, if requested. */
+/** Builds the `dabay6/html-pages` block re-enabling document-structure rules, if requested. */
 const buildPageBlock = (pageFiles: string[]): Linter.Config[] => {
   if (pageFiles.length === 0) {
     return [];
@@ -74,7 +74,7 @@ const buildPageBlock = (pageFiles: string[]): Linter.Config[] => {
     {
       files: pageFiles,
       language: 'html/html',
-      name: 'hsp/html-pages',
+      name: 'dabay6/html-pages',
       plugins: { html },
       rules: Object.fromEntries(
         DOCUMENT_RULES.map((rule) => {
@@ -85,13 +85,13 @@ const buildPageBlock = (pageFiles: string[]): Linter.Config[] => {
   ];
 };
 
-/** Builds the `hsp/html-templates` block linting `html` template literals, if requested. */
+/** Builds the `dabay6/html-templates` block linting `html` template literals, if requested. */
 const buildTemplateBlock = (templateFiles: string[]): Linter.Config[] => {
   if (templateFiles.length === 0) {
     return [];
   }
 
-  return [{ files: templateFiles, name: 'hsp/html-templates', plugins: { html }, rules: TEMPLATE_HTML_RULES }];
+  return [{ files: templateFiles, name: 'dabay6/html-templates', plugins: { html }, rules: TEMPLATE_HTML_RULES }];
 };
 
 /**
@@ -110,12 +110,12 @@ export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: With
     {
       files: HTML_FILES,
       language: 'html/html',
-      name: 'hsp/html',
+      name: 'dabay6/html',
       plugins: { html },
       rules: HTML_RULES,
     },
     ...buildPageBlock(pageFiles),
     ...buildTemplateBlock(templateFiles),
-    ...(overrides ? [{ files: HTML_FILES, name: 'hsp/overrides', rules: overrides }] : [])
+    ...(overrides ? [{ files: HTML_FILES, name: 'dabay6/overrides', rules: overrides }] : [])
   );
 };

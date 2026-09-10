@@ -39,13 +39,13 @@ export const withPreact = ({
     {
       ...(pluginTestingLibrary.configs['flat/dom'] as FlatConfig.Config),
       files: TEST_GLOBS,
-      name: 'hsp/testing-library-dom-tests-only',
+      name: 'dabay6/testing-library-dom-tests-only',
     },
     ...jsxRules,
     reactRefresh.configs.vite(),
     {
       files: ['**/*.tsx'],
-      name: 'hsp/preact',
+      name: 'dabay6/preact',
       // react-refresh (Prefresh HMR correctness): plugin registered by
       // reactRefresh.configs.vite() above; we only tune the rule.
       rules: {
@@ -57,7 +57,7 @@ export const withPreact = ({
   if (componentLibrary) {
     // Internal component packages don't need strict fast-refresh constraints.
     configs.push({
-      name: 'hsp/preact-component-library',
+      name: 'dabay6/preact-component-library',
       rules: {
         'react-refresh/only-export-components': 'off',
       },
@@ -65,8 +65,8 @@ export const withPreact = ({
   }
 
   if (overrides) {
-    // Final block: withPreact owns `hsp/overrides` (not passed down to withTypescript).
-    configs.push({ name: 'hsp/overrides', rules: overrides });
+    // Final block: withPreact owns `dabay6/overrides` (not passed down to withTypescript).
+    configs.push({ name: 'dabay6/overrides', rules: overrides });
   }
 
   return configs;

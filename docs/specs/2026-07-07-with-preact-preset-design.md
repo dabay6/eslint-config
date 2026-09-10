@@ -1,7 +1,7 @@
 # `withPreact` preset — design
 
 - **Date:** 2026-07-07
-- **Repo:** `HSP-Direct-LLC/eslint-config`
+- **Repo:** `dabay6/eslint-config`
 - **Roadmap:** #39 (mirror of hsp-dev-os #426). Sibling: #38 `withInk`.
 - **Status:** proposed. Authored autonomously per the maintainer's delegation
   (spec → plan → execute without further interaction). **Decisions I would
@@ -26,7 +26,7 @@ withPreact(options) =
   tseslint.config(
     ...withTypescript({ ...options, namedGroups: [...PREACT_GROUPS, ...(options.namedGroups ?? [])] }),
     ...testingLibraryDom,     // @testing-library flat/dom, scoped to test files
-    ...jsxRules,              // shared @stylistic/jsx-*, hsp/no-jsx-ternary, sort-jsx-props, ecmaFeatures.jsx
+    ...jsxRules,              // shared @stylistic/jsx-*, dabay6/no-jsx-ternary, sort-jsx-props, ecmaFeatures.jsx
     ...(componentLibrary ? [reactRefreshOffBlock] : [reactRefreshBlock]),
     ...(options.overrides ? [finalOverridesBlock] : []),  // withPreact owns its final block
   )
@@ -66,11 +66,11 @@ export const withPreact: (options?: WithPreactOptions) => ConfigArray;
   `componentLibrary?: boolean` (disables `react-refresh/only-export-components` for
   Preact component libraries). Distinct name for symmetry and future Preact options.
 - **`PREACT_GROUPS`** (internal to `src/preact.ts`): leading `preact` import groups.
-- **`hsp.configs.preact`** — zero-config getter (`withPreact()`), added to the
-  `HspPlugin` type + `configs` const. Fresh array per access.
+- **`dabay6.configs.preact`** — zero-config getter (`withPreact()`), added to the
+  `Dabay6Plugin` type + `configs` const. Fresh array per access.
 - Named export `withPreact` and type export `WithPreactOptions` from `src/index.ts`.
 
-`withPreact` owns the final `hsp/overrides` block (does not pass `overrides` down),
+`withPreact` owns the final `dabay6/overrides` block (does not pass `overrides` down),
 consistent with the other factories.
 
 ## Files
@@ -81,18 +81,18 @@ consistent with the other factories.
   wiring (extract a small shared helper if `withReact` and `withPreact` both need
   just `flat/dom` — otherwise inline).
 - Modify `src/index.ts` — export `withPreact` + `WithPreactOptions`; add `configs.preact`.
-- Modify `src/types/hsp-plugin.type.ts` — add the `preact` member.
-- Modify `README.md` — document `withPreact` and add `hsp.configs.preact` to the table.
+- Modify `src/types/dabay6-plugin.type.ts` — add the `preact` member.
+- Modify `README.md` — document `withPreact` and add `dabay6.configs.preact` to the table.
 
 ## Testing
 
 - **Unit (`__tests__/preact.test.ts`):** `withPreact` includes the JSX block
-  (`hsp/no-jsx-ternary` at error, `sort-jsx-props`), hoists `preact` import groups,
+  (`dabay6/no-jsx-ternary` at error, `sort-jsx-props`), hoists `preact` import groups,
   includes a testing-library `flat/dom` block scoped to test files, and (default)
   wires `react-refresh/only-export-components` at warn; `componentLibrary: true`
   turns it off.
 - **Behavior (`__tests__/preact-behavior.test.ts`):** real `ESLint` over a tiny
-  Preact `.tsx` fixture — JSX parses, and a JSX ternary trips `hsp/no-jsx-ternary`.
+  Preact `.tsx` fixture — JSX parses, and a JSX ternary trips `dabay6/no-jsx-ternary`.
 - **Discoverability:** `configs.preact` getter test in `index.test.ts`.
 
 ## Interactions
