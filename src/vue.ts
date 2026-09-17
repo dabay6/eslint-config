@@ -7,6 +7,7 @@ import vueParser from 'vue-eslint-parser';
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithVueOptions } from './types/with-vue-options.type.ts';
 
+import { dabay6Plugin } from './plugin.ts';
 import { withTypescript } from './typescript.ts';
 
 /** Leading import groups hoisting `vue` (and `vue/*`, `vue-router`, `pinia`) above other imports. */
@@ -81,6 +82,27 @@ export const withVue = ({
             project: path.join(tsconfigRootDir, 'tsconfig.json'),
           },
         },
+      },
+    },
+    {
+      // withTypescript scopes its rules block to `**/*.ts` and friends, so an SFC gets none
+      // of the dabay6 conventions -- and `defineProps<{ … }>()` is exactly the generic
+      // argument with an object shape that this rule exists to catch. Left unset, a `.vue`
+      // is the one place in a consuming project where the convention is documented but
+      // never enforced, and components quietly drift onto inline literals.
+      //
+      // Only this rule is lifted into the SFC block: `one-type-per-type-file` and the
+      // folder rules have nothing to act on in a `.vue`, and the rule's fixer declines to
+      // touch an SFC anyway (it hoists a named type only into a `.type.ts` / `.props.ts` /
+      // `.schema.ts`), so the report arrives without a fix that could splice a declaration
+      // into `<script setup>`.
+      files: ['**/*.vue'],
+      name: 'dabay6/vue-typescript-conventions',
+      // The plugin is registered on withTypescript's `**/*.ts` block, which does not match
+      // an SFC; a flat-config block referencing `dabay6/*` has to carry the plugin itself.
+      plugins: { dabay6: dabay6Plugin },
+      rules: {
+        'dabay6/no-inline-object-type': 'error',
       },
     }
   );
