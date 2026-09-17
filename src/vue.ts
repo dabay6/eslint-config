@@ -92,10 +92,11 @@ export const withVue = ({
       // never enforced, and components quietly drift onto inline literals.
       //
       // Only this rule is lifted into the SFC block: `one-type-per-type-file` and the
-      // folder rules have nothing to act on in a `.vue`, and the rule's fixer declines to
-      // touch an SFC anyway (it hoists a named type only into a `.type.ts` / `.props.ts` /
-      // `.schema.ts`), so the report arrives without a fix that could splice a declaration
-      // into `<script setup>`.
+      // folder rules have nothing to act on in a `.vue`. Nothing here can rewrite an SFC
+      // either -- an `inline` report is never fixable in any file (its remedy is a whole
+      // new `.type.ts`, which a fixer cannot create), and the `nested` fix that does exist
+      // hoists only into a `.type.ts` / `.props.ts` / `.schema.ts`. So no autofix ever
+      // splices a declaration into a `<script setup>`.
       files: ['**/*.vue'],
       name: 'dabay6/vue-typescript-conventions',
       // The plugin is registered on withTypescript's `**/*.ts` block, which does not match

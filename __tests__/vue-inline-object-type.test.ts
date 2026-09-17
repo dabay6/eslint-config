@@ -36,9 +36,11 @@ describe('withVue no-inline-object-type', () => {
     expect(inlineObjectMessages(messages)).toEqual([]);
   });
 
-  // The rule's fixer hoists a named type into the file it is fixing, which is only legal
-  // in a `.type.ts` / `.props.ts` / `.schema.ts`. An SFC is none of those, so the report
-  // must stay fix-less rather than splice a `type` declaration into a `<script setup>`.
+  // A `defineProps<{ … }>()` literal reports as `inline`, and an `inline` report carries no
+  // fix in any file -- its remedy is a whole new `.type.ts`, which an ESLint fixer cannot
+  // create. The rule's only fixer is for `nested`, and that one hoists solely into a
+  // `.type.ts` / `.props.ts` / `.schema.ts`, which an SFC is not. Both halves have to hold
+  // for the guarantee this asserts: no autofix splices a declaration into `<script setup>`.
   test('reports without offering a fix in an SFC', async () => {
     const messages = await lint('src/app-table.vue');
 
