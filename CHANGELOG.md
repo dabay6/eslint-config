@@ -1,5 +1,18 @@
 # Changelog
 
+## [7.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.1.1...eslint-config-v7.2.0) (2026-09-17)
+
+
+### Features
+
+* enforce no-inline-object-type in Vue SFCs ([a7a18c8](https://github.com/dabay6/eslint-config/commit/a7a18c8368225676abe370588d8980e1ef2d512b))
+* enforce no-inline-object-type in Vue SFCs ([b16af2c](https://github.com/dabay6/eslint-config/commit/b16af2cfd8018767a7e53034ffd40179b94df475)), closes [#8](https://github.com/dabay6/eslint-config/issues/8)
+
+
+### Bug Fixes
+
+* honor testFiles.globs for SFCs in withVue ([cf2857c](https://github.com/dabay6/eslint-config/commit/cf2857c218b3c3bb15e2108e1b861e50510abc24))
+
 ## [7.1.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.1.0...eslint-config-v7.1.1) (2026-09-10)
 
 
