@@ -191,7 +191,7 @@ dabay6 type-hygiene rules (namespaced `dabay6/`), enabled by the presets that in
 | `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
 | `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
 | `no-inferred-type-from-private-schema` | `typescript` | error | An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an *exported* schema |
-| `no-inline-object-type` | `typescript` | error | No inline object type literals in casts, generic args, type annotations, or nested inside a type/interface body |
+| `no-inline-object-type` | `typescript`; also `vue` for `**/*.vue` | error | No inline object type literals in casts, generic args, type annotations, or nested inside a type/interface body |
 | `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
 | `no-namespace` | `base` | **warn** | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
 | `no-relative-parent-import` | `typescript`; also `base` when the project has an alias mechanism | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
@@ -216,6 +216,11 @@ In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules 
 (via the `typescript` preset), and
 `props-name-suffix` (via the `react` preset). The same block also turns off the stock rules `id-length`,
 `unicorn/no-empty-file`, and `react-refresh/only-export-components`.
+
+Those globs match `.ts`/`.tsx` only, so a `.vue` test helper is **not** exempt by default — `withVue`
+enforces `no-inline-object-type` in every SFC. To exempt SFC test files, add their glob to
+`testFiles.globs` (e.g. `['**/__tests__/**/*.vue']`); `withVue` honours it for `.vue` as the
+`typescript` preset does for `.ts`.
 
 `no-relative-parent-import`, `prefer-relative-import`, `no-children-prop`, `hook-naming`,
 `schema-file-in-schemas-folder`, and `type-file-in-types-folder` remain **on** in test files — though the

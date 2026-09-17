@@ -56,4 +56,26 @@ describe('withVue no-inline-object-type', () => {
 
     expect(inlineObjectMessages(messages)).toEqual([]);
   });
+
+  // vue9-1: withTypescript's `dabay6/tests` block turns this rule off for `testFileGlobs`,
+  // but the SFC block lands after it and would re-enable it at `error` for every .vue --
+  // silently defeating a consumer's `testFiles.globs` opt-out, with no error to explain why.
+  // Stock TEST_GLOBS is `.{ts,tsx}`-only, so nothing catches this without an explicit .vue glob.
+  test('honors a consumer testFiles.globs opt-out for SFCs', async () => {
+    const cfg = withVue({
+      testFiles: { globs: ['**/__tests__/**/*.vue'] },
+      tsconfigRootDir: ROOT,
+    }) as ESLint.Options['overrideConfig'];
+    const messages = await lintFixture(ROOT, cfg, 'src/__tests__/app-stub.vue');
+
+    expect(inlineObjectMessages(messages)).toEqual([]);
+  });
+
+  // The same SFC is still reported when the consumer has NOT widened the test globs --
+  // otherwise the test above could pass by the rule being off everywhere.
+  test('still flags an SFC under __tests__ when no test glob covers it', async () => {
+    const messages = await lint('src/__tests__/app-stub.vue');
+
+    expect(inlineObjectMessages(messages).length).toBeGreaterThan(0);
+  });
 });
