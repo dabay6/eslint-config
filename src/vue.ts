@@ -7,6 +7,8 @@ import vueParser from 'vue-eslint-parser';
 import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithVueOptions } from './types/with-vue-options.type.ts';
 
+import { dabay6Plugin } from './plugin.ts';
+import { TEST_GLOBS } from './test-globs.ts';
 import { withTypescript } from './typescript.ts';
 
 /** Leading import groups hoisting `vue` (and `vue/*`, `vue-router`, `pinia`) above other imports. */
@@ -35,6 +37,7 @@ export const withVue = ({
   allowSingleWordComponents = false,
   namedGroups = [],
   overrides,
+  testFiles,
   tsconfigRootDir = process.cwd(),
   ...options
 }: WithVueOptions = {}): FlatConfig.ConfigArray => {
@@ -43,7 +46,7 @@ export const withVue = ({
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   const configs = tseslint.config(
-    ...withTypescript({ ...options, namedGroups: [...VUE_GROUPS, ...namedGroups], tsconfigRootDir }),
+    ...withTypescript({ ...options, namedGroups: [...VUE_GROUPS, ...namedGroups], testFiles, tsconfigRootDir }),
     ...vue.configs['flat/recommended'],
     {
       // This block looks redundant and is not. typescript-eslint's shared configs set
@@ -81,6 +84,36 @@ export const withVue = ({
             project: path.join(tsconfigRootDir, 'tsconfig.json'),
           },
         },
+      },
+    },
+    {
+      files: ['**/*.vue'],
+      // withTypescript scopes its rules block to `**/*.ts` and friends, so an SFC gets none
+      // of the dabay6 conventions -- and `defineProps<{ … }>()` is exactly the generic
+      // argument with an object shape that this rule exists to catch. Left unset, a `.vue`
+      // is the one place in a consuming project where the convention is documented but
+      // never enforced, and components quietly drift onto inline literals.
+      //
+      // Only this rule is lifted into the SFC block: `one-type-per-type-file` and the
+      // folder rules have nothing to act on in a `.vue`. Nothing here can rewrite an SFC
+      // either -- an `inline` report is never fixable in any file (its remedy is a whole
+      // new `.type.ts`, which a fixer cannot create), and the `nested` fix that does exist
+      // hoists only into a `.type.ts` / `.props.ts` / `.schema.ts`. So no autofix ever
+      // splices a declaration into a `<script setup>`.
+      // withTypescript's `dabay6/tests` block turns this rule off for `testFileGlobs`, and
+      // this block lands after it -- so without these ignores it would re-enable the rule
+      // at `error` for every SFC and silently defeat a consumer's `testFiles.globs`
+      // opt-out, with no error to explain why. Mirrors typescript.ts's own
+      // `[...TEST_GLOBS, ...(testFiles?.globs ?? [])]` so `test-globs.ts` stays the single
+      // source of truth: stock TEST_GLOBS cannot match a `.vue` today, but it will keep
+      // matching if it ever grows one.
+      ignores: [...TEST_GLOBS, ...(testFiles?.globs ?? [])],
+      name: 'dabay6/vue-typescript-conventions',
+      // The plugin is registered on withTypescript's `**/*.ts` block, which does not match
+      // an SFC; a flat-config block referencing `dabay6/*` has to carry the plugin itself.
+      plugins: { dabay6: dabay6Plugin },
+      rules: {
+        'dabay6/no-inline-object-type': 'error',
       },
     }
   );
