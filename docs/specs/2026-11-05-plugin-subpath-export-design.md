@@ -86,7 +86,7 @@ The owner accepts that the rules keep living inside `@dabay6/eslint-config`.
   `configs` object itself as its value, `enumerable: false`, `writable: true`,
   `configurable: true`), so `Object.keys`, spreads, `JSON.stringify` and deep walkers that follow
   enumerable keys never reach the preset getters. Reading `dabay6.configs.<name>`, and ESLint's own
-  lookup of `plugin.configs`, work as before. The session's call, escalated to the owner: it changes
+  lookup of `plugin.configs`, work as before. The owner's decision (2026-11-05), knowing it changes
   the root export's enumerable keys (see PLUG-2 and Risks).
 - **PLUG-2** The default export keeps its current shape: `rules` holds all 22 custom rules, and
   `configs` holds every current preset (`base`, `biomeCompat`, `disableUnsafe`, `html`, `ink`,
@@ -200,10 +200,11 @@ The owner accepts that the rules keep living inside `@dabay6/eslint-config`.
   presets' `plugins.dabay6` object now carries `configs`, but as a non-enumerable property
   (PLUG-1b), so enumerating its keys shows the same `meta` and `rules` as today. The root default
   export, though, loses `configs` as an *enumerable* key: code that spreads it (`{ ...dabay6 }`) or
-  lists its keys no longer gets `configs`, while `dabay6.configs.<name>` works as before. The
-  alternative, keeping `configs` enumerable, keeps the root's shape exactly. The cost is the
-  endless-walk risk below for anything that walks a preset block deeply. The session judged the walk
-  risk the larger one and escalated the choice to the owner. Whether
+  lists its keys no longer gets `configs`, while `dabay6.configs.<name>` works as before. A spread
+  copy still type-checks as having `configs` but lacks it at runtime. Copying the plugin is already
+  the mistake that causes the redefine clash, so this only bites code that was already wrong. The
+  alternative, keeping `configs` enumerable, keeps the root's shape exactly, at the cost of the
+  endless-walk risk below. The owner chose non-enumerable, accepting this change. Whether
   yakshaver or bricklog read `plugins.dabay6.configs` directly is an assumption, not checked from
   this repo: the session expects not, since nothing documented them doing so. The minor-version bump
   (DOC-3) carries any residue.
