@@ -79,7 +79,9 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'Internal functions and class methods must have a JSDoc block comment',
+      description:
+        'Non-exported functions and methods, non-exported types, interfaces and `…Schema` consts, and plain ' +
+        'top-level consts and variables must have a JSDoc block comment',
     },
     messages: {
       missingInternal: 'Internal function or method is missing a JSDoc block comment.',

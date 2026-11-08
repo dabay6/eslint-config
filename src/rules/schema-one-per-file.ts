@@ -30,7 +30,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'A .schema.ts file may declare at most one Zod schema' },
+    docs: { description: 'A `*.schema.ts` file declares at most one `…Schema`' },
     messages: {
       extraSchema: 'A `.schema.ts` file may declare at most one schema; move this schema to its own `.schema.ts` file.',
     },

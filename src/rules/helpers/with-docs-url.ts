@@ -18,6 +18,6 @@ export const withDocsUrls = (rules: Record<string, Rule.RuleModule>): Record<str
       const docs = { ...rule.meta?.docs, url: `${RULE_DOCS_BASE_URL}${name}.md` };
 
       return [name, { ...rule, meta: { ...rule.meta, docs } }];
-    }),
+    })
   );
 };

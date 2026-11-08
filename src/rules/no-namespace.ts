@@ -25,7 +25,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Forbid namespace imports, except type-only namespace imports' },
+    docs: { description: 'Forbid namespace imports (`import * as X`), except type-only `import type * as X`' },
     messages: {
       noNamespace: 'Unexpected namespace import.',
     },

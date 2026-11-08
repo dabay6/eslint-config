@@ -118,7 +118,11 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Hook file naming: no redundant use prefix in the filename; exported hooks are use-prefixed' },
+    docs: {
+      description:
+        'A `*.hook.ts` filename must not start with the redundant `use` prefix, and exported hooks must be ' +
+        '`use`-prefixed',
+    },
     messages: {
       exportNotUsePrefixed: 'Exported hook `{{name}}` must be `use`-prefixed (e.g. `useAuth`).',
       filenameContainsUse:

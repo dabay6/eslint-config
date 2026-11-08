@@ -20,7 +20,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Ambient .d.ts files must live in a typings/ directory' },
+    docs: { description: 'Ambient `.d.ts` files must live in a `typings/` directory' },
     messages: {
       dtsLocation: 'Ambient .d.ts files must live in a typings/ directory (e.g. src/typings/), not here.',
     },

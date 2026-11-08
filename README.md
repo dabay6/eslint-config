@@ -202,222 +202,68 @@ It is the same plugin object the presets register, so you can mix it with
 types need `moduleResolution` set to `node16`, `nodenext` or `bundler`. The
 older `node` (`node10`) resolution ignores `exports` and cannot see the subpath.
 
+### Inspecting the resolved config
+
+To see what the presets resolve to in your own project, run
+[`@eslint/config-inspector`](https://github.com/eslint/config-inspector), ESLint's browser view of a
+flat config, from the project's root:
+
+```sh
+npx @eslint/config-inspector
+```
+
+It lists every config block by its `name` (`enterprise/ignores`, `dabay6/import-paths`,
+`dabay6/overrides` and so on), and for any file path it shows which blocks match and which rules apply,
+at what severity. It is the quickest way to check why a rule is or isn't on for a file.
+
 ## Custom rules
 
-dabay6 type-hygiene rules (namespaced `dabay6/`), enabled by the presets that include them:
+dabay6 type-hygiene rules (namespaced `dabay6/`), enabled by the presets that include them. Each rule
+links to its own doc, with examples, options and history; your editor's "show documentation" for a
+`dabay6/` error opens the same page.
 
 | Rule | Wired in | Severity | What it enforces |
 |------|----------|----------|------------------|
-| `descriptive-generic-name` | `typescript` | error | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
-| `dts-in-typings` | `typescript` | error | Ambient `.d.ts` files must live in a `typings/` directory |
-| `hook-naming` | `typescript` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix; exported hooks must be `use`-prefixed |
-| `named-hook-return-type` | `typescript` | error | A `useX` hook's return type must be a named type, not an inline literal |
-| `no-children-prop` | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
-| `no-inferred-type-from-private-schema` | `typescript` | error | An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an *exported* schema |
-| `no-inline-object-type` | `typescript`; also `vue` for `**/*.vue` | error | No inline object type literals in casts, generic args, type annotations, or nested inside a type/interface body |
-| `no-jsx-ternary` | `react` | error | No ternary whose branches are JSX — use a `renderX` function with `if` guards |
-| `no-namespace` | `base` | **warn** | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
-| `no-relative-parent-import` | `typescript`; also `base` when the project has an alias mechanism | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
-| `no-schema-outside-schema-file` | `typescript` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
-| `no-type-outside-type-file` | `typescript` | error | Any top-level named type or interface must live in a `*.type.ts` file |
-| `no-type-suffix-in-name` | `typescript` | error | Type/interface names must not end with the redundant `Type` suffix |
-| `no-union-member-comment` | `typescript` | error | No leading comment on an inline union/intersection member — `perfectionist` sorting reorders the member and leaves the comment behind, so the doc ends up describing a different member. Use a named type, or a trailing comment |
-| `one-type-per-type-file` | `typescript` | error | A `*.type.ts` file *exports* at most one type; non-exported helper types are unlimited |
-| `prefer-relative-import` | `base` (`**/src/**` by default) | error | An alias, `baseUrl`-relative, or root-relative import whose target sits at or below the importing file's own directory must be written as a relative `./` import (autofixable) |
-| `props-name-suffix` | `react` | error | In a `*.props.ts` file, exported type/interface names must end in `Props` |
-| `require-jsdoc-internal` | `typescript` | **warn** | Non-exported functions/methods, non-exported types, interfaces, and `…Schema` consts, and plain top-level consts/variables must have a JSDoc block comment |
-| `require-jsdoc-public` | `typescript` | error | Exported functions, public class methods, exported types/interfaces, and exported `…Schema` consts must have a JSDoc block comment |
-| `schema-file-in-schemas-folder` | `typescript` | error | A `*.schema.ts` file must live under a `schemas/` folder (any depth) |
-| `schema-one-per-file` | `typescript` | error | A `*.schema.ts` file declares at most one `…Schema` |
-| `type-file-in-types-folder` | `typescript` | error | A `*.type.ts` file must live under a `types/` folder (any depth) |
+| [`descriptive-generic-name`](src/rules/descriptive-generic-name.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters |
+| [`dts-in-typings`](src/rules/dts-in-typings.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | Ambient `.d.ts` files must live in a `typings/` directory |
+| [`hook-naming`](src/rules/hook-naming.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix, and exported hooks must be `use`-prefixed |
+| [`named-hook-return-type`](src/rules/named-hook-return-type.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | The return type of a `useX` hook must be a named type, not an inline object literal |
+| [`no-children-prop`](src/rules/no-children-prop.md) | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
+| [`no-inferred-type-from-private-schema`](src/rules/no-inferred-type-from-private-schema.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an exported schema |
+| [`no-inline-object-type`](src/rules/no-inline-object-type.md) | `typescript`, `react`, `ink`, `preact`, `vue` (also every `**/*.vue` file in `vue`, including test files) | error | No inline object type literals in casts, generic arguments, type annotations, or nested inside a type or interface body |
+| [`no-jsx-ternary`](src/rules/no-jsx-ternary.md) | `react`, `ink`, `preact` | error | No ternary whose branches are JSX; use a `renderX` function with `if` guards |
+| [`no-namespace`](src/rules/no-namespace.md) | `base`, `typescript`, `react`, `ink`, `preact`, `vue` | warn | Forbid namespace imports (`import * as X`), except type-only `import type * as X` |
+| [`no-relative-parent-import`](src/rules/no-relative-parent-import.md) | `typescript`, `react`, `ink`, `preact`, `vue` (also `base`, for files under `**/src/**`, when the project has a path alias) | error | Disallow static `../` parent-relative imports; use a configured path alias instead |
+| [`no-schema-outside-schema-file`](src/rules/no-schema-outside-schema-file.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A Zod `…Schema` const must live in its own `*.schema.ts` file |
+| [`no-type-outside-type-file`](src/rules/no-type-outside-type-file.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | Any top-level named type or interface must live in a `*.type.ts` file |
+| [`no-type-suffix-in-name`](src/rules/no-type-suffix-in-name.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | Type and interface names must not end with the redundant `Type` suffix |
+| [`no-union-member-comment`](src/rules/no-union-member-comment.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | No leading comment on an inline union or intersection member; use a named type or a trailing comment |
+| [`one-type-per-type-file`](src/rules/one-type-per-type-file.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.type.ts` file exports at most one type; non-exported helper types are unlimited |
+| [`prefer-relative-import`](src/rules/prefer-relative-import.md) | `base`, `typescript`, `react`, `ink`, `preact`, `vue` (only files under `**/src/**` by default; see the `importPaths` option) | error | An alias, `baseUrl`-relative or root-relative import whose target sits at or below the directory of the importing file must be written as a relative `./` import |
+| [`props-name-suffix`](src/rules/props-name-suffix.md) | `react` | error | In a `*.props.ts` file, exported type and interface names must end in `Props` |
+| [`require-jsdoc-internal`](src/rules/require-jsdoc-internal.md) | `typescript`, `react`, `ink`, `preact`, `vue` | warn | Non-exported functions and methods, non-exported types, interfaces and `…Schema` consts, and plain top-level consts and variables must have a JSDoc block comment |
+| [`require-jsdoc-public`](src/rules/require-jsdoc-public.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | Exported functions, public class methods, exported types and interfaces, and exported `…Schema` consts must have a JSDoc block comment |
+| [`schema-file-in-schemas-folder`](src/rules/schema-file-in-schemas-folder.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.schema.ts` file must live under a `schemas/` folder (any depth) |
+| [`schema-one-per-file`](src/rules/schema-one-per-file.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.schema.ts` file declares at most one `…Schema` |
+| [`type-file-in-types-folder`](src/rules/type-file-in-types-folder.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.type.ts` file must live under a `types/` folder (any depth) |
 
 ### Test-file exemptions
 
-In `**/__tests__/**`, `**/*.test.*`, and `**/*.e2e.*` files the following rules are turned **off** automatically:
-`no-inferred-type-from-private-schema`, `no-inline-object-type`, `no-schema-outside-schema-file`,
-`no-type-outside-type-file`, `no-union-member-comment`, `require-jsdoc-public`, `require-jsdoc-internal`
-(via the `typescript` preset), and
-`props-name-suffix` (via the `react` preset). The same block also turns off the stock rules `id-length`,
-`unicorn/no-empty-file`, and `react-refresh/only-export-components`.
+In `**/__tests__/**`, `**/*.test.*` and `**/*.e2e.*` files (`.ts` and `.tsx`), the presets turn these `dabay6/` rules off: [`no-inferred-type-from-private-schema`](src/rules/no-inferred-type-from-private-schema.md), [`no-inline-object-type`](src/rules/no-inline-object-type.md), [`no-schema-outside-schema-file`](src/rules/no-schema-outside-schema-file.md), [`no-type-outside-type-file`](src/rules/no-type-outside-type-file.md), [`no-union-member-comment`](src/rules/no-union-member-comment.md), [`props-name-suffix`](src/rules/props-name-suffix.md), [`require-jsdoc-internal`](src/rules/require-jsdoc-internal.md) and [`require-jsdoc-public`](src/rules/require-jsdoc-public.md).
+
+Every other `dabay6/` rule stays on in test files; each rule's doc says which applies to it. The same
+block also turns off the stock rules `id-length`, `unicorn/no-empty-file`, and
+`react-refresh/only-export-components`.
 
 Those globs match `.ts`/`.tsx` only, so a `.vue` test helper is **not** exempt by default — `withVue`
-enforces `no-inline-object-type` in every SFC. To exempt SFC test files, add their glob to
-`testFiles.globs` (e.g. `['**/__tests__/**/*.vue']`); `withVue` honours it for `.vue` as the
-`typescript` preset does for `.ts`.
+enforces [`no-inline-object-type`](src/rules/no-inline-object-type.md) in every SFC. To exempt SFC test
+files, add their glob to `testFiles.globs` (e.g. `['**/__tests__/**/*.vue']`); `withVue` honours it for
+`.vue` as the `typescript` preset does for `.ts`.
 
-`no-relative-parent-import`, `prefer-relative-import`, `no-children-prop`, `hook-naming`,
-`schema-file-in-schemas-folder`, and `type-file-in-types-folder` remain **on** in test files — though the
-import-shape pair only applies to test files that live under a `src` directory (see
+The two import-shape rules, [`no-relative-parent-import`](src/rules/no-relative-parent-import.md) and
+[`prefer-relative-import`](src/rules/prefer-relative-import.md), stay on in test files, but their
+`withBase` wiring only reaches files under a `src` directory (see
 [`importPaths`](#importpaths--scope-the-import-shape-rules)).
-
-### Rule notes
-
-**`prefer-relative-import`** — new in v6 (breaking). When VS Code writes an
-import for you it starts from the highest-priority `tsconfig.json` path alias
-and works down, so a file importing its own neighbour ends up with a specifier
-like `@feat/user-management/components/roles/role-detail-slide-out/hooks/types/x.type`
-where `./types/x.type` says the same thing in a fraction of the width. This rule
-flags any import whose target resolves **at or below the importing file's own
-directory** and autofixes it to the `./` form.
-
-It resolves a specifier three ways, in order:
-
-1. **Alias patterns** — `compilerOptions.paths` from `tsconfig.json` (falling
-   back to `jsconfig.json`), plus the `#`-prefixed subpath aliases in
-   package.json `imports`. Longest-prefix wins, matching TypeScript. When a
-   `paths` entry lists several targets, the first that exists on disk is used.
-2. **`baseUrl`-relative** — a bare specifier containing `/`, resolved against
-   `compilerOptions.baseUrl`.
-3. **Root-relative** — a leading-`/` specifier (the Vite/webpack form),
-   resolved against the project root.
-
-Forms 2 and 3 are ambiguous with real package names, so they are only reported
-when the resolved target actually exists on disk — `lodash/get` is never
-mistaken for a `baseUrl` path. Form 1 is an exact prefix match and needs no
-disk access.
-
-Covered nodes: `import` / `import type`, `export … from`, `export *`, and
-dynamic `import()` with a string-literal source. `require()` is not covered.
-Specifiers that are already relative, are `node:`/`data:`/`http(s):`/`file:`
-prefixed, or carry a `?`/`!` suffix (Vite `?raw`, webpack loaders) are skipped,
-as is a self-import.
-
-Because the fix only ever emits `./`, it can never conflict with
-`no-relative-parent-import` — the two rules are complements, and a specifier
-they both leave alone is one that genuinely needs the alias.
-
-Two things to know:
-
-- Alias sources are read through the **TypeScript compiler API** when
-  `typescript` is resolvable — an optional peer dependency, present for every
-  `withTypescript` consumer because typescript-eslint peer-depends on it. That
-  means comments, trailing commas, and `extends` chains all work, and `paths`
-  inherited from a base config resolve against the config that declared them.
-  A JavaScript-only project without TypeScript installed falls back to
-  `JSON.parse`, which handles none of those; if the config then fails to parse,
-  the package warns once on the console naming the file rather than silently
-  disabling the rules.
-- The autofix moves an import out of its alias group and into the sibling
-  group, which `perfectionist/sort-imports` then wants re-sorted. A single
-  `eslint --fix` run settles both, because ESLint applies fixes in multiple
-  passes; a fix-less lint immediately after a manual edit may report the
-  ordering.
-
-**`no-inline-object-type`** — extended in v3 to cover type annotation positions
-(variable types, parameter types, return types) in addition to casts and generic
-arguments. Exemptions for `Record<…>`, `Array<…>`, and `Partial<…>` still apply.
-
-**Extended again in v5 (breaking)** to cover object shapes *nested inside* a
-type or interface body, reported under a separate `nested` message. Nested
-positions are: property, index, method, and call/construct signatures;
-mapped-type values; and function-type returns (`type F = () => { a: number }`).
-Previously all of these were exempt. So this:
-
-```ts
-export type RawIssueRow = {
-  assignees: { login: string }[];   // ← now an error
-  author: { login: string };        // ← now an error
-  labels: { color: string; name: string }[];
-};
-```
-
-becomes:
-
-```ts
-/** One row of the raw issue query result. */
-export type RawIssueRow = {
-  assignees: Actor[];
-  author: Actor;
-  labels: Label[];
-};
-
-/** A GitHub account referenced by an issue. */
-type Actor = { login: string };
-
-/** A label attached to an issue. */
-type Label = { color: string; name: string };
-```
-
-Note the layout: the exported type comes **first**, helpers after — type aliases
-hoist, and `perfectionist/sort-modules` requires exports to precede
-non-exports. Helper types need a JSDoc block or `require-jsdoc-internal` warns.
-
-Two things are deliberately *not* reported. A literal that **is** the alias body
-has nothing to extract, so `type Rows = { id: string }[]` and inline
-discriminated unions (`type Msg = { kind: 'a' } | { kind: 'b' }`) stay legal.
-And only the **outermost** literal of a nest is reported — `{ a: { b: number } }`
-is one problem, not two; re-run after extracting to catch the inner shape.
-`.d.ts` files remain fully exempt.
-
-This rule depends on the v5 `one-type-per-type-file` relax below: without it the
-extracted helper would itself be an error.
-
-**`one-type-per-type-file`** — relaxed in v5 (breaking) from "at most one
-declaration" to "at most one **exported** declaration". Non-exported helper
-types in a `*.type.ts` file are now unlimited, which is what makes the
-`no-inline-object-type` extraction above legal. A second `export` is still
-reported.
-
-**`no-type-outside-type-file`** — extended in v3 from exported-only to any
-top-level named type or interface. Renamed from `no-exported-type-outside-type-file`.
-`.d.ts` and `.props.ts` filenames are exempt.
-
-**`no-relative-parent-import`** — new in v3. Flags static `../` parent imports
-and re-exports. Dynamic `import('../…')` expressions are intentionally exempt as
-a bundler carve-out.
-
-**`require-jsdoc-public` / `require-jsdoc-internal`** — new in v3, extended in
-v4. "Documentable" covers: top-level `FunctionDeclaration`, class
-`MethodDefinition` of kind `method`/`constructor`, and
-`VariableDeclarator`/`PropertyDefinition` whose init is an arrow or function
-expression. Getters, setters, object-literal shorthand methods, and function
-overload signatures are exempt. As of v4, "documentable" also covers top-level
-`TSTypeAliasDeclaration`/`TSInterfaceDeclaration` and top-level `…Schema`
-consts: exported types/interfaces/schemas are `require-jsdoc-public` (error),
-non-exported ones are `require-jsdoc-internal` (warn). Plain top-level
-consts/variables (non-schema, non-function) are always `require-jsdoc-internal`
-(warn), regardless of export status. `require-jsdoc-internal` is wired at
-`warn` (not `error`) to allow gradual adoption.
-
-**`dabay6/no-children-prop`** — new in v4 (React). Flags any JSX attribute named
-`children`; nest children between the tags instead of passing them as a prop.
-
-**`dabay6/no-schema-outside-schema-file`** — new in v4. A top-level exported
-`…Schema` const found in any file that is not `*.schema.ts` is flagged; move it
-into its own `*.schema.ts` file. The inverse of `schema-one-per-file`.
-
-**`dabay6/type-file-in-types-folder`** — new in v4. A `*.type.ts` file must live
-under a `types/` folder at any depth (`types/`, `types/math/`, etc.).
-
-**`dabay6/hook-naming`** — new in v4. Active only in `*.hook.ts` files: the
-filename stem must not start with the redundant `use` prefix (`useAuth.hook.ts`
-→ `auth.hook.ts`), and every top-level exported function or arrow/function
-const must be `use`-prefixed. Non-function exports (types, constants) are not
-checked.
-
-**`dabay6/props-name-suffix`** — new in v4 (React). In a `*.props.ts` file, every
-top-level exported `type` or `interface` name must end in `Props`.
-Non-exported helper types are out of scope.
-
-**`dabay6/no-namespace`** — new in v4.1, replaces the stock `import-x/no-namespace`
-in the `base` block (same `warn` severity, same JS+TS scope). Flags a namespace
-import (`import * as X`) unless it is type-only (`import type * as X`) — a
-type-only namespace import is erased at compile time (no runtime namespace
-object), so the rule's tree-shaking rationale doesn't apply to it. This exempts
-the `typeof import('x')` idiom (e.g. vitest's
-`importOriginal<typeof import('x')>()`) without an `eslint-disable`.
-
-`no-type-suffix-in-name` accepts an `allow` option for names where `Type` is integral:
-
-```js
-'dabay6/no-type-suffix-in-name': ['error', { allow: ['MimeType', 'ContentType'] }],
-```
-
-`descriptive-generic-name` accepts a `pattern` option (default `^T[A-Z][A-Za-z]+$`) and an `allow` option for exact names to exempt. It also offers an opt-in rename suggestion when scope resolution succeeds. Note: the suggested name always targets the default `T`-prefixed convention (e.g. `TData`, `TValue`), even when a custom `pattern` is configured, so a suggestion may not match a non-default `pattern`.
-
-```js
-'dabay6/descriptive-generic-name': ['error', { allow: ['T'], pattern: '^T[A-Z][A-Za-z]+$' }],
-```
 
 ### Enforced stock rules
 

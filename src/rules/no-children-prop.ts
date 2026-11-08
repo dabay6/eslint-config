@@ -19,7 +19,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Do not pass children as a JSX prop' },
+    docs: { description: 'Do not pass `children` as a JSX prop; nest children between the tags instead' },
     messages: {
       noChildrenProp: 'Do not pass `children` as a JSX prop; nest children between the tags instead.',
     },

@@ -79,7 +79,8 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'Forbid leading comments on inline union or intersection type members',
+      description:
+        'No leading comment on an inline union or intersection member; use a named type or a trailing comment',
     },
     messages: {
       noUnionMemberComment:
