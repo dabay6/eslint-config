@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 import dabay6, { withTypescript } from '@dabay6/eslint-config';
 import rulesOnly from '@dabay6/eslint-config/plugin';
@@ -35,6 +36,7 @@ const ISOLATED_IMPORT = [
 
 /** `'true'` or `'false'`: whether `configs` exists when nothing but `/plugin` was imported. */
 const isolatedHasConfigs = execFileSync(process.execPath, ['--input-type=module', '--eval', ISOLATED_IMPORT], {
+  cwd: fileURLToPath(new URL('..', import.meta.url)),
   encoding: 'utf8',
 });
 
