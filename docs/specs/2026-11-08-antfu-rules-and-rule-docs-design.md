@@ -57,7 +57,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - The project-root `.gitignore` adds to the global ignores.
 - `overrides` gets autocomplete and option checking for every rule the package bundles, without
   rejecting rules from other plugins.
-- Exactly one major release across the four pull requests.
+- The new rules share one major release, rather than a major per rule.
 
 **Non-goals:**
 
@@ -79,7 +79,9 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   existing consumers in a release labelled minor.
 - `.gitignore` support that un-ignores anything ignored today. A `!` line in a project's `.gitignore`
   must not bring `dist` or `coverage` back into the lint.
-- More than one major version for this work.
+- A major version per new rule, for rules that could have shipped in one pull request. (Several
+  majors for this work are fine; the owner objected only to that.)
+- A change that can break a consumer's lint run, released as a minor.
 - Crediting antfu for anything but the two ported import rules. Everything else in this repository
   predates the owner knowing about antfu's packages, even where the docs layout follows the same
   pattern.
@@ -92,13 +94,15 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   previous one: (1) rule docs, (2) the import-path rules, (3) `.gitignore`, (4) typed overrides. Each
   has its own plan.
 - **STK-2** Each pull request merges to `main` and is released on its own by release-please. Pull
-  requests 1, 3 and 4 are minor releases (`feat:` commits with no breaking-change marker). Pull
-  request 2 is the only major release (`feat!:` with a `BREAKING CHANGE:` footer).
+  requests 1 and 4 are minor releases (`feat:` commits with no breaking-change marker). Pull
+  requests 2 and 3 are major releases (`feat!:` with a `BREAKING CHANGE:` footer): pull request 2
+  turns on both new rules at once, and pull request 3 turns `.gitignore` on by default, which can fail
+  a consumer's lint run (IGN-10). That pull request 3 is a major is the owner's call.
 - **STK-2a** Releasing each piece on its own depends on the order of merges: after a pull request
   merges, the release pull request release-please opens for it is merged before the next stacked pull
   request merges. Pull requests merge with a merge commit, as #12 did, so release-please sees each
   commit's own type. If one is squash-merged instead, the squash commit's subject keeps the `feat:`
-  or `feat!:` type, and for pull request 2 its body keeps the `BREAKING CHANGE:` footer.
+  or `feat!:` type, and for pull requests 2 and 3 its body keeps the `BREAKING CHANGE:` footer.
 - **STK-3** Each pull request passes `npm run typecheck`, `npm test`, `npm run build`,
   `npm run typecheck:dist`, `npm run lint` and `npm run check:dist`, and CI's commitlint job, on its
   own, before the next one is stacked on it. Lint runs
@@ -264,6 +268,12 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   that tries to un-ignore `dist`, and one that tries to un-ignore `node_modules`; `tsconfigRootDir`
   in a subfolder of the folder that holds the config file, and in a folder above it (IGN-6); and
   `gitignore: false`, through `withBase`, `withTypescript` and `withReact`.
+- **IGN-10** Pull request 3's breaking commit carries a migration note in its `BREAKING CHANGE:`
+  footer. It says that files the project's root `.gitignore` lists are no longer linted. It names the
+  two ways this can fail a lint run: a file named on the command line that is now ignored gets
+  ESLint's "file ignored" warning, which `--max-warnings 0` makes fatal, and a folder argument whose
+  files are all now ignored is a fatal "all files matched are ignored" error. And it shows the way
+  out: `gitignore: false` for factory users, and an appended `!` global-ignores block for preset users.
 - **IGN-9** The README documents the option, which file is read and which are not, and the ordering
   in IGN-5. It also says that a `!` pattern can't bring back a file inside a folder the `.gitignore`
   ignores as a whole folder (`build/`), and that `gitignore: false` is the way out then.
@@ -305,8 +315,11 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - **Separate work items for each piece.** Rejected by the owner: one spec, several plans, stacked pull
   requests, so each piece still releases on its own.
 - **Holding release-please's release pull request to batch the rule changes into one major.**
-  Rejected by the owner: it gives up releasing each piece on its own. Only pull request 2 is breaking
-  now that the newline rules are dropped.
+  Rejected by the owner: it gives up releasing each piece on its own. With the newline rules dropped,
+  the rule changes are all in pull request 2 anyway.
+- **Shipping `.gitignore` as a minor, on by default, or off by default as an opt-in.** Rejected by the
+  owner in favour of a major, on by default. On-by-default as a minor can break consumers' lint
+  runs, and opt-in means every project has to turn it on.
 - **Porting `consistent-chaining` and `consistent-list-newline`, off by default.** Rejected by the
   owner: Biome owns how chains and lists break, and `consistent-list-newline` overlaps
   `@stylistic/function-call-argument-newline`, already in `BIOME_OWNED_STYLISTIC_RULES`.
@@ -335,16 +348,16 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - **`blob/main` docs describe a newer version than the one installed.** Accepted by the owner. Rule
   docs say "new in vX" where behaviour changed, as the README's notes do today.
 - **A doc goes missing or a rule is renamed without its doc.** DOC-8's test fails the build.
-- **The migration in pull request 2 lands lint errors on consumers.** It is the one major release,
-  and its migration note (IMP-8) says how to turn each rule off. Both rules report mistakes that
+- **The migration in pull request 2 lands lint errors on consumers.** It is a major release, and
+  its migration note (IMP-8) says how to turn each rule off. Both rules report mistakes that
   rarely appear in working code, so few files should be affected.
 - **The ported rules' attribution is lost in the bundle.** `tsup` keeps `/*! */` legal comments (an
   esbuild default), and IMP-5 makes `check:dist` assert it.
 - **`.gitignore` hides a file a project wants linted,** for example a generated file it checks in CI.
   `gitignore: false` and the `!` pattern (IGN-7) are the escape hatches. A project that lints an
   ignored file by name gets ESLint's "file ignored" warning, which `--max-warnings 0` turns into a
-  failure. This is why IGN-9 documents the behaviour, and why the release notes for pull request 3
-  name it.
+  failure. This is why pull request 3 is a major release, why its migration note names both failure
+  modes (IGN-10), and why IGN-9 documents the behaviour.
 - **`.gitignore` patterns anchored at the wrong folder** when `tsconfigRootDir` is not the folder
   that holds the config file (above it in a monorepo, or below it), so they match too much or
   nothing. IGN-6 makes it a requirement and IGN-8 tests it.
