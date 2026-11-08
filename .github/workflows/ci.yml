@@ -38,6 +38,9 @@ jobs:
       # The published .d.ts must resolve under `moduleResolution: bundler`, not
       # just the nodenext this repo compiles with. See tsconfig.dist.json.
       - run: npm run typecheck:dist
+      # The built root and /plugin entries must hand out one dabay6 plugin
+      # object, and /plugin alone must not load the presets.
+      - run: npm run check:dist
 
   typecheck:
     runs-on: ubuntu-latest

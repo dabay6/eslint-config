@@ -9,8 +9,13 @@
 //
 // `skipLibCheck` is deliberately false: the declaration file under test *is* the
 // lib being checked. Run after `npm run build`.
+//
+// scripts/check-dist-types.mjs imports both entries by package name and asserts
+// their types with JSDoc and @ts-expect-error, so it needs allowJs + checkJs.
 {
   "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
     "esModuleInterop": true,
     "module": "preserve",
     "moduleResolution": "bundler",
@@ -20,5 +25,5 @@
     "target": "ES2022",
     "types": []
   },
-  "files": ["dist/index.d.ts"]
+  "files": ["dist/index.d.ts", "dist/plugin.d.ts", "scripts/check-dist-types.mjs"]
 }

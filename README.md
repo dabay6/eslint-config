@@ -154,7 +154,8 @@ Everything the package exposes, beyond the `dabay6.configs.*` presets above.
 
 | Export | Kind | What it is |
 |--------|------|------------|
-| `default` | plugin | The `dabay6` plugin object: the custom rules plus the `configs` presets |
+| `default` | plugin | The `dabay6` plugin object: the custom rules plus the `configs` presets. It is the same object every preset registers, so adding it to `plugins` next to a preset is safe |
+| `@dabay6/eslint-config/plugin` (default) | plugin | The same `dabay6` plugin, rules only; importing it does not load the presets. See [Using the rules without the presets](#using-the-rules-without-the-presets) |
 | `withBase` | factory | JS/TS-agnostic base config (import order, unicorn, stylistic, perfectionist) |
 | `withTypescript` | factory | `withBase` + typed typescript-eslint rules + the dabay6 custom rules |
 | `withReact` | factory | `withTypescript` + React, jest-dom, testing-library, and fast-refresh rules |
@@ -178,6 +179,28 @@ Types: `LayerSpec`, `NamedImportGroup`, and the option types for every factory â
 `WithInkOptions`, `WithModularityOptions`, `WithPreactOptions`,
 `WithReactOptions`, `WithTypescriptOptions`, `WithWorkspaceOptions`,
 `WithZodOptions`.
+
+### Using the rules without the presets
+
+To turn on individual `dabay6/` rules in your own config, without the presets,
+import the rules-only plugin from the `/plugin` subpath:
+
+```js
+// eslint.config.mjs
+import dabay6 from '@dabay6/eslint-config/plugin';
+
+export default [
+  {
+    plugins: { dabay6 },
+    rules: { 'dabay6/no-namespace': 'error' },
+  },
+];
+```
+
+It is the same plugin object the presets register, so you can mix it with
+`dabay6.configs.*` without a `Cannot redefine plugin` error. Its TypeScript
+types need `moduleResolution` set to `node16`, `nodenext` or `bundler`. The
+older `node` (`node10`) resolution ignores `exports` and cannot see the subpath.
 
 ## Custom rules
 

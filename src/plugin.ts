@@ -1,4 +1,4 @@
-import type { ESLint } from 'eslint';
+import type { Dabay6RulesPlugin } from './types/dabay6-rules-plugin.type.ts';
 
 import descriptiveGenericName from './rules/descriptive-generic-name.ts';
 import dtsInTypings from './rules/dts-in-typings.ts';
@@ -23,8 +23,13 @@ import schemaFileInSchemasFolder from './rules/schema-file-in-schemas-folder.ts'
 import schemaOnePerFile from './rules/schema-one-per-file.ts';
 import typeFileInTypesFolder from './rules/type-file-in-types-folder.ts';
 
-/** The dabay6 custom-rules plugin (namespaced `dabay6/` by the configs). */
-export const dabay6Plugin: ESLint.Plugin = {
+/**
+ * The dabay6 custom-rules plugin (namespaced `dabay6/` by the configs). This is
+ * the one plugin object the package hands out: every preset registers it, the
+ * root entry attaches `configs` to it and default-exports it, and the
+ * `@dabay6/eslint-config/plugin` entry default-exports it rules-only.
+ */
+export const dabay6Plugin: Dabay6RulesPlugin = {
   meta: { name: '@dabay6/eslint-config' },
   rules: {
     'descriptive-generic-name': descriptiveGenericName,
@@ -51,3 +56,5 @@ export const dabay6Plugin: ESLint.Plugin = {
     'type-file-in-types-folder': typeFileInTypesFolder,
   },
 };
+
+export default dabay6Plugin;
