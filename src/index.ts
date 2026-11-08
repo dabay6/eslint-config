@@ -100,12 +100,18 @@ const configs = {
  * tsconfig + src derivation); use the named factory exports for non-standard
  * layouts or scoped import groups.
  */
+// `configs` is attached to the one shared `dabay6Plugin`, never to a copy: the
+// presets register that same object under `dabay6`, and ESLint rejects two
+// different objects under one plugin name ("Cannot redefine plugin").
 // Dabay6Plugin replaces ESLint.Plugin's loose `configs` index signature with the
 // precise `configs` shape (built from the same factory ReturnTypes), so no cast
 // is needed and each member keeps its type + JSDoc for consumer IntelliSense.
-const plugin: Dabay6Plugin = {
-  ...dabay6Plugin,
-  configs,
-};
+const plugin: Dabay6Plugin = Object.assign(dabay6Plugin, { configs });
+
+// Hide `configs` from enumeration (spread, Object.keys, JSON, deep walkers).
+// Each preset block holds this plugin, and each `configs` getter builds fresh
+// preset blocks, so a walker that followed `configs` would never terminate.
+// Redefining only `enumerable` keeps the writable/configurable the assign set.
+Object.defineProperty(plugin, 'configs', { enumerable: false });
 
 export default plugin;
