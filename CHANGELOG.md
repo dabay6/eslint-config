@@ -1,5 +1,18 @@
 # Changelog
 
+## [8.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.4.0...eslint-config-v8.0.0) (2026-11-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* turn on the import-path rules in every preset
+* every withBase preset (base, typescript, react, ink, preact and vue) now turns on dabay6/no-import-dist and dabay6/no-import-node-modules-by-path at error, in every JavaScript and TypeScript file it lints, test files included. Neither autofixes. To turn either off with a factory, pass overrides: withTypescript({ overrides: { 'dabay6/no-import-dist': 'off' } }). With a preset, append a block: [...dabay6.configs.typescript, { rules: { 'dabay6/no-import-dist': 'off' } }].
+
+### Features
+
+* add rules against importing from dist or node_modules by path ([d821f5e](https://github.com/dabay6/eslint-config/commit/d821f5e6e9ac60bb2d0cc4313fc7de177f48dc8c))
+* turn on the import-path rules in every preset ([d821f5e](https://github.com/dabay6/eslint-config/commit/d821f5e6e9ac60bb2d0cc4313fc7de177f48dc8c))
+
 ## [7.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.3.0...eslint-config-v7.4.0) (2026-11-09)
 
 
