@@ -83,6 +83,10 @@ ruleTester.run('no-import-node-modules-by-path', rule, {
     { code: 'const cjs = require(\'pkg\');', filename: 'a.ts' },
     // `node_modules` must be a whole path segment.
     { code: 'import { x } from \'./node_modules_backup/x\';', filename: 'a.ts' },
+    // Only the forward-slash form `/node_modules/` is matched, by design.
+    { code: 'import { x } from \'node_modules/pkg/x\';', filename: 'a.ts' },
+    { code: 'import { x } from \'../node_modules\';', filename: 'a.ts' },
+    { code: String.raw`import { x } from '..\\node_modules\\pkg\\x';`, filename: 'a.ts' },
     // A specifier built at run time is not checked.
     { code: 'const lazy = import(\'../node_modules/\' + name);', filename: 'a.ts' },
     { code: 'const lazy = import(`../node_modules/${name}`);', filename: 'a.ts' },

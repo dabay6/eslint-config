@@ -1,6 +1,5 @@
-import type { Linter } from 'eslint';
-
 import type { NamedImportGroup } from './named-import-group.type.ts';
+import type { RuleOverrides } from './rule-overrides.type.ts';
 
 /** Options for {@link withBase}. */
 export type WithBaseOptions = {
@@ -40,9 +39,11 @@ export type WithBaseOptions = {
    * Extra rules merged as the **final** config block (`dabay6/overrides`), so they
    * win last (flat-config is last-wins). The universal, typed escape hatch for
    * arbitrary per-consumer rule-severity changes. The factory you call owns this
-   * block; inner factory calls do not re-append it.
+   * block; inner factory calls do not re-append it. Every rule the package bundles
+   * is typed, so its name autocompletes and its options are checked; any other
+   * rule name is accepted with any options.
    */
-  overrides?: Linter.RulesRecord;
+  overrides?: RuleOverrides;
   /**
    * Directory holding the project `tsconfig.json` / `jsconfig.json` and
    * `package.json`, from which import aliases are discovered (defaults to

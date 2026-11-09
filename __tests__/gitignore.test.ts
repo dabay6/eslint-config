@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 
 import { withBase } from '@/base.ts';
 import { withReact } from '@/react.ts';
@@ -53,6 +53,10 @@ const ignored = async (config: unknown, cwd: string, file: string): Promise<bool
   return engine.isPathIgnored(path.join(cwd, file));
 };
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 afterAll(() => {
   for (const root of made) {
     fs.rmSync(root, { force: true, recursive: true });
@@ -97,7 +101,6 @@ describe('the .gitignore block', () => {
       return withBase({ tsconfigRootDir: path.join(root, 'missing') });
     }).not.toThrow();
     expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 
   test('throws with the path when the .gitignore exists but cannot be read (IGN-3)', () => {

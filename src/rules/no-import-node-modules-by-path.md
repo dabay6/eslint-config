@@ -11,7 +11,8 @@ own `exports` map.
 
 ## Rule details
 
-A specifier is reported when it contains `/node_modules/`, whether it is relative or absolute. Every
+A specifier is reported when it contains `/node_modules/`, whether it is relative or absolute. Only the forward-slash form is matched, so `node_modules/pkg`,
+`../node_modules` and backslash paths are not reported. Every
 module reference is checked: `import` and `export ... from` declarations, `import()`, `require()`,
 TypeScript's `import x = require('...')`, and the type-only forms (`import type`,
 `export type ... from` and `import('...')` types). A template literal counts when it has no
