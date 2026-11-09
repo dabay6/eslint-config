@@ -41,6 +41,9 @@ jobs:
       # The built root and /plugin entries must hand out one dabay6 plugin
       # object, and /plugin alone must not load the presets.
       - run: npm run check:dist
+      # The committed rule types must match a fresh generation from the built
+      # package; a dependency update that changes a rule schema fails here.
+      - run: npm run check:typegen
 
   typecheck:
     runs-on: ubuntu-latest
