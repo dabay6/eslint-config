@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.3.0...eslint-config-v7.4.0) (2026-11-09)
+
+
+### Features
+
+* per-rule docs and doc links ([eb524d8](https://github.com/dabay6/eslint-config/commit/eb524d811474ddeedff5939bb96f357eea70448f))
+
 ## [7.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.2.0...eslint-config-v7.3.0) (2026-11-08)
 
 
