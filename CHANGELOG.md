@@ -1,5 +1,16 @@
 # Changelog
 
+## [9.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v8.0.0...eslint-config-v9.0.0) (2026-11-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* files that the project's root .gitignore lists are no longer linted, and ESLint 10.4 is now the minimum (the eslint peer range is ">=10.4 <11"). A file named on the command line that is now ignored gets ESLint's "file ignored" warning (fatal under --max-warnings 0), and a folder argument whose files are all now ignored is a fatal "all files matched are ignored" error. To lint those files again with a factory, pass gitignore: false: withTypescript({ gitignore: false }). With a preset, append a global-ignores block with a ! pattern for each file: [...dabay6.configs.typescript, { ignores: ['!src/api.gen.ts'] }].
+
+### Features
+
+* skip the files the project gitignore lists ([2c775c3](https://github.com/dabay6/eslint-config/commit/2c775c38cf4dbb65ca23a2c47eb1b178020b8418))
+
 ## [8.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.4.0...eslint-config-v8.0.0) (2026-11-09)
 
 
