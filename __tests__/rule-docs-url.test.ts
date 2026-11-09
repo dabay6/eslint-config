@@ -22,7 +22,7 @@ describe('rule doc links', () => {
   });
 
   test.each(RULE_NAMES)('%s does not set its own url', async (name) => {
-    const { default: rule } = (await import(`../src/rules/${name}.ts`)) as RuleModuleExports;
+    const { default: rule } = (await import(`@/rules/${name}.ts`)) as RuleModuleExports;
 
     expect(rule.meta?.docs?.url).toBeUndefined();
   });
