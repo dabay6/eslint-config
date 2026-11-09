@@ -81,7 +81,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'A props type name must end in Props' },
+    docs: { description: 'In a `*.props.ts` file, exported type and interface names must end in `Props`' },
     messages: {
       notPropsSuffix: 'Props type `{{name}}` must end in `Props`; rename it (e.g. `{{name}}Props`).',
     },

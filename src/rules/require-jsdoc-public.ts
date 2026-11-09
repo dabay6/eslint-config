@@ -58,7 +58,9 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'Public functions and class methods must have a JSDoc block comment',
+      description:
+        'Exported functions, public class methods, exported types and interfaces, and exported `…Schema` ' +
+        'consts must have a JSDoc block comment',
     },
     messages: {
       missingPublic: 'Public function or method is missing a JSDoc block comment.',

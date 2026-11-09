@@ -25,7 +25,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'A Zod schema const must live in its own .schema.ts file' },
+    docs: { description: 'A Zod `…Schema` const must live in its own `*.schema.ts` file' },
     messages: {
       misplacedSchema: 'Schema `{{name}}` must live in its own `.schema.ts` file; move it there.',
     },

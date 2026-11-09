@@ -161,7 +161,10 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'An exported inferred type must come from an exported schema' },
+    docs: {
+      description:
+        'An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an exported schema',
+    },
     messages: {
       privateSchemaType:
         'Exported type `{{name}}` is inferred from schema `{{schema}}`, which is not exported. Export the ' +

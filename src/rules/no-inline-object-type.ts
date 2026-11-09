@@ -537,8 +537,8 @@ const rule: Rule.RuleModule = {
   meta: {
     docs: {
       description:
-        'Disallow inline object type literals in type assertions, generic type arguments, ' +
-        'type annotations, and nested type-member positions',
+        'No inline object type literals in casts, generic arguments, type annotations, or nested inside a ' +
+        'type or interface body',
     },
     fixable: 'code',
     messages: {

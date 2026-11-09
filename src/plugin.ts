@@ -2,6 +2,7 @@ import type { Dabay6RulesPlugin } from './types/dabay6-rules-plugin.type.ts';
 
 import descriptiveGenericName from './rules/descriptive-generic-name.ts';
 import dtsInTypings from './rules/dts-in-typings.ts';
+import { withDocsUrls } from './rules/helpers/with-docs-url.ts';
 import hookNaming from './rules/hook-naming.ts';
 import namedHookReturnType from './rules/named-hook-return-type.ts';
 import noChildrenProp from './rules/no-children-prop.ts';
@@ -27,11 +28,12 @@ import typeFileInTypesFolder from './rules/type-file-in-types-folder.ts';
  * The dabay6 custom-rules plugin (namespaced `dabay6/` by the configs). This is
  * the one plugin object the package hands out: every preset registers it, the
  * root entry attaches `configs` to it and default-exports it, and the
- * `@dabay6/eslint-config/plugin` entry default-exports it rules-only.
+ * `@dabay6/eslint-config/plugin` entry default-exports it rules-only. Each
+ * rule's `meta.docs.url` links to its doc, `src/rules/<rule>.md`.
  */
 export const dabay6Plugin: Dabay6RulesPlugin = {
   meta: { name: '@dabay6/eslint-config' },
-  rules: {
+  rules: withDocsUrls({
     'descriptive-generic-name': descriptiveGenericName,
     'dts-in-typings': dtsInTypings,
     'hook-naming': hookNaming,
@@ -54,7 +56,7 @@ export const dabay6Plugin: Dabay6RulesPlugin = {
     'schema-file-in-schemas-folder': schemaFileInSchemasFolder,
     'schema-one-per-file': schemaOnePerFile,
     'type-file-in-types-folder': typeFileInTypesFolder,
-  },
+  }),
 };
 
 export default dabay6Plugin;

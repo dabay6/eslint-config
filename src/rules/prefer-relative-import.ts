@@ -235,7 +235,9 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'Prefer a relative import when the target sits at or below the importing file directory',
+      description:
+        'An alias, `baseUrl`-relative or root-relative import whose target sits at or below the directory of ' +
+        'the importing file must be written as a relative `./` import',
     },
     fixable: 'code',
     messages: {

@@ -40,7 +40,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Hook return types must be named types, not inline object literals' },
+    docs: { description: 'The return type of a `useX` hook must be a named type, not an inline object literal' },
     messages: {
       inlineHookReturn: 'Hook return types must be named types, not inline object literals.',
     },

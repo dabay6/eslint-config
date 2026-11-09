@@ -146,7 +146,9 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'Type parameter names must be descriptive (T-prefixed PascalCase), not single letters',
+      description:
+        'Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, ' +
+        '`TContext`), not bare single letters',
     },
     hasSuggestions: true,
     messages: {

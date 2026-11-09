@@ -7,7 +7,7 @@ import { createFolderRule } from './create-folder-rule.ts';
  * enforces the folder placement. Reports once, on the `Program` node.
  */
 export default createFolderRule({
-  description: 'A .type.ts file must live under a types/ folder',
+  description: 'A `*.type.ts` file must live under a `types/` folder (any depth)',
   extension: '.type.ts',
   folder: 'types',
   message: 'A `.type.ts` file must live under a `types/` folder (any depth); move it into a `types/` directory.',

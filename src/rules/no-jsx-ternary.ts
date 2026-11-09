@@ -25,7 +25,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Do not use a ternary to conditionally render JSX' },
+    docs: { description: 'No ternary whose branches are JSX; use a `renderX` function with `if` guards' },
     messages: {
       jsxTernary: 'Do not use a ternary to render JSX; use a renderX function with if guards instead.',
     },

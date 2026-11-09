@@ -110,7 +110,7 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'A .type.ts file may export at most one type or interface',
+      description: 'A `*.type.ts` file exports at most one type; non-exported helper types are unlimited',
     },
     messages: {
       extra:

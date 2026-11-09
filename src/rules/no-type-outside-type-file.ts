@@ -51,7 +51,7 @@ const rule: Rule.RuleModule = {
   },
   meta: {
     docs: {
-      description: 'A top-level type or interface must live in its own .type.ts file',
+      description: 'Any top-level named type or interface must live in a `*.type.ts` file',
     },
     messages: {
       misplaced: 'Type `{{name}}` must live in its own .type.ts file; move it to a types/ subfolder relative to use.',

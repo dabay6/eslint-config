@@ -29,7 +29,7 @@ const rule: Rule.RuleModule = {
     };
   },
   meta: {
-    docs: { description: 'Type and interface names must not end with the redundant Type suffix' },
+    docs: { description: 'Type and interface names must not end with the redundant `Type` suffix' },
     messages: {
       typeSuffix:
         'Type name `{{name}}` must not end with the redundant `Type` suffix; drop it,' +
