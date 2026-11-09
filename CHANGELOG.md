@@ -1,5 +1,19 @@
 # Changelog
 
+## [7.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.2.0...eslint-config-v7.3.0) (2026-11-08)
+
+
+### Features
+
+* add a rules-only plugin subpath export ([efe7eaf](https://github.com/dabay6/eslint-config/commit/efe7eafb4b6615a292d4b22440aa4adc76771e63))
+* share one dabay6 plugin object across exports ([e56d9f6](https://github.com/dabay6/eslint-config/commit/e56d9f6aa0f53f774eafeef7f098ececce524cc6))
+* share one dabay6 plugin object and add a /plugin subpath export ([9b56f94](https://github.com/dabay6/eslint-config/commit/9b56f94ccf8ee17cc82e9a98fb93a88d43a9df22))
+
+
+### Bug Fixes
+
+* run the isolated plugin import from the package root ([f1887cf](https://github.com/dabay6/eslint-config/commit/f1887cf8351b15e06096064b4af0aa8b5cde3809))
+
 ## [7.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v7.1.1...eslint-config-v7.2.0) (2026-09-17)
 
 
