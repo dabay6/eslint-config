@@ -22,6 +22,7 @@ rollup
 tsconfig
 tseslint
 tsup
+typegen
 vite
 vitest
 webawesome
