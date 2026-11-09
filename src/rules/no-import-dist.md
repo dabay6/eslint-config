@@ -21,6 +21,9 @@ A package path such as `pkg/dist/style.css` is allowed: it names a file a depend
 Absolute (`/abs/dist/x`) and alias (`@/dist/x`) specifiers are not reported either, since an alias may
 point anywhere.
 
+Specifiers are matched with forward slashes only. A backslash-separated specifier such as
+`.\dist\x` is not reported.
+
 The rule applies to every JavaScript and TypeScript file the preset lints, not only files under `src`,
 and it stays on in test files. It has no autofix and no suggestion, because the right replacement, the
 source path, can't be known from the specifier.

@@ -96,6 +96,8 @@ ruleTester.run('no-import-dist', rule, {
     { code: 'import { x } from \'./distance\';', filename: 'a.ts' },
     { code: 'import { x } from \'./lib/distribution/x\';', filename: 'a.ts' },
     { code: 'import { x } from \'../src/x\';', filename: 'a.ts' },
+    // Specifiers are matched with forward slashes only; a backslash path is not reported.
+    { code: String.raw`import { x } from '.\\dist\\x';`, filename: 'a.ts' },
     // A specifier built at run time is not checked.
     { code: 'const lazy = import(\'./dist/\' + name);', filename: 'a.ts' },
     { code: 'const lazy = import(`./dist/${name}`);', filename: 'a.ts' },
