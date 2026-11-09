@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.0.0...eslint-config-v9.1.0) (2026-11-09)
+
+
+### Features
+
+* type the overrides option with every bundled rule ([248df9e](https://github.com/dabay6/eslint-config/commit/248df9e587dfa775828603bd2d5acb1a29f8e6bf))
+
 ## [9.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v8.0.0...eslint-config-v9.0.0) (2026-11-09)
 
 
