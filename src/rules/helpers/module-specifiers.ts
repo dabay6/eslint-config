@@ -19,6 +19,7 @@ const staticSpecifier = (node: unknown): string | undefined => {
   }
 
   if (source?.type === 'TemplateLiteral' && source.expressions.length === 0) {
+    // `cooked` is null for an invalid escape sequence; normalise it to undefined (not static).
     return source.quasis[0]?.value.cooked ?? undefined;
   }
 

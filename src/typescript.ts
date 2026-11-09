@@ -52,6 +52,7 @@ const escapeRegExp = (literal: string): string => {
  */
 export const withTypescript = ({
   formatter,
+  gitignore,
   idLength,
   importPaths,
   internalPatterns = [],
@@ -131,6 +132,7 @@ export const withTypescript = ({
   const baseConfig = [
     ...withBase({
       formatter,
+      gitignore,
       idLength,
       importPaths,
       internalPatterns: [...internalPatterns, ...aliases, ...folders, '^#'],

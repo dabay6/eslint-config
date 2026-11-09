@@ -11,6 +11,14 @@ export type WithBaseOptions = {
    */
   formatter?: 'biome';
   /**
+   * Add the patterns of the `.gitignore` in `tsconfigRootDir` to the global ignores, matched relative
+   * to that folder (default `true`). Only that one file is read: not nested `.gitignore` files, not
+   * `.git/info/exclude`. The block comes before the package's own ignore list, so a `!` line can't
+   * bring back `dist`, `coverage`, `node_modules` or the rest. Set `false` to lint the files the
+   * `.gitignore` lists.
+   */
+  gitignore?: boolean;
+  /**
    * Tune the base `id-length` rule. `exceptions` are concatenated onto the
    * defaults (`['_', 'a', 'b', 'e', 'g', 'i', 'r']`); `min` overrides the
    * default of `2`.
