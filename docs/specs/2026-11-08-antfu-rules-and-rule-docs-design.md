@@ -384,3 +384,22 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   check (TYP-2) is a test or a CI step.
 - How the type tests (TYP-4) are written: a `tsc` fixture, or Vitest's type assertions.
 - Where the README's credits line (IMP-6) and the config-inspector section (DOC-9) sit.
+
+## Amendments
+
+### 2026-11-09: Read .gitignore with ESLint's own includeIgnoreFile
+
+`includeIgnoreFile` in `@eslint/compat` 2.x is deprecated in favour of the one in
+`@eslint/config-helpers`, which ESLint re-exports as `eslint/config`. This repository lints itself with
+`@typescript-eslint/no-deprecated`, which rejects the deprecated call. The replacement takes
+`gitignoreResolution: true`, which sets the block's `basePath` to the folder that holds the ignore file,
+so it also meets IGN-6. `eslint/config` exports it from ESLint 10.4 (config-helpers 0.6.0); ESLint 10.0
+to 10.3 don't have it. The owner chose to raise the ESLint floor rather than depend on a deprecated
+function or copy ESLint's conversion code. Pull request 3 is a major release already, so the higher
+floor ships in the same breaking release.
+
+- **IGN-11** Replaces `IGN-2`. `withBase` converts the root `.gitignore` with `includeIgnoreFile` from
+  `eslint/config`, called with `gitignoreResolution: true`, so its patterns are anchored at the folder
+  that holds the file (IGN-6). No dependency is added for it.
+- **IGN-12** The `eslint` peer dependency becomes `>=10.4 <11`, and the README's requirements note says
+  so. Pull request 3's `BREAKING CHANGE:` footer (IGN-10) also says that ESLint 10.4 is now the minimum.
