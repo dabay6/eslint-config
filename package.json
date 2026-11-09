@@ -47,7 +47,7 @@
     "prepare": "husky"
   },
   "peerDependencies": {
-    "eslint": ">=10 <11",
+    "eslint": ">=10.4 <11",
     "typescript": ">=5"
   },
   "peerDependenciesMeta": {

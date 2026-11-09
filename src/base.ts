@@ -10,6 +10,7 @@ import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 import { resolveAliasMap } from './alias-map.ts';
 import { biomeCompat } from './biome-compat.ts';
+import { gitignoreBlocks } from './gitignore.ts';
 import { dabay6Plugin } from './plugin.ts';
 
 /** Default single-character identifiers exempt from the `id-length` rule. */
@@ -25,6 +26,7 @@ const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
  */
 export const withBase = ({
   formatter,
+  gitignore = true,
   idLength,
   importPaths,
   internalPatterns = [],
@@ -74,10 +76,14 @@ export const withBase = ({
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
+    // The project's own .gitignore, before the hard-coded list below: a `!` line in it can un-ignore
+    // only what it ignores itself, never what the hard-coded list ignores.
+    ...(gitignore ? gitignoreBlocks(tsconfigRootDir) : []),
     // setup global ignores
     {
       ignores: [
         '**/__mocks__',
+        '**/.git/',
         '**/.history',
         '**/.husky',
         '**/.releaserc',
@@ -87,6 +93,7 @@ export const withBase = ({
         '**/coverage',
         '**/dist',
         '**/eslint.config.mjs',
+        '**/node_modules/',
         '**/postcss.config.mjs',
         '**/tailwind.config.mjs',
         '**/tsdown.config.ts',
