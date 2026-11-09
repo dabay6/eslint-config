@@ -229,6 +229,8 @@ links to its own doc, with examples, options and history; your editor's "show do
 | [`hook-naming`](src/rules/hook-naming.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.hook.ts` filename must not start with the redundant `use` prefix, and exported hooks must be `use`-prefixed |
 | [`named-hook-return-type`](src/rules/named-hook-return-type.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | The return type of a `useX` hook must be a named type, not an inline object literal |
 | [`no-children-prop`](src/rules/no-children-prop.md) | `react` | error | Do not pass `children` as a JSX prop; nest children between the tags instead |
+| [`no-import-dist`](src/rules/no-import-dist.md) | `base`, `typescript`, `react`, `ink`, `preact`, `vue` | error | Disallow importing from a local `dist` folder (`./dist`, `../dist/x`); import the source instead |
+| [`no-import-node-modules-by-path`](src/rules/no-import-node-modules-by-path.md) | `base`, `typescript`, `react`, `ink`, `preact`, `vue` | error | Do not import a package by a path through `node_modules`; import it by its package name |
 | [`no-inferred-type-from-private-schema`](src/rules/no-inferred-type-from-private-schema.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an exported schema |
 | [`no-inline-object-type`](src/rules/no-inline-object-type.md) | `typescript`, `react`, `ink`, `preact`, `vue` (also every `**/*.vue` file in `vue`, including test files) | error | No inline object type literals in casts, generic arguments, type annotations, or nested inside a type or interface body |
 | [`no-jsx-ternary`](src/rules/no-jsx-ternary.md) | `react`, `ink`, `preact` | error | No ternary whose branches are JSX; use a `renderX` function with `if` guards |
@@ -246,6 +248,11 @@ links to its own doc, with examples, options and history; your editor's "show do
 | [`schema-file-in-schemas-folder`](src/rules/schema-file-in-schemas-folder.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.schema.ts` file must live under a `schemas/` folder (any depth) |
 | [`schema-one-per-file`](src/rules/schema-one-per-file.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.schema.ts` file declares at most one `…Schema` |
 | [`type-file-in-types-folder`](src/rules/type-file-in-types-folder.md) | `typescript`, `react`, `ink`, `preact`, `vue` | error | A `*.type.ts` file must live under a `types/` folder (any depth) |
+
+**Credits.** [`no-import-dist`](src/rules/no-import-dist.md) and
+[`no-import-node-modules-by-path`](src/rules/no-import-node-modules-by-path.md) are derived from the rules
+of the same names in [eslint-plugin-antfu](https://github.com/antfu/eslint-plugin-antfu) (MIT, Copyright
+(c) 2021-PRESENT Anthony Fu). No other rule, doc or feature in this package is derived from it.
 
 ### Test-file exemptions
 
