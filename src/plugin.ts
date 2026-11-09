@@ -6,6 +6,8 @@ import { withDocsUrls } from './rules/helpers/with-docs-url.ts';
 import hookNaming from './rules/hook-naming.ts';
 import namedHookReturnType from './rules/named-hook-return-type.ts';
 import noChildrenProp from './rules/no-children-prop.ts';
+import noImportDist from './rules/no-import-dist.ts';
+import noImportNodeModulesByPath from './rules/no-import-node-modules-by-path.ts';
 import noInferredTypeFromPrivateSchema from './rules/no-inferred-type-from-private-schema.ts';
 import noInlineObjectType from './rules/no-inline-object-type.ts';
 import noJsxTernary from './rules/no-jsx-ternary.ts';
@@ -39,6 +41,8 @@ export const dabay6Plugin: Dabay6RulesPlugin = {
     'hook-naming': hookNaming,
     'named-hook-return-type': namedHookReturnType,
     'no-children-prop': noChildrenProp,
+    'no-import-dist': noImportDist,
+    'no-import-node-modules-by-path': noImportNodeModulesByPath,
     'no-inferred-type-from-private-schema': noInferredTypeFromPrivateSchema,
     'no-inline-object-type': noInlineObjectType,
     'no-jsx-ternary': noJsxTernary,

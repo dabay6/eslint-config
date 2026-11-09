@@ -11,6 +11,8 @@ describe('plugin index', () => {
         'hook-naming',
         'named-hook-return-type',
         'no-children-prop',
+        'no-import-dist',
+        'no-import-node-modules-by-path',
         'no-inferred-type-from-private-schema',
         'no-inline-object-type',
         'no-jsx-ternary',

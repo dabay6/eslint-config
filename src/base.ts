@@ -210,7 +210,8 @@ export const withBase = ({
           'error',
           'always',
           {
-            markers: ['/'],
+            // `!` keeps `/*! ... */` legal comments, which esbuild preserves in the bundle.
+            markers: ['/', '!'],
           },
         ],
         // ESLINT
@@ -223,6 +224,8 @@ export const withBase = ({
           },
         ],
         curly: 'off',
+        'dabay6/no-import-dist': 'error',
+        'dabay6/no-import-node-modules-by-path': 'error',
         'dabay6/no-namespace': 'warn',
         'default-case': 'off',
         'default-param-last': 'off',
