@@ -5,6 +5,8 @@
     "eslint-config": {
       "light": "bbf6a000cea64b109eafb75d50103726"
     },
-    "biome-config": {}
+    "biome-config": {
+      "light": "2774934262920743249"
+    }
   }
 }
