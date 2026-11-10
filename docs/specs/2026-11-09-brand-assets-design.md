@@ -115,6 +115,11 @@ except where marked.
 
 - **FAM-1** Both packages share one pair of Stitch projects: a drafts project, where every image is
   generated, and a main project, which holds only approved screens. (Owner's decision.)
+- **FAM-1a** Neither project exists yet, and this work creates both. They are created by hand in
+  Stitch's web app, signed in to the same account the CLI uses, as **dabay6 lint configs Drafts** and
+  **dabay6 lint configs**. Each project's id (the digits in its web address) is then written into
+  `.stitch.json` (STI-2). The scripts never create projects. (Session's call; the names can change
+  without changing anything else.)
 - **FAM-2** Every Stitch screen title starts with a package prefix: `ESL` for eslint-config, `BIO`
   for biome-config, and `FAM` for an image used by both (for example `ESL S1 Spot a rule catches a
   problem`). Without the prefix, the two packages' screens collide: the scripts name each screen's
