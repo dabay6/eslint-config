@@ -197,8 +197,8 @@ except where marked.
   or when approving its image):
   1. **A rule catches a problem:** the long tweezers lift a weed out of the moss.
   2. **Formatting:** the hand sets tilted pebbles back into a neat path.
-  3. **Presets:** three small jars, standing for three of biome-config's presets. Nothing labels
-     them.
+  3. **Presets:** three small jars, standing for biome-config's Node, React and Vue presets.
+     Nothing labels them.
   4. **Works with ESLint:** the terrarium beside the bonsai (the shared image, FAM-4).
   5. **All clean:** the sealed jar, its glass clear.
   6. **Something went wrong:** the glass fogged over, the mister held ready.
