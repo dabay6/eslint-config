@@ -447,56 +447,74 @@ recolors of the approved light drawings. The owner decided that every image from
 from approved parts, because Stitch "keeps changing" the subject, and its scene drafts "look terrible".
 
 This entry also records what the art phase changed about the masters and the scripts, and lists the
-earlier requirements it makes obsolete.
+earlier requirements it makes obsolete. Words it uses:
 
-- **IMG-8** Every image other than the two light logos is composed by hand in SVG from approved parts. The
-  approved logo drawings are used in it unchanged: placed, scaled or recolored, never redrawn. Replaces
+- **The tooling plan** is `docs/plans/2026-11-09-brand-tooling.md`, merged as PR #23: the scripts, the logo
+  build and its check. **The art phase** is the Stitch drafting that followed it, on branch `feat/brand-art`.
+- **An uploaded screen** is one sent to Stitch with `stitch upload screen` rather than generated. Its id is a
+  string of digits, not the 32 hex characters a generated screen's id has (amends the Terms' screen id).
+- **A drawing** is an approved SVG of a logo: the light logos as Stitch drew them (the terrarium's composed by
+  hand from two drafts), and the dark logos as hand recolors of those. They live in
+  `docs/brand/<package>/drawings/`, as `logo-light.svg` and `logo-dark.svg`.
+- **The light glass tint** is the pale fill of the terrarium's glass on light grounds; **the bench** is the low,
+  plain wooden bench some scenes stand the subject on.
+
+- **IMG-8** Every image other than the two light logos is composed by hand in SVG from approved parts. A
+  composed image embeds the package's built logo colorway (`logo/<mark>-mark-light.svg` or `-dark.svg`, BUILD-1),
+  so the masters are made before any image is composed, and the logo in every image is the master's drawing:
+  placed, scaled or recolored, never redrawn. Replaces
   IMG-6's "every other image is a variant of one of these": the light logos stay as IMG-6 describes, and its
   scene base is no longer made. (Owner's decision.)
 - **IMG-9** Each new element an image needs, starting with the gloved hand (HLP-1), then each prop (the
   shears, the long tweezers, the mister, the wire, the bench) and each spot's own pieces, is drafted in Stitch
-  as one standalone drawing with `generate.ps1`, and used only once the owner approves it. Approved parts are
+  as one standalone drawing with `generate.ps1`, kind `mark` (one SVG drawing on a plain square ground), with the
+  prompt parts `base`, `brand`, `kinds/mark` and its own `screens/<label>.md`, and used only once the owner
+  approves it. Approved parts are
   committed as SVG under `docs/brand/parts/` when both packages use them, and under the package's subtree
-  otherwise. Each composed SVG names the parts it uses in a comment at its top, so a change to a part can be
-  carried to every image that uses it. (Session's call on the layout and the comment.)
+  otherwise. A composed image embeds a copy of each part it uses, and names those parts in a comment at its top.
+  A change to a part is carried by hand to every image that names it, and nothing checks that it was. (Session's call on the layout and the comment.)
 - **IMG-9a** The gloved hand is drafted first, and the owner approves its look: the glove, cuff and sleeve. Its
   poses (holding the shears, the long tweezers, the mister, the lid, or resting) are then drafted as separate
   parts, each prompted with the approved hand's colors and shapes, and each approved like any other part. When
   Stitch can't produce an approvable pose, it is drawn by hand in SVG from the approved hand's shapes. When
-  neither gives one the owner approves, the images that need it become still lifes without the hand, as the
-  brainstorm first considered. (Session's call.)
+  neither gives one the owner approves, the owner decides what those images show; leaving the hand out would
+  amend HLP-1 and HLP-2. (Session's call, except that last decision.)
 - **IMG-10** The dark logos are the light drawings with a dark color for each role, chosen by hand and approved
-  by the owner beside the light ones. The two approved on 2026-11-10 are `docs/brand/<package>/stitch/logo-dark.svg`.
+  by the owner beside the light ones. The two approved on 2026-11-10 are each package's `drawings/logo-dark.svg`.
   They are the reference the build's `dark` table is filled from, role by role, when the masters are made
   (BUILD-9); the owner then approves the built dark logo by seeing it render the same as that reference.
   Replaces IMG-6 item 2 (a recolor-only Stitch variant) and IMG-6a (colors picked from a dark draft).
   (Owner's decision on the method.)
-- **IMG-11** Each composed image is rendered at its target size and shown to the owner, who approves it or asks
-  for changes. An approved image is committed as its SVG source. Only the social preview is also committed as a
+- **IMG-11** Each composed image is rendered at its target size, 1280 × 640 for a hero or a social preview and
+  640 × 640 for a spot, and shown to the owner, who approves it or asks for changes. An approved image is committed as its SVG source. Only the social preview is also committed as a
   PNG, because GitHub needs a raster image, and it is rendered at 1280 × 640 directly, so it needs no crop. The
-  render uses Microsoft Edge in headless mode, which the art phase's Windows-only setup already has; the repository
-  gains no renderer dependency, and nothing in CI renders. Replaces IMG-7 for every image except the two light
+  render uses Microsoft Edge in headless mode (`msedge --headless=new --screenshot=<png> --window-size=<w>,<h>
+  <svg>`), which joins STI-4's Windows prerequisites; the repository gains no renderer dependency, and nothing in
+  CI renders. Replaces IMG-7 for every image except the two light
   logos, whose Stitch SVG is committed, and IMG-3's "cut by hand from a Stitch image". (Session's call.)
 - **IMG-12** The main Stitch project holds the approved Stitch drafts: the two light logos and each approved part,
-  promoted with `promote.ps1`. Composed images and the hand-recolored dark logos live in git only; they are not
-  uploaded, because git already holds them. Drafts that weren't used are deleted by hand in Stitch's web app,
+  promoted with `promote.ps1`. Composed images and the dark logos live in git only, and are not promoted, because
+  git already holds them. The two dark logos uploaded on 2026-11-10 stay in the drafts project as history and are
+  never promoted; no later image is uploaded. Drafts that weren't used are deleted by hand in Stitch's web app,
   because the CLI can't delete a screen. Replaces IMG-6's "the bases are never deleted" for drafts that are no
   longer bases. (Session's call.)
 - **IMG-13** The shared "works with Biome" spot is composed from the two approved marks and the approved parts,
   like every other image. Replaces FAM-4a (a variant of eslint-config's scene base, compared by eye with
   biome-config's). FAM-4 (one image, copied into both packages) stands.
-- **BUILD-9** Each package's master is its approved light logo SVG, cropped to the mark's own bounds without its
+- **BUILD-9** Each package's master is made by hand, in a text editor, from its light drawing, cropped to the mark's own bounds without its
   ground rectangle, with its group transforms applied and its ellipses and rectangles rewritten as `<path>`
   elements that each carry a `data-role`, without changing how it looks. A shape the drawing clips (the
   terrarium's moss) is redrawn as one path whose edge follows the glass's inner curve, reusing the jar path's own
   segments, so no clip path is left. A stroked line (the terrarium's rim and highlights) stays a stroked path: the
-  build colors a path's `stroke` from its role when the path has a `stroke-width`, and its `fill` otherwise, and
-  draws a stroked cut-out or silhouette role into the one-color mask with the same stroke (amends BUILD-1 and
-  BUILD-7). The build ignores a path's own `fill`. A render of the master is compared with a render
-  of the approved drawing before the master is committed. Replaces BUILD-6 (a vtracer trace of a raster logo):
+  build colors a path's `stroke` from its role and writes `fill="none"` when the path has a `stroke-width`, colors
+  its `fill` otherwise, and draws a stroked cut-out or silhouette role into the one-color mask with the same stroke
+  (amends BUILD-1 and BUILD-7). The build ignores a path's own `fill`. A render of the master is compared with a render
+  of the approved drawing before the master is committed: both rendered with Edge at 1024 px wide, side by side,
+  and the owner approves the master when no difference shows at that size. Replaces BUILD-6 (a vtracer trace of a raster logo):
   there is no trace, no trace script, and no `uv` or vtracer prerequisite, which removes them from STI-4's list.
-- **STI-5** `generate.ps1` saves a screen's inline SVG as `mark.svg` when its HTML has no `<img>`, and writes
-  `image.jpg` only when it has one, instead of failing at that step. Amends STI-1.
+- **STI-5** `generate.ps1` saves the first inline `<svg>` in a screen's `<body>` as `mark.svg` when its HTML has
+  no `<img>`, and writes `image.jpg` only when it has one, instead of failing at that step. Its "one image" check
+  passes when the screen has one `<img>` or one inline `<svg>`. Amends STI-1.
 - **STI-6** `images.ps1` is retired, because it only makes variants of a base, and no image is made that way any
   more (IMG-8). Parts are drafted with `generate.ps1` directly (IMG-9). `.stitch.json`'s `bases` stays as the
   record of the approved logo screens: each package's `light`, and the `dark` uploads made on 2026-11-10, kept as
@@ -511,5 +529,13 @@ alternative "Drawing the master by hand in a vector editor, instead of tracing",
 and "The trace starts from a JPEG", the risk "Stitch drifts between images" (its mitigation, variants of a base,
 is replaced by IMG-8), "Which draft becomes the base full scene" in Left to the builder, the Terms' "neither is Edge" and STI-4's list
 without Edge (IMG-11 brings Edge back for renders), DOC-1's "how the social preview was cut", and STI-3's and
-DOC-1's list of every image's draft screen id (only the approved Stitch drafts have one now). The alternative "A
+DOC-1's list of every image's draft screen id (only the approved Stitch drafts have one now), the Terms' `card`
+kind (no image is a Stitch card now), DOC-2's "trace scripts kept beside each master" and DOC-1's and BUILD-5's
+"trace inputs" (there are none), the notice's "traced and recolored" (now "drawn in Stitch, then edited and
+recolored by hand"), and IMG-7's `docs/brand/<package>/stitch/` folder (now `drawings/`).
+
+**A new risk, replacing "Stitch drifts between images":** hand-composed images can drift from each other, and a
+change to a part can miss an image. Every image embeds the master's drawing and copies of approved parts, never
+redrawn versions, so the subject and the glove can't drift; and each image names its parts, so a part change can be
+traced. Missing one is caught only by the owner's review of each image. The alternative "A
 design tool other than Stitch" now rests only on Stitch drafting the logos and the parts, not on its variants.
