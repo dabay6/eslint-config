@@ -1,0 +1,3 @@
+Keep the page exactly as it is: one image filling it, nothing else. Change only the image. No text.
+
+Regenerate the image as a small spot illustration, centered with generous empty space on a plain Warm cream ground, with THE SAME bonsai and pot as the current image, and beside it, at the same scale and in the same style, the terrarium: a rounded glass jar with a simple Charcoal lid, holding a bed of Deep pine green moss, two Warm cream pebbles and one small Moss plant, its glass a pale tint with two clean white highlight lines. The two stand side by side on one plain wooden bench, the gloved hand resting between them.

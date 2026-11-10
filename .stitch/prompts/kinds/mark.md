@@ -1,0 +1,1 @@
+KIND: a logo. The page is exactly 1280px wide by 1280px tall, overflow hidden, nothing else on it. It holds one image, filling the page: the mark alone, centered on a plain flat ground, with generous padding. Flat colors only, no gradients, no grain, no text, no shadow. It must still read at 16px: few shapes, no fine detail. One mark only.

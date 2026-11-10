@@ -1,0 +1,433 @@
+# Brand assets: the bonsai and the terrarium, a brand family for the two lint configs
+
+**Status:** draft.
+
+**Work item:** `2026-11-05-brand-assets`. No GitHub issue.
+
+## Intent
+
+`@dabay6/eslint-config` has no logo, no favicon and no images of any kind. Its README opens with a
+plain heading. The next work planned for the package is to make the repository public and publish to
+the public npm registry instead of GitHub Packages (its own work item). At that point the README
+header, the npm page and the GitHub link preview are what people see first, and today all of them
+are blank.
+
+This work gives the package a brand, and makes its sibling package `@dabay6/biome-config`'s brand
+too, from this repository, so that one place keeps the two consistent (owner's decision). The two
+brands are a **family**: the two share an art style, a palette and a frame, and each has its own
+subject. eslint-config is a **bonsai**, a tree pruned and shaped by firm rules. biome-config is a
+**terrarium**, a whole sealed environment, as Biome is a formatter and a linter in one. The family
+is separate from any other dabay6 brand.
+
+The images are made in Google Stitch, an AI design tool. The working method copies an earlier
+dabay6 brand setup that has already been proven: a drafts project and a main project in Stitch,
+PowerShell scripts that generate and promote screens, a logo traced once into an SVG master, and
+a Node build that makes every logo colorway and the favicon from that master. This spec describes
+everything this work keeps from that setup (STI-1, BUILD-1, BUILD-6), so the setup itself is a
+convenience, not a dependency: its scripts can be copied and adapted instead of written from
+scratch. Its location is in the idea brief on this item's record, which
+`yak work brainstorm-show --item 2026-11-05-brand-assets` prints. Committed files in this
+repository don't name other repositories, so this spec doesn't either.
+
+The work is needed now, not when the repository goes public, for two reasons. The family's style has
+to be settled once for both packages, and biome-config is being branded at the same time. And
+going public should be a small step, not one that also waits on artwork.
+
+### Terms
+
+- **The owner** is the package's maintainer, who made the decisions this spec records and approves
+  each image. **The session's call** marks a choice the spec's author made rather than the owner;
+  the owner can overrule it while reviewing the spec.
+- **This item's record** is the work item's brainstorm record, kept by the project's work tracker
+  (`yak`); the command above prints it.
+- **Google Stitch** is Google's AI design tool. It works in **projects**, each holding
+  **screens**: one generated design, each with an id (32 hex characters), a title, an HTML file, a
+  screenshot, and for image screens a full-size image. A **variant** is a new screen generated from
+  an existing one plus a prompt, so it keeps that screen's look. Two options steer a variant:
+  **aspects**, which parts may change (for example `IMAGES` or `COLOR_SCHEME`), and **range**, how
+  far it may move (`REFINE` keeps close, `EXPLORE` moves further, `REIMAGINE` furthest).
+- **The Stitch CLI** is Google's command-line client for Stitch, the npm package `@google/stitch`,
+  pinned at version `0.12.1` (installed globally: `npm install -g @google/stitch@0.12.1`). The
+  commands, flags and reply fields this spec names are those of that version, as the earlier setup
+  uses them; `stitch <command> --help` at that version is where to check them. Running
+  `stitch` once signs in, and leaves an OAuth token in `~/.stitch/credentials.json`, which the
+  scripts read to download each screen.
+- **A draft** is a screen in the drafts project. **A base** is a draft that other images are made
+  as variants of. It is kept for good.
+- **A kind** is `generate.ps1`'s name for the sort of image a screen is, which sets what the prompt
+  says about the canvas. This work uses `mark` (a logo on a square artboard) and `card` (one image
+  filling the frame). The earlier setup's `art` kind, the only one that needs Microsoft Edge (Edge
+  renders the screen's HTML to a PNG at an exact size), isn't needed here, so neither is Edge.
+- **vtracer** is an open-source tool that traces a raster image into SVG paths. It is used from
+  Python, at version `0.6.15` on Python 3.13 (it crashed on 3.14), run through `uv`, a Python
+  package runner.
+- **A role** is the name, in a path's `data-role` attribute, of what that path draws (for example
+  `trunk`, `foliage`, `pot`). **A colorway** is the mark with one set of colors for its roles.
+  **The silhouette** is the mark's outline filled with one color. **A cut-out** is a role left as a
+  hole in the silhouette, so that the one-color mark still shows a key detail (for example the gap
+  between the pot and the tree).
+
+## Goals, non-goals and anti-goals
+
+**Goals:**
+
+- A bonsai logo for light grounds, dark grounds and one color, built from one SVG master.
+- An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations, all in
+  the family style.
+- The same set for biome-config's terrarium: its logo (light, dark and one color, from its own SVG
+  master), favicon, social preview, hero and six spot illustrations, one of them the spot shared
+  with eslint-config (owner's decision).
+- A family palette and style that biome-config's terrarium uses too, recorded in
+  `docs/brand/README.md`.
+- One home for the Stitch side of both packages: the scripts, the Stitch configuration and the
+  prompts are committed in this repository, and they are run only from here.
+- A check in CI that fails when a built logo or favicon file no longer matches its master.
+
+**Non-goals:**
+
+- Desktop, iOS, Android or system-tray icons. A lint config never runs as an app. They are made
+  when something needs them.
+- PNG renders of the logo or favicon. None is needed yet.
+- A documentation site. The hero and spots are raw material for one, and none is planned.
+- Choosing a license for the code. That belongs to the going-public work.
+- Uploading the social preview. GitHub hides that setting on a private repository that never had
+  an image, so it is uploaded by hand once the repository is public.
+- Copying biome-config's finished files into its own repository, with its own brand README and
+  notice. That is biome-config's work item, now a small change.
+- Any change to the package's code, rules or published `dist`.
+
+**Anti-goals,** failures even if it technically works:
+
+- The bonsai or the terrarium drifts from image to image: a different tree, pot, jar or glove in
+  each picture.
+- The two packages look unrelated, or one looks like a copy of the other with the subject swapped
+  and nothing else.
+- The brand looks like part of another dabay6 brand rather than its own family.
+- A spot scene needs a caption to be understood.
+- Contributors who change only lint rules start seeing failures caused by the brand files.
+- The art becomes covered by whatever license the code gets.
+
+## Requirements
+
+### Scope across the two packages
+
+The owner decided that the Stitch side has one home, in this repository, that this work makes both
+packages' images, and that biome-config receives only finished files. The rest of this section follows from that, and is the session's call
+except where marked.
+
+- **FAM-1** Both packages share one pair of Stitch projects: a drafts project, where every image is
+  generated, and a main project, which holds only approved screens. (Owner's decision.)
+- **FAM-1a** Neither project exists yet, and this work creates both. They are created by hand in
+  Stitch's web app, signed in to the same account the CLI uses, as **dabay6 lint configs Drafts** and
+  **dabay6 lint configs**. Each project's id (the digits in its web address) is then written into
+  `.stitch.json` (STI-2). The scripts never create projects. (Session's call; the names can change
+  without changing anything else.)
+- **FAM-2** Every Stitch screen title starts with a package prefix: `ESL` for eslint-config, `BIO`
+  for biome-config, and `FAM` for an image used by both (for example `ESL S1 Spot a rule catches a
+  problem`). Without the prefix, the two packages' screens collide: the scripts name each screen's
+  output folder after its title, and `promote.ps1` matches screens in the main project by title
+  (STI-1).
+- **FAM-3** This repository holds all of the terrarium's source and finished files too: its Stitch
+  originals, its SVG master, its built logo and favicon, and its illustrations. biome-config's own
+  repository receives copies of the finished files. Copying them there is biome-config's work item.
+  (Owner's decision.)
+- **FAM-3a** Each package's files sit in their own subtree, `docs/brand/eslint-config/` and
+  `docs/brand/biome-config/`, with the family's shared files (the brand README `docs/brand/README.md`, the notice, the shared
+  "works with Biome" image) at `docs/brand/`. A later move of the terrarium's files to its own
+  repository is then one folder and one entry in the build's package table. (Session's call.)
+- **FAM-4** The "works with Biome" scene is one image, made once, and copied into both packages.
+  (Session's call.)
+- **FAM-4a** That scene is made last, once both packages' scene bases exist (IMG-6). It is a Stitch
+  variant of eslint-config's scene base, and its prompt describes the terrarium from biome-config's
+  scene base. Before it is promoted, the owner compares its terrarium with that base by eye: the same
+  jar, lid and planting, in the same colors. If three attempts don't match, it is made instead as a
+  variant of biome-config's scene base, and its bonsai is compared the same way. (Session's call.)
+
+### The palette and style
+
+- **PAL-1** The family palette is settled in Stitch while the two light logos are drafted, before
+  any other image, and the owner
+  approves it. The spec doesn't fix hex values in advance: in the earlier setup, the palette changed
+  as the drafts were made. (Session's call.)
+- **PAL-2** The glove color of the helper (HLP-1) is the family's accent color, and is one of the
+  palette's colors.
+- **PAL-3** `docs/brand/README.md` is the record of the approved palette's hex values and the
+  brand's rules, a short list of what every
+  image must keep or avoid (for example the glove's color and cuff, or a color never used on the
+  subject), added to as drafts are approved and rejected. The color of each role in each master is
+  written only in the build's tables (BUILD-1), which `check:brand` holds the built files to; the
+  README points there instead of copying them. The Stitch brand prompt repeats the palette to guide
+  new drafts, and is checked by eye when a draft is approved. A palette change edits the README, the
+  build's tables and the prompt in one commit. (Session's call.)
+
+### The helper
+
+- **HLP-1** A gardener's gloved hand is the one recurring figure. It has the same glove, cuff and
+  sleeve in every image it appears in. (Owner's decision.)
+- **HLP-2** The hand appears only in the larger images: the hero, the social preview and the spots.
+  It never appears in the logo or the favicon. (Owner's decision.)
+- **HLP-3** On the bonsai, the hand uses shears and long tweezers. (On the terrarium, it uses a
+  mister, the lid and the same long tweezers.) (Owner's decision.)
+
+### The image set
+
+- **IMG-1** The logo is a bonsai mark: a light colorway, a dark colorway, and a one-color mark in
+  black, white and `currentColor` (an SVG that takes its color from the surrounding CSS, which works
+  only when the SVG is inlined in a page; through `<img>` or a README, use the black or white file).
+- **IMG-1a** The terrarium logo has the same colorways as IMG-1, from its own traced master
+  (BUILD-6), with its built files under `docs/brand/biome-config/`. (Owner's decision.)
+- **IMG-2** Each package has one favicon: an SVG built from its master in its dark colorway on a square ground of a palette color that no role of the dark colorway uses. The owner
+  judges that it reads at 16 × 16, by looking at it in a browser tab.
+- **IMG-3** The social preview is a 1280 × 640 PNG, cut by hand from a Stitch image. No script
+  cuts it, because a script would need an image library, and it is cut once.
+- **IMG-3a** Each package has its own social preview, hero and spots. Everything IMG-3 to IMG-5a
+  says applies to both, with the package's own subject.
+- **IMG-4** The hero is one illustration of the package's subject with the hand at work.
+- **IMG-5** eslint-config has six spot illustrations, one moment each in using the package
+  (owner's decision on the set):
+  1. **A rule catches a problem:** the hand snips a stray branch.
+  2. **Autofix:** a branch wired back into shape.
+  3. **Presets:** three potted bonsai, standing for the base preset (`withBase`), React and Vue.
+     Nothing labels them, so the picture is the same whichever presets they stand for.
+  4. **Works with Biome:** the bonsai beside the terrarium (the shared image, FAM-4).
+  5. **All clean:** the finished tree.
+  6. **Something went wrong:** a toppled pot.
+- **IMG-5a** biome-config has six spot illustrations on the same pattern, each a moment in using
+  Biome with the terrarium (session's draft; the owner can change any scene while reviewing the spec
+  or when approving its image):
+  1. **A rule catches a problem:** the long tweezers lift a weed out of the moss.
+  2. **Formatting:** the hand sets tilted pebbles back into a neat path.
+  3. **Presets:** three small jars, standing for biome-config's Node, React and Vue presets.
+     Nothing labels them.
+  4. **Works with ESLint:** the terrarium beside the bonsai (the shared image, FAM-4).
+  5. **All clean:** the sealed jar, its glass clear.
+  6. **Something went wrong:** the glass fogged over, the mister held ready.
+- **IMG-6** Each package has three bases, made in this order, so that the subject and the glove stay
+  the same from image to image (session's call):
+  1. **The light logo** (`light`), generated from prompts alone with the `mark` kind.
+  2. **The dark logo** (`dark`), a recolor-only variant of the light logo (aspects `COLOR_SCHEME`,
+     range `REFINE`), so it is the same drawing for dark grounds.
+  3. **The scene** (`scene`), a variant of the light logo with the `card` kind: the subject at full
+     size, with the gloved hand at work.
+
+  The two packages' scenes are made together, with the same glove, framing and light, so they read
+  as a pair. Every other image is a variant of one of these bases. The hero, the spots and the
+  social preview are all variants of their package's scene. The bases are never deleted, and their screen ids are recorded in `.stitch.json`.
+- **IMG-6a** The dark logo draft is a color reference, not a second master. The built dark colorway
+  is the light master (BUILD-6) with a dark color for each role. Those colors are picked by hand
+  from the dark draft's image, one per role, while the roles are assigned. The owner approves them
+  by looking at the built dark logo beside the draft. They are then written into the build's table
+  (PAL-3). (Session's call.)
+- **IMG-7** For each of the three bases, the hero, the spots and the social preview, the full-size
+  image Stitch returns (`image.jpg`, which `generate.ps1` saves for every screen, STI-1) is committed
+  under the package's subtree in `docs/brand/` as its Stitch original. The shared "works with Biome"
+  image sits at `docs/brand/` instead (FAM-3a). (Session's call.)
+
+### The Stitch scripts
+
+- **STI-1** The three PowerShell scripts of the earlier setup are carried into `.stitch/` in this
+  repository, with any mention of other repositories taken out. Their prompts go in
+  `.stitch/prompts/`, rewritten for the family style: `base.md` (how Stitch should behave, shared by
+  every screen), `brand.md` (the family style and palette), `kinds/<kind>.md` (the canvas), and
+  `screens/<label>.md` (one image). What each script does, which this work keeps:
+  - `generate.ps1` makes one screen in the drafts project. It takes a kind, a title, a list of
+    prompt parts (paths under `.stitch/prompts/` without `.md`, joined in order), and optionally a
+    screen id to make a variant of, with its aspects and range. It calls
+    `stitch generate screen --project <drafts> --prompt <prompt> --device DESKTOP --json`, or for a
+    variant `stitch generate variants --project <drafts> --screen <id> --prompt <prompt> --count 1
+    --creative-range <range> --aspects=<aspects> --json`. From the JSON reply it takes the new
+    screen's id and the download links of its screenshot, its HTML and its full-size image. It
+    downloads those with the OAuth token from `~/.stitch/credentials.json` as a bearer token. Before
+    sending the token, it checks that each link is `https` on the host `stitch.googleapis.com`, and
+    stops with an error naming the link if one isn't, so the token never goes anywhere else. That
+    every link is on that host is an assumption carried from the earlier setup, where it held for
+    every image made. If Stitch changes it, the error shows the new host, and allowing it is a
+    reviewed change to the script. It writes everything to `.stitch/out/<slug>/`, where
+    the slug is the title in lower case with each run of other characters turned into one hyphen
+    (`ESL S1 Spot` becomes `esl-s1-spot`): `prompt.txt`, `response.json`, `screen.html`,
+    `screen.png` and `image.jpg`. It prints the new screen's id.
+  - `images.ps1` remakes named image types. Each image type is one entry in a table in the script:
+    a label, a full screen title and its base (STI-2). Its prompt is
+    `.stitch/prompts/screens/<label>.md`. For each label asked for, it calls `generate.ps1` as a
+    variant of that base.
+  - `promote.ps1` takes a screen title and finds that screen's output folder by the title's slug.
+    It skips the title if `stitch find screens --project <main> --json` already lists a screen with
+    that title, because uploading twice leaves two copies. Otherwise, it uploads the folder's
+    `screen.html` with `stitch upload screen <file> --project <main> --title <title> --json`,
+    lists the main project again to confirm the screen landed (an upload can report success without
+    it), and appends the title to `.stitch/out/promoted.txt`. So a screen can only be promoted
+    from the machine that generated it.
+- **STI-1b** Running a title again overwrites its output folder, so the folder always holds the
+  title's latest run, and the owner approves only that latest run before it is promoted. A promoted
+  screen is final. `generate.ps1` refuses a title the main project already holds, naming it and
+  saying to use a version suffix, so a promoted image and its committed original can't diverge. To replace it, the new screen gets a new title with a version suffix (`ESL S1v2
+  ...`), and the old one is deleted by hand in Stitch's web app. (Session's call, keeping the earlier
+  setup's behavior.)
+- **STI-1c** Every script stops at the first failure with a message naming the step that failed
+  (the Stitch call, which download, or the upload) and Stitch's own error text when there is one. A
+  screen Stitch made before a later step failed stays in the drafts project, and `response.json` in
+  its folder (written before any download) holds its id. Running the script again makes a new
+  screen, which costs one more generation; the stranded one is deleted by hand. An expired token shows as Stitch's
+  authentication error, and running `stitch` again signs in.
+- **STI-1a** The scripts serve both packages. Every entry in `images.ps1`'s table carries its
+  package prefix (FAM-2) in its title and label, and each package has its own prompt parts for its
+  subject (bonsai or terrarium) beside the shared family prompts. (Session's call.)
+- **STI-2** The root `.stitch.json` names the drafts project (`drafts`) and the main project
+  (`project`), each by its Stitch project id (a string of digits), and the base draft ids under
+  `bases`. Whoever makes a base writes its id there by hand, from what `generate.ps1` prints. The
+  bases are keyed by package and then by base, for example
+  `bases.eslint-config.light`. Each package's bases are `light`, `dark` and `scene` (IMG-6), and an
+  `images.ps1` entry names its base as `<package>.<base>`, such as `eslint-config.scene`.
+  Both packages' three bases are made in this work.
+- **STI-3** `.stitch/out/` (each run's downloaded prompt, response and images) is ignored by git.
+  The promotion log lives there too, as in the earlier setup, so the record of what was promoted is
+  the main Stitch project itself. `docs/brand/README.md` says so, and lists each image's draft
+  screen id (the id a variant is made from).
+- **STI-4** The scripts run on Windows only. `docs/brand/README.md` lists what they need:
+  PowerShell 7 (`pwsh`), the Stitch CLI at `0.12.1`, and a signed-in Stitch account; and, for the
+  one-off trace (BUILD-6), `uv`, which fetches Python 3.13 and vtracer itself. Nothing in CI runs
+  them.
+
+### The logo build and check
+
+- **BUILD-1** One Node script under `scripts/` builds every logo colorway and the favicon, for both
+  packages, from each package's SVG master. Run with `--check`, it writes nothing, and fails when a
+  committed built file differs from what its master builds. It follows the shape of
+  `scripts/typegen.mjs`, and ports the earlier setup's build, parameterized by package. The way
+  it works, which this work keeps: the master is one SVG whose paths each carry a `data-role`
+  (BUILD-6). For each colorway, the build has a table from role to fill color, and writes a copy of
+  the master with each path's fill set from that table. The one-color marks fill the silhouette's
+  roles with the one color, with the cut-outs the table names as holes (BUILD-7). The favicon places
+  the mark on a square ground. Each package's tables (its colors per role, and its
+  cut-outs) are in the script, in one entry per package.
+- **BUILD-2** `package.json` gains `brand` (build) and `check:brand` (check) scripts, following the
+  existing `typegen` / `check:typegen` naming.
+- **BUILD-3** `check:brand` runs as its own step in the existing CI workflow, in a job listed in
+  the aggregate `ci` job's `needs`, so branch protection requires it. It does not run inside `npm run lint`, so a change to lint rules never fails on
+  a brand file that `lint:fix` can't repair. (Session's call.)
+- **BUILD-4** The build and the check use only Node's standard library, with no new dependency, and
+  the check passes in CI on `ubuntu-latest`. (`.gitattributes` already checks text files out with LF
+  line endings on every platform, so the built SVGs compare equal on a Windows checkout too.)
+- **BUILD-5** The build writes only into folders that hold nothing else: in each package's subtree,
+  a `logo/` folder and an `icons/` folder for the favicon, apart from the
+  Stitch originals, the master and the trace inputs. The check fails when a built file differs from
+  what its master builds, when a built file is missing, and when a built folder holds a file the
+  build doesn't make. It names each such
+  file, prints the command that fixes it (`npm run brand`), and says that built files are never
+  edited by hand.
+- **BUILD-6** Each package's master is made once, by hand, in two steps. First, its approved light
+  logo draft's image is traced with vtracer (0.6.15, through `uv` on Python 3.13) by a short Python
+  script, committed beside the master with its input image and the exact command in its header.
+  Second, the paths that make up the mark are kept, and each is given a `data-role` naming what it
+  draws; the roles are chosen while doing this, and their colors go in the build's tables (PAL-3).
+  The build never traces.
+- **BUILD-7** The one-color marks are drawn as a mask: one rectangle filled with the one color (or
+  `currentColor`), masked white by every path except the cut-out roles, which are painted black on
+  top, so each cut-out is a real hole. The silhouette is every role not listed as a cut-out in the
+  package's entry in the build. The mask's id is unique to its file (it names the package and the
+  colorway), so two marks inlined in one page never share an id.
+- **BUILD-8** The build fails, naming the problem, when a master path has no `data-role`, when a
+  role in a master has no color in a colorway's table, and when a table or the cut-out list names a
+  role the master doesn't have. A failing build writes nothing.
+
+### Where it lives, and the notice
+
+- **DOC-1** The images, masters, trace inputs and brand documents live under `docs/brand/`; the
+  Stitch scripts and prompts under `.stitch/`; the build under `scripts/`; and the Stitch project and
+  base ids in the root `.stitch.json`.
+  `docs/brand/README.md` covers the rules, the palette, a table of every file and how it was made,
+  the Stitch screens and their ids, how to make a new image, how to rebuild the logos, how the
+  social preview was cut, and the steps to upload it by hand once the repository is public.
+- **DOC-2** `docs/brand/NOTICE.md` says that the logos, the illustrations and the other images in
+  `docs/brand/` are all rights reserved, and are excluded from whatever license the code has or
+  later gets. It allows using them to refer to the package, and forbids using them as another
+  product's branding. It says the images were made with an AI design tool, and claims no more than
+  the law allows. It says that the build script (in `scripts/`), the Stitch scripts (in `.stitch/`) and the trace
+  scripts beside each master are code, and are covered by the code's license. It
+  doesn't name a license, so it stays true whether the code stays `UNLICENSED` or gets one.
+  (Owner's decision.)
+- **DOC-3** The root `README.md` opens with the logo, using a `<picture>` element so it shows the light
+  colorway on light themes and the dark colorway on dark themes, with relative paths. The going-
+  public work switches these to absolute URLs, because `files: ["dist"]` leaves `docs/` out of the
+  published package, and the npm page can't resolve a relative path. (Session's call.)
+- **DOC-4** Spell check in this repository runs on commit messages only (commitlint's cspell plugin,
+  with the word list `.cspell/dabay6.txt`). Every new word a commit message uses for the brand (such
+  as `vtracer` or `terrarium`) is added to that list in the same commit. No computer's host name,
+  and no repository outside this organization, is added to the list or written into any committed
+  file.
+
+## Alternatives considered
+
+- **A border collie, herding stray code into line.** A character carries a mascot and spot scenes
+  well. Rejected because biome-config has no matching animal, and the owner wanted the two packages'
+  brands to be similar.
+- **A seed packet (offered for biome-config), or a spirit level or plumb bob.** The seed packet has
+  no partner on the eslint-config side. The spirit level makes a clean mark, but gives the
+  illustrations nothing to do.
+- **Still lifes with no helper.** Simpler, but the spot scenes would have nothing acting in them. The
+  gloved hand gives them a doer without putting a character into the logo.
+- **Logo and favicon only, the rest later.** All three reviewers of the idea, before this spec was written, raised this, because only the
+  logo has a home soon. Rejected by the owner: going public comes next, and settling the family's
+  style once, while both packages are being branded, is cheaper than settling it twice.
+- **The Stitch scripts in each repository, or one Stitch project pair per package.** Two copies of
+  the scripts and prompts would drift. And two repositories driving one project pair would collide
+  on titles, with neither able to see the other's prompts or bases. Rejected for one home here
+  (owner's decision).
+- **A separate repository just for the brand.** It would be one more thing to clone and keep up for
+  ten images per package. eslint-config, as the pair's lead package, is enough.
+- **`brand:check` inside `npm run lint`, as in the earlier setup.** Rejected (BUILD-3). This
+  repository checks generated files in their own CI steps (`check:dist`, `check:typegen`), and a lint
+  failure that `lint:fix` can't repair would confuse a contributor who changed only rules.
+- **Drawing the master by hand in a vector editor, instead of tracing.** Cleaner paths, but it needs
+  an illustrator's time and drifts from the approved draft. Tracing once keeps the master the drawing
+  the owner approved; the trace is cleaned up by hand when roles are assigned (BUILD-6).
+- **A design tool other than Stitch.** Stitch's variants are what keep the subject the same across
+  images, and the earlier setup already works with it; changing tools would mean writing a new
+  harness for no gain the owner asked for.
+- **A PNG favicon and PNG logos.** A PNG needs a renderer dependency, and nothing needs a PNG yet.
+- **A seventh spot scene (type hygiene: repotting a seedling into the right pot).** Dropped by the
+  owner, because it needed a caption to read.
+
+## Risks
+
+- **Stitch drifts between images.** Each new image is a variant of an approved base (IMG-6), and the
+  bases are never deleted. If a variant drifts anyway, it isn't promoted, and is remade.
+- **The family palette is settled late.** It is fixed while the two logos are drafted (PAL-1),
+  before any illustration is made, so no illustration needs recoloring afterward. A recolor-only
+  Stitch prompt is the fallback, the method the earlier setup used to make its dark logo.
+- **Screen titles collide across the two packages.** The package prefix (FAM-2) prevents it, and
+  `promote.ps1` already confirms that the screen it promoted landed.
+- **The promotion log is lost on another machine.** It sits in the git-ignored `.stitch/out/`. The
+  main Stitch project, which holds only promoted screens, is the record that matters. The base ids
+  are committed in `.stitch.json`, and the screen ids in `docs/brand/README.md`.
+- **biome-config's copies drift from the files here.** The files here are the source, and
+  biome-config's copies are snapshots. When a terrarium logo changes, it is rebuilt here and copied
+  again. Checking those copies is biome-config's work item.
+- **Making a biome-config image means working in this repository.** The owner accepted this cost.
+- **Only one maintainer can run the scripts.** They need Windows and a signed-in Stitch account
+  (STI-4). CI checks only the logo build, which is pure Node.
+- **The trace is fragile.** vtracer crashed on Python 3.14 in the earlier setup. A new trace makes
+  different paths, so every `data-role` has to be assigned again. The version is pinned, the trace
+  runs once, and the brand README gives the exact command.
+- **The art's legal status.** AI-generated images may not be copyrightable everywhere. The notice
+  (DOC-2) states the intent, and claims no more than the law allows.
+- **The root README's logo is broken on the npm page.** Relative paths work on the repository's GitHub page, and it is
+  private today, so few people read the README anywhere else. The going-public work switches them to absolute URLs (DOC-3).
+- **Stitch's limits.** Stitch may limit how many screens an account can generate in a period,
+  and this spec doesn't rely on a figure. Each image takes a handful of generations; if a limit is
+  reached, the work pauses until it resets.
+- **The trace starts from a JPEG.** Compression specks can become stray paths. The trace script drops
+  specks below a set size, and the hand clean-up when roles are assigned removes the rest.
+- **Spell check rejects a commit.** New brand words go into `.cspell/dabay6.txt` (DOC-4).
+
+## Left to the builder
+
+- The names of the files under `docs/brand/`, within the layout of FAM-3a and BUILD-5, the
+  build script's name, and the Stitch screen labels after the prefix.
+- How the family style is described in the prompts, within HLP-1 to HLP-3 and the scenes in IMG-5.
+- Which CI job carries the `check:brand` step.
+- What tool cuts the social preview by hand, as long as the brand README records the crop.
+- The favicon's layout: the full mark's size and position on its ground, as long as it reads at
+  16 × 16. It is always built from the master (BUILD-1); a simplified mark would need its own
+  master, which is not part of this work.
+- Which draft becomes the base full scene for the illustrations.
