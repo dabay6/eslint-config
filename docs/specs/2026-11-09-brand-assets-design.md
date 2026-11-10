@@ -71,8 +71,8 @@ going public should be a small step, not one that also waits on artwork.
 **Goals:**
 
 - A bonsai logo for light grounds, dark grounds and one color, built from one SVG master.
-- An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations, all in
-  the family style.
+- An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations (five, if
+  the shared scene moves to biome-config's item under FAM-4a), all in the family style.
 - The terrarium logo for biome-config, to the same point as the bonsai logo: drafts, SVG master and
   built colorways. The family palette can't be settled on one logo alone (PAL-1).
 - A family palette and style that biome-config's terrarium uses too, recorded in
@@ -146,14 +146,14 @@ except where marked.
   as the drafts were made. (Session's call.)
 - **PAL-2** The glove color of the helper (HLP-1) is the family's accent color, and is one of the
   palette's colors.
-- **PAL-3** `docs/brand/README.md` is the record of the approved palette: its hex values, the hex
-  value for each role in each master's paths, and the brand's rules, a short list of what every
+- **PAL-3** `docs/brand/README.md` is the record of the approved palette's hex values and the
+  brand's rules, a short list of what every
   image must keep or avoid (for example the glove's color and cuff, or a color never used on the
-  subject), added to as drafts are approved and rejected. Two other places carry
-  the colors for their own jobs, and both must match the brand README: the build's color tables (BUILD-1),
-  which `check:brand` holds the built files to, and the Stitch brand prompt, which only guides new
-  drafts and is checked by eye when a draft is approved. A palette change edits all three in one
-  commit. (Session's call.)
+  subject), added to as drafts are approved and rejected. The color of each role in each master is
+  written only in the build's tables (BUILD-1), which `check:brand` holds the built files to; the
+  README points there instead of copying them. The Stitch brand prompt repeats the palette to guide
+  new drafts, and is checked by eye when a draft is approved. A palette change edits the README, the
+  build's tables and the prompt in one commit. (Session's call.)
 
 ### The helper
 
@@ -174,7 +174,8 @@ except where marked.
   social preview and illustrations are biome-config's work item. (Session's call, following from
   PAL-1 and FAM-3.)
 - **IMG-2** There is one favicon, for eslint-config: an SVG built from the bonsai master in its dark
-  colorway on a square ground of the palette's darkest color, readable at 16 × 16.
+  colorway on a square ground of a palette color that no role of the dark colorway uses. The owner
+  judges that it reads at 16 × 16, by looking at it in a browser tab.
 - **IMG-3** The social preview is a 1280 × 640 PNG, cut by hand from a Stitch image. No script
   cuts it, because a script would need an image library, and it is cut once.
 - **IMG-4** The hero is one illustration of the bonsai with the hand at work.
@@ -201,7 +202,7 @@ except where marked.
   is the light master (BUILD-6) with a dark color for each role. Those colors are picked by hand
   from the dark draft's image, one per role, while the roles are assigned. The owner approves them
   by looking at the built dark logo beside the draft. They are then written into the build's table
-  and the brand README (PAL-3). (Session's call.)
+  (PAL-3). (Session's call.)
 - **IMG-7** For each of the three bases, the hero, the spots and the social preview, the full-size
   image Stitch returns (`image.jpg`, which `generate.ps1` saves for every screen, STI-1) is committed
   under the package's subtree in `docs/brand/` as its Stitch original. The shared "works with Biome"
@@ -223,7 +224,10 @@ except where marked.
     screen's id and the download links of its screenshot, its HTML and its full-size image. It
     downloads those with the OAuth token from `~/.stitch/credentials.json` as a bearer token. Before
     sending the token, it checks that each link is `https` on the host `stitch.googleapis.com`, and
-    stops with an error naming the link if one isn't, so the token never goes anywhere else. It writes everything to `.stitch/out/<slug>/`, where
+    stops with an error naming the link if one isn't, so the token never goes anywhere else. That
+    every link is on that host is an assumption carried from the earlier setup, where it held for
+    every image made. If Stitch changes it, the error shows the new host, and allowing it is a
+    reviewed change to the script. It writes everything to `.stitch/out/<slug>/`, where
     the slug is the title in lower case with each run of other characters turned into one hyphen
     (`ESL S1 Spot` becomes `esl-s1-spot`): `prompt.txt`, `response.json`, `screen.html`,
     `screen.png` and `image.jpg`. It prints the new screen's id.
@@ -240,13 +244,15 @@ except where marked.
     from the machine that generated it.
 - **STI-1b** Running a title again overwrites its output folder, so the folder always holds the
   title's latest run, and the owner approves only that latest run before it is promoted. A promoted
-  screen is final. To replace it, the new screen gets a new title with a version suffix (`ESL S1v2
+  screen is final. `generate.ps1` refuses a title the main project already holds, naming it and
+  saying to use a version suffix, so a promoted image and its committed original can't diverge. To replace it, the new screen gets a new title with a version suffix (`ESL S1v2
   ...`), and the old one is deleted by hand in Stitch's web app. (Session's call, keeping the earlier
   setup's behavior.)
 - **STI-1c** Every script stops at the first failure with a message naming the step that failed
   (the Stitch call, which download, or the upload) and Stitch's own error text when there is one. A
   screen Stitch made before a later step failed stays in the drafts project, and `response.json` in
-  its folder holds its id, so the step can be re-run. An expired token shows as Stitch's
+  its folder (written before any download) holds its id. Running the script again makes a new
+  screen, which costs one more generation; the stranded one is deleted by hand. An expired token shows as Stitch's
   authentication error, and running `stitch` again signs in.
 - **STI-1a** The scripts serve both packages. Every entry in `images.ps1`'s table carries its
   package prefix (FAM-2) in its title and label, and each package has its own prompt parts for its
@@ -299,12 +305,16 @@ except where marked.
   logo draft's image is traced with vtracer (0.6.15, through `uv` on Python 3.13) by a short Python
   script, committed beside the master with its input image and the exact command in its header.
   Second, the paths that make up the mark are kept, and each is given a `data-role` naming what it
-  draws; the roles are chosen while doing this, and listed in the brand README with their colors (PAL-3).
+  draws; the roles are chosen while doing this, and their colors go in the build's tables (PAL-3).
   The build never traces.
 - **BUILD-7** The one-color marks are drawn as a mask: one rectangle filled with the one color (or
   `currentColor`), masked white by every path except the cut-out roles, which are painted black on
   top, so each cut-out is a real hole. The silhouette is every role not listed as a cut-out in the
-  package's entry in the build.
+  package's entry in the build. The mask's id is unique to its file (it names the package and the
+  colorway), so two marks inlined in one page never share an id.
+- **BUILD-8** The build fails, naming the problem, when a master path has no `data-role`, when a
+  role in a master has no color in a colorway's table, and when a table or the cut-out list names a
+  role the master doesn't have. A failing build writes nothing.
 
 ### Where it lives, and the notice
 
@@ -318,7 +328,8 @@ except where marked.
   `docs/brand/` are all rights reserved, and are excluded from whatever license the code has or
   later gets. It allows using them to refer to the package, and forbids using them as another
   product's branding. It says the images were made with an AI design tool, and claims no more than
-  the law allows. It says that the build script, the Stitch scripts and the trace script under `docs/brand/` are code, and are covered by the code's license. It
+  the law allows. It says that the build script (in `scripts/`), the Stitch scripts (in `.stitch/`) and the trace
+  scripts beside each master are code, and are covered by the code's license. It
   doesn't name a license, so it stays true whether the code stays `UNLICENSED` or gets one.
   (Owner's decision.)
 - **DOC-3** The root `README.md` opens with the logo, using a `<picture>` element so it shows the light
@@ -386,8 +397,8 @@ except where marked.
   runs once, and the brand README gives the exact command.
 - **The art's legal status.** AI-generated images may not be copyrightable everywhere. The notice
   (DOC-2) states the intent, and claims no more than the law allows.
-- **The root README's logo is broken on the npm page.** Relative paths work on the repository's GitHub page, the only place the README is read
-  today. The going-public work switches them to absolute URLs (DOC-3).
+- **The root README's logo is broken on the npm page.** Relative paths work on the repository's GitHub page, and it is
+  private today, so few people read the README anywhere else. The going-public work switches them to absolute URLs (DOC-3).
 - **Stitch's limits.** Stitch may limit how many screens an account can generate in a period,
   and this spec doesn't rely on a figure. Each image takes a handful of generations; if a limit is
   reached, the work pauses until it resets.
