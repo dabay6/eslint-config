@@ -160,6 +160,7 @@ const run = async () => {
     })
   );
 
+  // Write mode only warns about stray files and still exits 0; `check:brand` is what fails on them.
   for (const problem of checkBrand(built, await readBuilt())) {
     process.stderr.write(`${NAME}: ${problem}\n`);
   }
