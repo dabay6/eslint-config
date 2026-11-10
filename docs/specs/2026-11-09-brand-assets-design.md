@@ -467,8 +467,10 @@ requirements it makes obsolete. Words it uses:
 **Requirements:**
 
 - **IMG-8** Every illustration (the heroes, the social previews and the spots) is composed in SVG from approved
-  parts, not generated. A composed image embeds the package's built logo colorway (`logo/<mark>-mark-light.svg` or
-  `-dark.svg`, BUILD-1), so the masters are made before any image is composed. The logo in every image is the
+  parts, not generated. A composed image embeds the package's logo in its light colorway, the same drawing and colors
+  as the built `logo/<mark>-mark-light.svg` (BUILD-1). The build makes that layer in memory from the master and its
+  `light` table, where each path still has its role, so a recipe can leave roles out or insert parts after one; the
+  masters are made before any image is composed. The logo in every image is the
   master's drawing in one of those two colorways: placed, scaled and, where a scene needs it, rotated (the toppled
   pot). A recipe may also leave out whole roles of the logo (the terrarium's lid, when the hand holds it or works
   inside the open jar) and insert parts between its layers, after a named role (tweezers inside the glass, behind
@@ -487,17 +489,23 @@ requirements it makes obsolete. Words it uses:
   folders gain `illustrations/`, and the family gains one built folder, `docs/brand/family/illustrations/`, for the
   shared spot (IMG-13). (Session's call.)
 - **IMG-8b** Because no scene base gives the images a shared look any more, the brand README records a family layout
-  for each image type, and every recipe follows it: the ground (Warm cream; Charcoal for a social preview), the
+  for each image type, and every recipe follows it: the ground (Warm cream for every illustration, the social
+  previews included, because the parts keep one set of colors and the hand's Charcoal sleeve would vanish on a
+  Charcoal ground; this replaces the social preview prompts' Charcoal ground), the
   subject's height as a share of the frame and its baseline, where the hand enters, and no drop shadows. A hero or a
   spot of one package and the same image of the other use the same layout. (Session's call.)
 - **IMG-8c** Every approved part, drawing and master is self-contained SVG, so it renders the same on GitHub as in
   Edge. A part file holds a root `<svg>` with a `viewBox`, and `<path>` elements only, each with `d` and its own
   `fill` or `stroke` attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`,
-  `transform`); its ground, if it has one, is the path with `data-role="ground"`, which the build leaves out. The
+  `transform`), which are its only colors: a part has no colorways. Its ground, if it has one, is the path with
+  `data-role="ground"`, which the build leaves out. The
   root's own attributes are not copied. The build fails, naming the file and the element, on any other element
   (`<rect>`, `<g>`, `<foreignObject>`, `<script>`) or attribute (`class`, `style`, `href`, any `on…` handler). The
-  Tailwind classes Stitch writes into its SVG are removed when a part or drawing is approved, which is the one edit
-  IMG-12's "without hand edits" allows. (Session's call.)
+  When a Stitch draft is approved as a part, it is converted to this form by hand, the same way BUILD-9 makes a
+  master: its rectangles, ellipses and circles rewritten as paths, its group transforms moved onto each path, its
+  Tailwind classes removed, and its look unchanged, checked by rendering both. That conversion is the one edit
+  IMG-12's "without hand edits" allows: the promoted screen is the Stitch draft itself, and the converted file is in
+  git. (Session's call.)
 - **IMG-9** Each part an image needs, starting with the gloved hand (HLP-1), then each prop (the shears, the long
   tweezers, the mister, the wire, the bench) and each spot's own pieces, is drafted in Stitch as one standalone
   drawing with `generate.ps1`, using a new kind, `part`: one SVG drawing of one element on a plain square ground,
