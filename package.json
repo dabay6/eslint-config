@@ -21,6 +21,9 @@
     "type": "git",
     "url": "git+https://github.com/dabay6/eslint-config.git"
   },
+  "imports": {
+    "#scripts/*": "./scripts/*"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
