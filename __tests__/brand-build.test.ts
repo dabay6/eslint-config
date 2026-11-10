@@ -130,10 +130,45 @@ describe('buildPackage refuses a master and colors that disagree', () => {
     }).toThrow('the cut-outs name the role "pot", which the master does not have');
   });
 
+  test('an element other than a path', () => {
+    expect(() => {
+      return buildPackage(TEST_PACKAGE, MASTER.replace('</svg>', '  <rect width="1" height="1"/>\n</svg>'));
+    }).toThrow('the master has a <rect> element; a master holds only <path> elements');
+  });
+
+  test('an attribute the build does not use', () => {
+    expect(() => {
+      return buildPackage(TEST_PACKAGE, masterOf([PATHS[0] ?? '', 'data-role="gap" d="M5 5Z" class="x"']));
+    }).toThrow('path 2 of the master has the attribute class, which the build does not use');
+  });
+
   test('a master with no viewBox', () => {
     expect(() => {
       return parseMaster('<svg><path data-role="tree" d="M0 0Z"/></svg>');
     }).toThrow('the master has no viewBox on its <svg> element');
+  });
+});
+
+describe('stroked paths', () => {
+  const stroked = buildPackage(
+    {
+      ...TEST_PACKAGE,
+      dark: { ...TEST_PACKAGE.dark, rim: '#777777' },
+      light: { ...TEST_PACKAGE.light, rim: '#888888' },
+    },
+    masterOf([...PATHS, 'data-role="rim" d="M1 1L9 9" stroke="#000000" stroke-width="4" stroke-linecap="round"'])
+  );
+
+  test('keeps the stroke attributes and colors the stroke, with no fill', () => {
+    expect(stroked.get('test-config/logo/tree-mark-light.svg')).toContain(
+      '<path d="M1 1L9 9" stroke-width="4" stroke-linecap="round" stroke="#888888" fill="none"/>'
+    );
+  });
+
+  test('draws a stroked path into the one-color mask with the same stroke', () => {
+    expect(stroked.get('test-config/logo/tree-mark-mono-black.svg')).toContain(
+      '<path d="M1 1L9 9" stroke-width="4" stroke-linecap="round" stroke="white" fill="none"/>'
+    );
   });
 });
 

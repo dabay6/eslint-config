@@ -20,6 +20,24 @@ const VIEW_BOX_PATTERN = /<svg\b[^>]*\sviewBox="(?<box>[^"]+)"/u;
 /** Finds each `<path>` element of the master. */
 const PATH_PATTERN = /<path\b[^>]*>/gu;
 
+/** Finds each element's opening tag, so anything but `<svg>` and `<path>` can be refused. */
+const ELEMENT_PATTERN = /<(?<name>[A-Za-z][\w:-]*)\b/gu;
+
+/** The attributes a master's path may carry (BUILD-9); the build reads all of them but `fill` and `stroke`. */
+const PATH_ATTRIBUTES = new Set([
+  'd',
+  'data-role',
+  'fill',
+  'stroke',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-width',
+  'transform',
+]);
+
+/** The stroke attributes a stroked path keeps, in the order the built files write them. */
+const STROKE_ATTRIBUTES = Object.freeze(['stroke-width', 'stroke-linecap', 'stroke-linejoin']);
+
 /** Finds each double-quoted attribute of one element. */
 const ATTRIBUTE_PATTERN = /\s(?<name>[A-Za-z-]+)="(?<value>[^"]*)"/gu;
 
@@ -57,6 +75,7 @@ const VIEW_BOX_SEPARATOR = /[\s,]+/u;
  * @typedef {object} MarkPath
  * @property {string} drawing - Its `d`.
  * @property {string} role - Its `data-role`: what it draws.
+ * @property {string} stroke - Its stroke attributes, as written, when it has a `stroke-width`; empty when it is filled.
  * @property {string} transform - Its `transform`, or empty when it has none.
  */
 
@@ -96,12 +115,32 @@ const attributesOf = (element) => {
 };
 
 /**
+ * A path's stroke attributes, as a built file writes them.
+ *
+ * @param {ReadonlyMap<string, string>} attributes - The path's attributes.
+ * @returns {string} Each stroke attribute it has, with a leading space; empty when it has no `stroke-width`.
+ */
+const strokeOf = (attributes) => {
+  if (!attributes.has('stroke-width')) {
+    return '';
+  }
+
+  return STROKE_ATTRIBUTES.filter((name) => {
+    return attributes.has(name);
+  })
+    .map((name) => {
+      return ` ${name}="${attributes.get(name) ?? ''}"`;
+    })
+    .join('');
+};
+
+/**
  * Reads a master's viewBox and paths.
  *
  * @param {string} svg - The master's text.
  * @returns {Master} Its viewBox and its paths.
- * @throws {Error} When it has no viewBox, a viewBox that isn't four numbers, no paths, or a path with no
- * `data-role` or `d`.
+ * @throws {Error} When it has no viewBox, a viewBox that isn't four numbers, an element other than `<svg>`
+ * and `<path>`, no paths, or a path with no `data-role` or `d`, or with an attribute the build does not use.
  */
 export const parseMaster = (svg) => {
   const text = VIEW_BOX_PATTERN.exec(svg)?.groups?.box?.trim();
@@ -123,6 +162,14 @@ export const parseMaster = (svg) => {
 
   const [minX = 0, minY = 0, width = 0, height = 0] = numbers;
 
+  for (const match of svg.matchAll(ELEMENT_PATTERN)) {
+    const name = match.groups?.name ?? '';
+
+    if (name !== 'svg' && name !== 'path') {
+      throw new Error(`the master has a <${name}> element; a master holds only <path> elements`);
+    }
+  }
+
   const paths = [...svg.matchAll(PATH_PATTERN)].map((match, index) => {
     const attributes = attributesOf(match[0]);
     const role = attributes.get('data-role');
@@ -136,7 +183,13 @@ export const parseMaster = (svg) => {
       throw new Error(`path ${index + 1} of the master has no d`);
     }
 
-    return { drawing, role, transform: attributes.get('transform') ?? '' };
+    for (const name of attributes.keys()) {
+      if (!PATH_ATTRIBUTES.has(name)) {
+        throw new Error(`path ${index + 1} of the master has the attribute ${name}, which the build does not use`);
+      }
+    }
+
+    return { drawing, role, stroke: strokeOf(attributes), transform: attributes.get('transform') ?? '' };
   });
 
   if (paths.length === 0) {
@@ -192,17 +245,19 @@ const checkRoles = (brandPackage, paths) => {
 };
 
 /**
- * One path, as a built file draws it.
+ * One path, as a built file draws it: a filled path in its color, or a stroked one with its stroke in its
+ * color and no fill (BUILD-9).
  *
  * @param {MarkPath} path - The path.
- * @param {string} fill - Its color.
+ * @param {string} color - Its color.
  * @param {string} indent - The spaces before it.
  * @returns {string} Its `<path>` line.
  */
-const pathLine = (path, fill, indent) => {
+const pathLine = (path, color, indent) => {
   const transform = path.transform ? ` transform="${path.transform}"` : '';
+  const paint = path.stroke ? `${path.stroke} stroke="${color}" fill="none"` : ` fill="${color}"`;
 
-  return `${indent}<path d="${path.drawing}"${transform} fill="${fill}"/>`;
+  return `${indent}<path d="${path.drawing}"${transform}${paint}/>`;
 };
 
 /**
