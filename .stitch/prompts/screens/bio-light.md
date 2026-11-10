@@ -1,0 +1,1 @@
+THE MARK: the terrarium, on a plain Warm cream #F3ECDD ground. A rounded glass jar with a simple Charcoal lid, holding a bed of Deep pine green moss, two Warm cream pebbles and one small Moss plant, built from a few bold shapes. The glass is a pale tint with two clean white highlight lines. Seen straight from the front, centered.

@@ -1,0 +1,8 @@
+{
+  "project": "",
+  "drafts": "",
+  "bases": {
+    "eslint-config": {},
+    "biome-config": {}
+  }
+}

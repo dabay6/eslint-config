@@ -1,0 +1,1 @@
+RECOLOR ONLY. Keep the drawing exactly as it is: every shape, outline and position stays the same. Change only the colors, for a plain Charcoal #1F2421 ground: the ground becomes Charcoal, the lid becomes Warm cream, and any part of the mark that would vanish against it becomes lighter, in Moss or Warm cream. The glass highlights stay white.
