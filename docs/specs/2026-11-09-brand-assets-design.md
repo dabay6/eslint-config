@@ -459,7 +459,7 @@ requirements it makes obsolete. Words it uses:
   `logo-dark.svg`. The art phase first committed them under `docs/brand/<package>/stitch/`; they move to
   `drawings/`. The terrarium's light logo replaces IMG-6 item 1's "generated from prompts alone" for that package.
 - **`<mark>`** is a package entry's `mark` in the build (`bonsai` or `terrarium`), the first word of its file names.
-- **A part** is one approved standalone element an image is built from: the gloved hand in a pose, a prop, or a
+- **A part** is one approved standalone element an image is built from: a tool, a prop such as the bench, or a
   spot's own piece. **A recipe** is the build's description of one composed image (IMG-8a).
 - **The light glass tint** is the pale fill of the terrarium's glass on light grounds; **the bench** is the low,
   plain wooden bench some scenes stand the subject on.
@@ -470,11 +470,10 @@ requirements it makes obsolete. Words it uses:
   parts, not generated. A composed image embeds the package's logo in its light colorway, the same drawing and colors
   as the built `logo/<mark>-mark-light.svg` (BUILD-1). The build makes that layer in memory from the master and its
   `light` table, where each path still has its role, so a recipe can leave roles out or insert parts after one; the
-  masters are made before any image is composed. The logo in every image is the
-  master's drawing in one of those two colorways: placed, scaled and, where a scene needs it, rotated (the toppled
-  pot). A recipe may also leave out whole roles of the logo (the terrarium's lid, when the hand holds it or works
-  inside the open jar) and insert parts between its layers, after a named role (tweezers inside the glass, behind
-  the rim), and draw parts over or beside it (a stray branch, a weed, fog on the glass). The shapes it keeps are
+  masters are made before any image is composed. The logo is placed, scaled and, where a scene needs it, rotated
+  (the toppled pot). A recipe may also leave out whole roles of the logo (the terrarium's lid, when the jar is open)
+  and insert parts between its layers, after a named role (tweezers inside the glass, behind the rim), and draw
+  parts over or beside it (a stray branch, a weed, fog on the glass). The shapes it keeps are
   never edited, redrawn or recolored. Replaces IMG-6's "every other image is a variant of one of these": the light
   logos stay as IMG-6 describes, and its scene base is no longer made. (Owner's decision.)
 - **IMG-8a** Composed images are made by the build, not by hand. Each image is a recipe in the build: its frame
@@ -490,9 +489,9 @@ requirements it makes obsolete. Words it uses:
   shared spot (IMG-13). (Session's call.)
 - **IMG-8b** Because no scene base gives the images a shared look any more, the brand README records a family layout
   for each image type, and every recipe follows it: the ground (Warm cream for every illustration, the social
-  previews included, because the parts keep one set of colors and the hand's Charcoal sleeve would vanish on a
-  Charcoal ground; this replaces the social preview prompts' Charcoal ground), the
-  subject's height as a share of the frame and its baseline, where the hand enters, and no drop shadows. A hero or a
+  previews included, because the parts keep one set of colors, and dark parts such as the shears' blades would vanish
+  on a Charcoal ground; this replaces the social preview prompts' Charcoal ground), the subject's height as a share of
+  the frame and its baseline, where the tool sits beside it, and no drop shadows. A hero or a
   spot of one package and the same image of the other use the same layout. (Session's call.)
 - **IMG-8d** A social preview shows its package's name, `@dabay6/eslint-config` or `@dabay6/biome-config`, in
   Charcoal on its Warm cream ground, beside the subject. Its recipe holds that one line of text, and the build writes
@@ -506,28 +505,27 @@ requirements it makes obsolete. Words it uses:
   `transform`), which are its only colors: a part has no colorways. Its ground, if it has one, is the path with
   `data-role="ground"`, which the build leaves out. The
   root's own attributes are not copied. The build fails, naming the file and the element, on any other element
-  (`<rect>`, `<g>`, `<foreignObject>`, `<script>`) or attribute (`class`, `style`, `href`, any `on…` handler). The
+  (`<rect>`, `<g>`, `<foreignObject>`, `<script>`) or attribute (`class`, `style`, `href`, any `on…` handler).
   When a Stitch draft is approved as a part, it is converted to this form by hand, the same way BUILD-9 makes a
   master: its rectangles, ellipses and circles rewritten as paths, its group transforms moved onto each path, its
   Tailwind classes removed, and its look unchanged, checked by rendering both. That conversion is the one edit
   IMG-12's "without hand edits" allows: the promoted screen is the Stitch draft itself, and the converted file is in
   git. (Session's call.)
-- **IMG-9** Each part an image needs, starting with the gloved hand (HLP-1), then each prop (the shears, the long
-  tweezers, the mister, the wire, the bench) and each spot's own pieces, is drafted in Stitch as one standalone
+- **IMG-9** Each part an image needs, the tools (the shears, the long tweezers, the mister, the wire), the bench, and
+  each spot's own pieces, is drafted in Stitch as one standalone
   drawing with `generate.ps1`, using a new kind, `part`: one SVG drawing of one element on a plain square ground,
   with no rule about reading at 16 px, prompted by a new `kinds/part.md` after `base` and `brand` and before its own
   `screens/<label>.md` (amends STI-1's kinds). It is used only once the owner approves it. Approved parts are
   committed as SVG under `docs/brand/parts/` when both packages use them, and under the package's subtree otherwise.
   A part changed after approval is approved again, and `npm run brand` rebuilds every image whose recipe uses it.
   (Session's call on the layout.)
-- **IMG-9a** The gloved hand is drafted first, and the owner approves its look: the glove, cuff and sleeve. Its poses
-  (holding the shears, the long tweezers, the mister, the lid, or resting) are then drafted as separate parts, each
-  prompted with the approved hand's colors and shapes, and each approved like any other part. Stitch redrew every
-  subject it was asked to keep, so drawing the poses by hand in SVG from the approved hand's shapes is the likely
-  path: up to five poses, about an hour of SVG editing each, and the owner may drop a pose and the scenes that need
-  it. When Stitch can't produce an approvable pose, it is drawn that way. When neither gives one the
-  owner approves, the owner decides what those images show; leaving the hand out would amend HLP-1 and HLP-2.
-  (Session's call, except that last decision.)
+- **IMG-9a** There is no hand. The tools act on their own: the shears mid-snip at a stray branch, the wire bending a
+  branch back, the tweezers lifting a weed or setting a pebble, the mister misting the open jar, the lid resting
+  beside it. Every scene in IMG-5 and IMG-5a keeps its action, done by the tool alone, and a scene with no tool (all
+  clean) is unchanged. The family accent, PAL-2's glove color, becomes the color of the tools' handles and grips, so
+  every scene with a tool still carries it. Replaces HLP-1, HLP-2 and HLP-3, and PAL-2's "the glove color". Neither
+  a session drawing nor Stitch drew a hand that reads as a hand in the family's few-shape style, and the owner chose
+  tools alone over a hidden hand or a raster one. (Owner's decision; the accent's new use is the session's call.)
 - **IMG-10** The dark logos are the light drawings with a dark color for each role, chosen by hand and approved by
   the owner beside the light ones. The two approved on 2026-11-10 are each package's `drawings/logo-dark.svg`. They
   are the reference the build's `dark` table is filled from, role by role, when the masters are made (BUILD-9); the
@@ -551,7 +549,7 @@ requirements it makes obsolete. Words it uses:
   and each part approved without hand edits, promoted with `promote.ps1`, which uploads the screen's saved
   `screen.html` from its output folder. The terrarium's light logo is promoted the same way, from the page uploaded
   for it; that page is the light drawing wrapped in a 1280-square HTML page, and is made again from
-  `drawings/logo-light.svg` when `.stitch/out/` no longer holds it. A part that was hand-edited or hand-drawn (IMG-9a) has no Stitch screen and lives in git only, as do the
+  `drawings/logo-light.svg` when `.stitch/out/` no longer holds it. A part that was hand-edited or drawn by hand has no Stitch screen and lives in git only, as do the
   composed images and the dark logos. The two dark logos uploaded on 2026-11-10 stay in the drafts project as
   history and are never promoted; nothing else is uploaded. Drafts that weren't used are deleted by hand in Stitch's
   web app, because the CLI can't delete a screen. Git is the record of every approved file; the main project records
@@ -625,5 +623,8 @@ PNG is checked by the owner when it is rendered again, and `check:brand` catches
   couldn't be checked against the masters.
 - **Composing each image by hand in an editor.** The first draft of this entry. Rejected for the build's recipes
   (IMG-8a), because hand copies of parts go stale with nothing to catch it.
-- **Still lifes with no hand.** Considered in the brainstorm and rejected by the owner (HLP-1); it stays the owner's
-  fallback if no hand pose can be approved (IMG-9a).
+- **A gloved hand, as HLP-1 to HLP-3 planned.** Rejected: Stitch's hand drafts and a hand drawn by the session both
+  read as "5 fingers sticking out the end of the arm" or as a mitten, and a hand clear enough to read doesn't match
+  the logos' few-shape style. **A hand hidden behind the subject, showing only the cuff and sleeve** was rejected
+  because it constrains every composition, and **a raster hand from another tool** because it clashes with the flat
+  vector style and the build can't check it. The tools acting alone (IMG-9a) were chosen instead.
