@@ -431,3 +431,57 @@ except where marked.
   16 × 16. It is always built from the master (BUILD-1); a simplified mark would need its own
   master, which is not part of this work.
 - Which draft becomes the base full scene for the illustrations.
+
+## Amendments
+
+### 2026-11-10: Compose the images by hand from approved SVG parts
+
+**Why.** The art phase (on branch `feat/brand-art`) found that Google Stitch draws this family's images as
+inline SVG, not as raster pictures, and that every variant **redraws** its subject instead of keeping it.
+Over seven drafts, no "recolor only" or "keep the same bonsai" prompt held: the dark logo variants came back
+with different shapes and sizes, and both scene variants came back with a different bonsai and jar, a badly
+drawn gloved hand, and the wrong frame. So the spec's way of keeping images consistent, a Stitch variant of an
+approved base (IMG-6), doesn't work for this style. What did work, and was approved by the owner, was editing
+the SVG directly: the terrarium light logo was composed by hand from two drafts, and both dark logos are hand
+recolors of the approved light drawings. The owner decided that every image from here on is composed by hand
+from approved parts, because Stitch "keeps changing" the subject, and its scene drafts "look terrible".
+
+This entry also records what the art phase changed about the masters and the scripts.
+
+- **IMG-8** Every image other than the two light logos is composed by hand in SVG from approved parts. The
+  approved logo drawings are used in it unchanged: placed, scaled or recolored, never redrawn. Replaces
+  IMG-6's "every other image is a variant of one of these" (the light logo bases stay as IMG-6 describes,
+  and IMG-6's scene base is no longer made). (Owner's decision.)
+- **IMG-9** Each new element an image needs, starting with the gloved hand (HLP-1), then each prop (the
+  shears, the long tweezers, the mister, the wire, the bench) and each spot's own pieces, is drafted in Stitch
+  as one standalone drawing, and used only once the owner approves it. Approved parts are committed as SVG
+  under `docs/brand/parts/` when both packages use them, and under the package's subtree otherwise.
+  (Session's call on the layout.)
+- **IMG-10** The dark logos are the light drawings with a dark color for each part, chosen by hand and
+  approved by the owner by looking at them beside the light ones. Replaces IMG-6 item 2 (a recolor-only
+  Stitch variant) and IMG-6a's colors picked from a dark draft. The two approved on 2026-11-10 are
+  `docs/brand/<package>/stitch/logo-dark.svg`. (Owner's decision.)
+- **IMG-11** Each composed image is rendered to PNG at its target size and shown to the owner, who approves
+  it or asks for changes. An approved image is committed as its SVG source and its rendered PNG. Replaces
+  IMG-7's "the full-size image Stitch returns" for every image except the two light logos, whose Stitch SVG
+  is committed instead. The social preview is rendered at 1280 × 640 directly, so it needs no crop (this
+  replaces IMG-3's "cut by hand from a Stitch image"). (Session's call.)
+- **IMG-12** Each approved image and part is uploaded to the drafts project with `stitch upload screen`,
+  under its prefixed title, and promoted to the main project with `promote.ps1`, so the main project still
+  holds every approved image. Screens Stitch generated that weren't used are deleted by hand in Stitch's web
+  app, because the CLI can't delete a screen. (Session's call.)
+- **BUILD-9** Each package's master is its approved light logo SVG, flattened by hand into `<path>` elements
+  that each carry a fill and a `data-role`. The ellipses, rectangles, strokes, clip paths and group transforms
+  the drawing uses are converted into plain paths without changing how it looks, and a render of the master
+  is compared with a render of the approved drawing before it is committed. Replaces BUILD-6 (a vtracer trace
+  of a raster logo): there is no trace, and no trace script or `uv` prerequisite.
+- **STI-5** `generate.ps1` saves a screen's inline SVG as `mark.svg` when its HTML has no `<img>`, and writes
+  `image.jpg` only when it has one, instead of failing at that step. `images.ps1` and `promote.ps1` accept the
+  numeric screen ids that uploaded screens get, as well as the 32-character ids of generated ones, and
+  `.stitch.json`'s bases may hold either. Amends STI-1 and STI-2.
+- **STI-6** `images.ps1`'s frames for the scenes, the hero, the social previews and the spots are removed,
+  because those images are no longer Stitch variants (IMG-8). It keeps a frame per part being drafted
+  (IMG-9). The README's "recolor only" advice, which didn't work here, is replaced by IMG-10's method.
+  Amends STI-1a and the brand README written by the tooling plan.
+- **PAL-4** The family palette gains a glass tint for dark grounds, `#3B3F3A` (a cream wash over charcoal),
+  used only for the terrarium's glass on dark. The light glass tint is `#EADFCB`. PAL-3's record lists both.
