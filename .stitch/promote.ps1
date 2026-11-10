@@ -58,7 +58,7 @@ foreach ($name in $Title) {
     # A 403 from Stitch is often brief, so each retry waits a little longer than the last.
     if ($try -gt 1) { Start-Sleep -Seconds (5 * ($try - 1)) }
     $raw = stitch upload screen $html --project $config.project --title $name --json 2>&1 | Out-String
-    $result = $raw | ConvertFrom-Json -ErrorAction SilentlyContinue
+    $result = try { $raw | ConvertFrom-Json } catch { $null }
     if (-not $result.success -and $result.error.code -ne 'AUTH_FAILED') { throw "Step: the upload of '$name' was refused: $raw" }
     $uploaded = [bool]$result.success
   }
