@@ -1,4 +1,4 @@
-# Brand assets: the bonsai, half of a brand family with biome-config
+# Brand assets: the bonsai and the terrarium, a brand family for the two lint configs
 
 **Status:** draft.
 
@@ -12,8 +12,9 @@ the public npm registry instead of GitHub Packages (its own work item). At that 
 header, the npm page and the GitHub link preview are what people see first, and today all of them
 are blank.
 
-This work gives the package a brand. The brand is one half of a **family** with its sibling package
-`@dabay6/biome-config`: the two share an art style, a palette and a frame, and each has its own
+This work gives the package a brand, and makes its sibling package `@dabay6/biome-config`'s brand
+too, from this repository, so that one place keeps the two consistent (owner's decision). The two
+brands are a **family**: the two share an art style, a palette and a frame, and each has its own
 subject. eslint-config is a **bonsai**, a tree pruned and shaped by firm rules. biome-config is a
 **terrarium**, a whole sealed environment, as Biome is a formatter and a linter in one. The family
 is separate from any other dabay6 brand.
@@ -71,10 +72,11 @@ going public should be a small step, not one that also waits on artwork.
 **Goals:**
 
 - A bonsai logo for light grounds, dark grounds and one color, built from one SVG master.
-- An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations (five, if
-  the shared scene moves to biome-config's item under FAM-4a), all in the family style.
-- The terrarium logo for biome-config, to the same point as the bonsai logo: drafts, SVG master and
-  built colorways. The family palette can't be settled on one logo alone (PAL-1).
+- An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations, all in
+  the family style.
+- The same set for biome-config's terrarium: its logo (light, dark and one color, from its own SVG
+  master), favicon, social preview, hero and six spot illustrations, one of them the spot shared
+  with eslint-config (owner's decision).
 - A family palette and style that biome-config's terrarium uses too, recorded in
   `docs/brand/README.md`.
 - One home for the Stitch side of both packages: the scripts, the Stitch configuration and the
@@ -90,14 +92,14 @@ going public should be a small step, not one that also waits on artwork.
 - Choosing a license for the code. That belongs to the going-public work.
 - Uploading the social preview. GitHub hides that setting on a private repository that never had
   an image, so it is uploaded by hand once the repository is public.
-- Making biome-config's terrarium hero, social preview or spot illustrations. Those are
-  biome-config's own work item, though they are made with this repository's scripts (see
-  [Scope across the two packages](#scope-across-the-two-packages)).
+- Copying biome-config's finished files into its own repository, with its own brand README and
+  notice. That is biome-config's work item, now a small change.
 - Any change to the package's code, rules or published `dist`.
 
 **Anti-goals,** failures even if it technically works:
 
-- The bonsai drifts from image to image: a different tree, pot or glove in each picture.
+- The bonsai or the terrarium drifts from image to image: a different tree, pot, jar or glove in
+  each picture.
 - The two packages look unrelated, or one looks like a copy of the other with the subject swapped
   and nothing else.
 - The brand looks like part of another dabay6 brand rather than its own family.
@@ -109,8 +111,8 @@ going public should be a small step, not one that also waits on artwork.
 
 ### Scope across the two packages
 
-The owner decided that the Stitch side has one home, in this repository, and that biome-config
-receives only finished files. The rest of this section follows from that, and is the session's call
+The owner decided that the Stitch side has one home, in this repository, that this work makes both
+packages' images, and that biome-config receives only finished files. The rest of this section follows from that, and is the session's call
 except where marked.
 
 - **FAM-1** Both packages share one pair of Stitch projects: a drafts project, where every image is
@@ -125,28 +127,26 @@ except where marked.
   problem`). Without the prefix, the two packages' screens collide: the scripts name each screen's
   output folder after its title, and `promote.ps1` matches screens in the main project by title
   (STI-1).
-- **FAM-3** This repository holds the terrarium logo's source too: its Stitch originals, its SVG
-  master and its built colorways. These are needed because the family palette is settled across both
-  logos together (PAL-1) and the build lives here (BUILD-1). biome-config's own repository receives
-  copies of its built logo files and finished images. Copying them there is biome-config's work
-  item. (Session's call.)
+- **FAM-3** This repository holds all of the terrarium's source and finished files too: its Stitch
+  originals, its SVG master, its built logo and favicon, and its illustrations. biome-config's own
+  repository receives copies of the finished files. Copying them there is biome-config's work item.
+  (Owner's decision.)
 - **FAM-3a** Each package's files sit in their own subtree, `docs/brand/eslint-config/` and
   `docs/brand/biome-config/`, with the family's shared files (the brand README `docs/brand/README.md`, the notice, the shared
   "works with Biome" image) at `docs/brand/`. A later move of the terrarium's files to its own
   repository is then one folder and one entry in the build's package table. (Session's call.)
 - **FAM-4** The "works with Biome" scene is one image, made once, and copied into both packages.
   (Session's call.)
-- **FAM-4a** That scene is made last, once both packages' full-scene bases exist (STI-2). It is a
-  Stitch variant of eslint-config's scene base. Before it is promoted, the owner compares its
-  terrarium with biome-config's scene base by eye: the same jar, lid and planting, in the same
-  colors. Its prompt describes biome-config's terrarium from that base. If three attempts don't
-  match, or biome-config's scene base doesn't exist yet when the rest of the set is done, this work
-  finishes without the scene, and the scene is made under biome-config's work item. (Session's
-  call.)
+- **FAM-4a** That scene is made last, once both packages' scene bases exist (IMG-6). It is a Stitch
+  variant of eslint-config's scene base, and its prompt describes the terrarium from biome-config's
+  scene base. Before it is promoted, the owner compares its terrarium with that base by eye: the same
+  jar, lid and planting, in the same colors. If three attempts don't match, it is made instead as a
+  variant of biome-config's scene base, and its bonsai is compared the same way. (Session's call.)
 
 ### The palette and style
 
-- **PAL-1** The family palette is settled in Stitch while the two logos are drafted, and the owner
+- **PAL-1** The family palette is settled in Stitch while the two light logos are drafted, before
+  any other image, and the owner
   approves it. The spec doesn't fix hex values in advance: in the earlier setup, the palette changed
   as the drafts were made. (Session's call.)
 - **PAL-2** The glove color of the helper (HLP-1) is the family's accent color, and is one of the
@@ -167,25 +167,24 @@ except where marked.
 - **HLP-2** The hand appears only in the larger images: the hero, the social preview and the spots.
   It never appears in the logo or the favicon. (Owner's decision.)
 - **HLP-3** On the bonsai, the hand uses shears and long tweezers. (On the terrarium, it uses a
-  mister, the lid and the same long tweezers. That is biome-config's to follow.) (Owner's decision.)
+  mister, the lid and the same long tweezers.) (Owner's decision.)
 
 ### The image set
 
 - **IMG-1** The logo is a bonsai mark: a light colorway, a dark colorway, and a one-color mark in
   black, white and `currentColor` (an SVG that takes its color from the surrounding CSS, which works
   only when the SVG is inlined in a page; through `<img>` or a README, use the black or white file).
-- **IMG-1a** The terrarium logo is made in this work too, with the same colorways as IMG-1, its own
-  traced master (BUILD-6) and its built files under `docs/brand/biome-config/`. Its favicon,
-  social preview and illustrations are biome-config's work item. (Session's call, following from
-  PAL-1 and FAM-3.)
-- **IMG-2** There is one favicon, for eslint-config: an SVG built from the bonsai master in its dark
-  colorway on a square ground of a palette color that no role of the dark colorway uses. The owner
+- **IMG-1a** The terrarium logo has the same colorways as IMG-1, from its own traced master
+  (BUILD-6), with its built files under `docs/brand/biome-config/`. (Owner's decision.)
+- **IMG-2** Each package has one favicon: an SVG built from its master in its dark colorway on a square ground of a palette color that no role of the dark colorway uses. The owner
   judges that it reads at 16 × 16, by looking at it in a browser tab.
 - **IMG-3** The social preview is a 1280 × 640 PNG, cut by hand from a Stitch image. No script
   cuts it, because a script would need an image library, and it is cut once.
-- **IMG-4** The hero is one illustration of the bonsai with the hand at work.
-- **IMG-5** There are six spot illustrations, one moment each in using the package (owner's
-  decision on the set):
+- **IMG-3a** Each package has its own social preview, hero and spots. Everything IMG-3 to IMG-5a
+  says applies to both, with the package's own subject.
+- **IMG-4** The hero is one illustration of the package's subject with the hand at work.
+- **IMG-5** eslint-config has six spot illustrations, one moment each in using the package
+  (owner's decision on the set):
   1. **A rule catches a problem:** the hand snips a stray branch.
   2. **Autofix:** a branch wired back into shape.
   3. **Presets:** three potted bonsai, standing for the base preset (`withBase`), React and Vue.
@@ -193,6 +192,16 @@ except where marked.
   4. **Works with Biome:** the bonsai beside the terrarium (the shared image, FAM-4).
   5. **All clean:** the finished tree.
   6. **Something went wrong:** a toppled pot.
+- **IMG-5a** biome-config has six spot illustrations on the same pattern, each a moment in using
+  Biome with the terrarium (session's draft; the owner can change any scene while reviewing the spec
+  or when approving its image):
+  1. **A rule catches a problem:** the long tweezers lift a weed out of the moss.
+  2. **Formatting:** the hand sets tilted pebbles back into a neat path.
+  3. **Presets:** three small jars, standing for three of biome-config's presets. Nothing labels
+     them.
+  4. **Works with ESLint:** the terrarium beside the bonsai (the shared image, FAM-4).
+  5. **All clean:** the sealed jar, its glass clear.
+  6. **Something went wrong:** the glass fogged over, the mister held ready.
 - **IMG-6** Each package has three bases, made in this order, so that the subject and the glove stay
   the same from image to image (session's call):
   1. **The light logo** (`light`), generated from prompts alone with the `mark` kind.
@@ -201,8 +210,9 @@ except where marked.
   3. **The scene** (`scene`), a variant of the light logo with the `card` kind: the subject at full
      size, with the gloved hand at work.
 
-  Every other image is a variant of one of these. The hero, the spots and the social preview are all
-  variants of the scene. The bases are never deleted, and their screen ids are recorded in `.stitch.json`.
+  The two packages' scenes are made together, with the same glove, framing and light, so they read
+  as a pair. Every other image is a variant of one of these bases. The hero, the spots and the
+  social preview are all variants of their package's scene. The bases are never deleted, and their screen ids are recorded in `.stitch.json`.
 - **IMG-6a** The dark logo draft is a color reference, not a second master. The built dark colorway
   is the light master (BUILD-6) with a dark color for each role. Those colors are picked by hand
   from the dark draft's image, one per role, while the roles are assigned. The owner approves them
@@ -268,8 +278,7 @@ except where marked.
   bases are keyed by package and then by base, for example
   `bases.eslint-config.light`. Each package's bases are `light`, `dark` and `scene` (IMG-6), and an
   `images.ps1` entry names its base as `<package>.<base>`, such as `eslint-config.scene`.
-  biome-config's `light` and `dark` are made in this work (IMG-1a); its `scene` is made under its own
-  work item, and is added here when it is.
+  Both packages' three bases are made in this work.
 - **STI-3** `.stitch/out/` (each run's downloaded prompt, response and images) is ignored by git.
   The promotion log lives there too, as in the earlier setup, so the record of what was promoted is
   the main Stitch project itself. `docs/brand/README.md` says so, and lists each image's draft
@@ -300,7 +309,7 @@ except where marked.
   the check passes in CI on `ubuntu-latest`. (`.gitattributes` already checks text files out with LF
   line endings on every platform, so the built SVGs compare equal on a Windows checkout too.)
 - **BUILD-5** The build writes only into folders that hold nothing else: in each package's subtree,
-  a `logo/` folder (and, for eslint-config, an `icons/` folder for the favicon), apart from the
+  a `logo/` folder and an `icons/` folder for the favicon, apart from the
   Stitch originals, the master and the trace inputs. The check fails when a built file differs from
   what its master builds, when a built file is missing, and when a built folder holds a file the
   build doesn't make. It names each such
