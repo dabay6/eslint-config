@@ -459,6 +459,12 @@ earlier requirements it makes obsolete.
   committed as SVG under `docs/brand/parts/` when both packages use them, and under the package's subtree
   otherwise. Each composed SVG names the parts it uses in a comment at its top, so a change to a part can be
   carried to every image that uses it. (Session's call on the layout and the comment.)
+- **IMG-9a** The gloved hand is drafted first, and the owner approves its look: the glove, cuff and sleeve. Its
+  poses (holding the shears, the long tweezers, the mister, the lid, or resting) are then drafted as separate
+  parts, each prompted with the approved hand's colors and shapes, and each approved like any other part. When
+  Stitch can't produce an approvable pose, it is drawn by hand in SVG from the approved hand's shapes. When
+  neither gives one the owner approves, the images that need it become still lifes without the hand, as the
+  brainstorm first considered. (Session's call.)
 - **IMG-10** The dark logos are the light drawings with a dark color for each role, chosen by hand and approved
   by the owner beside the light ones. The two approved on 2026-11-10 are `docs/brand/<package>/stitch/logo-dark.svg`.
   They are the reference the build's `dark` table is filled from, role by role, when the masters are made
@@ -479,23 +485,31 @@ earlier requirements it makes obsolete.
 - **IMG-13** The shared "works with Biome" spot is composed from the two approved marks and the approved parts,
   like every other image. Replaces FAM-4a (a variant of eslint-config's scene base, compared by eye with
   biome-config's). FAM-4 (one image, copied into both packages) stands.
-- **BUILD-9** Each package's master is its approved light logo SVG, with its group transforms, clip paths,
-  strokes, ellipses and rectangles converted by hand into `<path>` elements that each carry a `data-role`, without
-  changing how it looks. The build ignores a path's own `fill`. A render of the master is compared with a render
+- **BUILD-9** Each package's master is its approved light logo SVG, cropped to the mark's own bounds without its
+  ground rectangle, with its group transforms applied and its ellipses and rectangles rewritten as `<path>`
+  elements that each carry a `data-role`, without changing how it looks. A shape the drawing clips (the
+  terrarium's moss) is redrawn as one path whose edge follows the glass's inner curve, reusing the jar path's own
+  segments, so no clip path is left. A stroked line (the terrarium's rim and highlights) stays a stroked path: the
+  build colors a path's `stroke` from its role when the path has a `stroke-width`, and its `fill` otherwise, and
+  draws a stroked cut-out or silhouette role into the one-color mask with the same stroke (amends BUILD-1 and
+  BUILD-7). The build ignores a path's own `fill`. A render of the master is compared with a render
   of the approved drawing before the master is committed. Replaces BUILD-6 (a vtracer trace of a raster logo):
   there is no trace, no trace script, and no `uv` or vtracer prerequisite, which removes them from STI-4's list.
 - **STI-5** `generate.ps1` saves a screen's inline SVG as `mark.svg` when its HTML has no `<img>`, and writes
   `image.jpg` only when it has one, instead of failing at that step. Amends STI-1.
 - **STI-6** `images.ps1` is retired, because it only makes variants of a base, and no image is made that way any
   more (IMG-8). Parts are drafted with `generate.ps1` directly (IMG-9). `.stitch.json`'s `bases` stays as the
-  record of the approved light logo screens. The brand README's "recolor only" advice is replaced by IMG-10's
+  record of the approved logo screens: each package's `light`, and the `dark` uploads made on 2026-11-10, kept as
+  history. No `scene` key is made (amends STI-2). The brand README's "recolor only" advice is replaced by IMG-10's
   method. Amends STI-1, STI-1a and STI-2, and the brand README the tooling plan wrote.
 - **PAL-4** The family palette gains a glass tint for dark grounds (a cream wash over charcoal), used only for the
   terrarium's glass on dark, and keeps the light glass tint the terrarium uses. PAL-3's record, the brand README,
-  lists both with their hex values.
+  lists both with their hex values. The brand README also records the exact Edge command IMG-11's renders use.
 
 **Made obsolete by this entry,** read with it: the Terms' entry for vtracer, DOC-4's example word `vtracer`, the
 alternative "Drawing the master by hand in a vector editor, instead of tracing", the risks "The trace is fragile"
 and "The trace starts from a JPEG", the risk "Stitch drifts between images" (its mitigation, variants of a base,
-is replaced by IMG-8), and "Which draft becomes the base full scene" in Left to the builder. The alternative "A
+is replaced by IMG-8), "Which draft becomes the base full scene" in Left to the builder, the Terms' "neither is Edge" and STI-4's list
+without Edge (IMG-11 brings Edge back for renders), DOC-1's "how the social preview was cut", and STI-3's and
+DOC-1's list of every image's draft screen id (only the approved Stitch drafts have one now). The alternative "A
 design tool other than Stitch" now rests only on Stitch drafting the logos and the parts, not on its variants.
