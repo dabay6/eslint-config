@@ -46,6 +46,8 @@
     "check:dist": "node scripts/check-dist.mjs",
     "typegen": "node scripts/typegen.mjs",
     "check:typegen": "node scripts/typegen.mjs --check",
+    "brand": "node scripts/brand.mjs",
+    "check:brand": "node scripts/brand.mjs --check",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix",
