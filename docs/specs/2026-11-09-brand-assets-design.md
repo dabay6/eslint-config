@@ -434,7 +434,7 @@ except where marked.
 
 ## Amendments
 
-### 2026-11-10: Compose the images from approved SVG parts
+### 2026-11-10: Compose the images by hand from approved SVG parts
 
 **Why.** The art phase found that Google Stitch draws this family's images as inline SVG, not as raster
 pictures, and that every variant **redraws** its subject instead of keeping it. Over seven drafts, no "recolor
