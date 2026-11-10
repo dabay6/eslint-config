@@ -4,10 +4,9 @@
     viewBox="0 0 1280 1280"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    class="w-full h-full block"
   >
     <!-- Background ground -->
-    <rect width="1280" height="1280" fill="#1F2421" />
+    <rect width="1280" height="1280" fill="#F3ECDD" />
 
     <!--
       THE BONSAI MARK
@@ -38,7 +37,7 @@
       <!-- Soil Mound (Charcoal / Deep Earth) -->
       <path
         d="M 414 756 C 414 740, 500 726, 640 726 C 780 726, 866 740, 866 756 Z"
-        fill="#2F4A3A"
+        fill="#1F2421"
       />
 
       <!-- Trunk (Gently curved, deliberate, rooted) -->
@@ -52,7 +51,7 @@
            C 596 474, 598 522, 628 584
            C 654 636, 672 688, 686 734
            Z"
-        fill="#F3ECDD"
+        fill="#1F2421"
       />
 
       <!-- Branch extending out to low-left foliage pad -->
@@ -61,7 +60,7 @@
            C 540 606, 480 610, 442 630
            C 440 644, 470 638, 558 632
            Z"
-        fill="#F3ECDD"
+        fill="#1F2421"
       />
 
       <!-- Branch extending rightward to mid-right foliage pad -->
@@ -70,7 +69,7 @@
            C 660 508, 730 514, 784 544
            C 784 558, 730 536, 610 554
            Z"
-        fill="#F3ECDD"
+        fill="#1F2421"
       />
 
       <!-- Branch extending upper-left to high foliage pad -->
@@ -79,7 +78,7 @@
            C 524 412, 480 408, 446 416
            C 450 426, 490 426, 558 450
            Z"
-        fill="#F3ECDD"
+        fill="#1F2421"
       />
 
       <!-- FOLIAGE PADS: 4 bold, rounded, clean cloud-pad silhouettes built from crisp geometry -->

@@ -202,9 +202,11 @@ describe('where a package lives', () => {
     expect(builtFoldersOf(TEST_PACKAGE)).toEqual(['test-config/icons', 'test-config/logo']);
   });
 
-  // A deliberate tripwire: listing the first package fails this test and the
-  // 'no packages are listed' output in brand-command.test.ts, so update both.
-  test('no package is listed until its master is traced', () => {
-    expect(PACKAGES).toEqual([]);
+  test('the bonsai and the terrarium are listed', () => {
+    expect(
+      PACKAGES.map((entry) => {
+        return `${entry.folder}/${entry.mark}`;
+      })
+    ).toEqual(['eslint-config/bonsai', 'biome-config/terrarium']);
   });
 });
