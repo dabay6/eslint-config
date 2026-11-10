@@ -446,42 +446,56 @@ the SVG directly: the terrarium light logo was composed by hand from two drafts,
 recolors of the approved light drawings. The owner decided that every image from here on is composed by hand
 from approved parts, because Stitch "keeps changing" the subject, and its scene drafts "look terrible".
 
-This entry also records what the art phase changed about the masters and the scripts.
+This entry also records what the art phase changed about the masters and the scripts, and lists the
+earlier requirements it makes obsolete.
 
 - **IMG-8** Every image other than the two light logos is composed by hand in SVG from approved parts. The
   approved logo drawings are used in it unchanged: placed, scaled or recolored, never redrawn. Replaces
-  IMG-6's "every other image is a variant of one of these" (the light logo bases stay as IMG-6 describes,
-  and IMG-6's scene base is no longer made). (Owner's decision.)
+  IMG-6's "every other image is a variant of one of these": the light logos stay as IMG-6 describes, and its
+  scene base is no longer made. (Owner's decision.)
 - **IMG-9** Each new element an image needs, starting with the gloved hand (HLP-1), then each prop (the
   shears, the long tweezers, the mister, the wire, the bench) and each spot's own pieces, is drafted in Stitch
-  as one standalone drawing, and used only once the owner approves it. Approved parts are committed as SVG
-  under `docs/brand/parts/` when both packages use them, and under the package's subtree otherwise.
-  (Session's call on the layout.)
-- **IMG-10** The dark logos are the light drawings with a dark color for each part, chosen by hand and
-  approved by the owner by looking at them beside the light ones. Replaces IMG-6 item 2 (a recolor-only
-  Stitch variant) and IMG-6a's colors picked from a dark draft. The two approved on 2026-11-10 are
-  `docs/brand/<package>/stitch/logo-dark.svg`. (Owner's decision.)
-- **IMG-11** Each composed image is rendered to PNG at its target size and shown to the owner, who approves
-  it or asks for changes. An approved image is committed as its SVG source and its rendered PNG. Replaces
-  IMG-7's "the full-size image Stitch returns" for every image except the two light logos, whose Stitch SVG
-  is committed instead. The social preview is rendered at 1280 × 640 directly, so it needs no crop (this
-  replaces IMG-3's "cut by hand from a Stitch image"). (Session's call.)
-- **IMG-12** Each approved image and part is uploaded to the drafts project with `stitch upload screen`,
-  under its prefixed title, and promoted to the main project with `promote.ps1`, so the main project still
-  holds every approved image. Screens Stitch generated that weren't used are deleted by hand in Stitch's web
-  app, because the CLI can't delete a screen. (Session's call.)
-- **BUILD-9** Each package's master is its approved light logo SVG, flattened by hand into `<path>` elements
-  that each carry a fill and a `data-role`. The ellipses, rectangles, strokes, clip paths and group transforms
-  the drawing uses are converted into plain paths without changing how it looks, and a render of the master
-  is compared with a render of the approved drawing before it is committed. Replaces BUILD-6 (a vtracer trace
-  of a raster logo): there is no trace, and no trace script or `uv` prerequisite.
+  as one standalone drawing with `generate.ps1`, and used only once the owner approves it. Approved parts are
+  committed as SVG under `docs/brand/parts/` when both packages use them, and under the package's subtree
+  otherwise. Each composed SVG names the parts it uses in a comment at its top, so a change to a part can be
+  carried to every image that uses it. (Session's call on the layout and the comment.)
+- **IMG-10** The dark logos are the light drawings with a dark color for each role, chosen by hand and approved
+  by the owner beside the light ones. The two approved on 2026-11-10 are `docs/brand/<package>/stitch/logo-dark.svg`.
+  They are the reference the build's `dark` table is filled from, role by role, when the masters are made
+  (BUILD-9); the owner then approves the built dark logo by seeing it render the same as that reference.
+  Replaces IMG-6 item 2 (a recolor-only Stitch variant) and IMG-6a (colors picked from a dark draft).
+  (Owner's decision on the method.)
+- **IMG-11** Each composed image is rendered at its target size and shown to the owner, who approves it or asks
+  for changes. An approved image is committed as its SVG source. Only the social preview is also committed as a
+  PNG, because GitHub needs a raster image, and it is rendered at 1280 × 640 directly, so it needs no crop. The
+  render uses Microsoft Edge in headless mode, which the art phase's Windows-only setup already has; the repository
+  gains no renderer dependency, and nothing in CI renders. Replaces IMG-7 for every image except the two light
+  logos, whose Stitch SVG is committed, and IMG-3's "cut by hand from a Stitch image". (Session's call.)
+- **IMG-12** The main Stitch project holds the approved Stitch drafts: the two light logos and each approved part,
+  promoted with `promote.ps1`. Composed images and the hand-recolored dark logos live in git only; they are not
+  uploaded, because git already holds them. Drafts that weren't used are deleted by hand in Stitch's web app,
+  because the CLI can't delete a screen. Replaces IMG-6's "the bases are never deleted" for drafts that are no
+  longer bases. (Session's call.)
+- **IMG-13** The shared "works with Biome" spot is composed from the two approved marks and the approved parts,
+  like every other image. Replaces FAM-4a (a variant of eslint-config's scene base, compared by eye with
+  biome-config's). FAM-4 (one image, copied into both packages) stands.
+- **BUILD-9** Each package's master is its approved light logo SVG, with its group transforms, clip paths,
+  strokes, ellipses and rectangles converted by hand into `<path>` elements that each carry a `data-role`, without
+  changing how it looks. The build ignores a path's own `fill`. A render of the master is compared with a render
+  of the approved drawing before the master is committed. Replaces BUILD-6 (a vtracer trace of a raster logo):
+  there is no trace, no trace script, and no `uv` or vtracer prerequisite, which removes them from STI-4's list.
 - **STI-5** `generate.ps1` saves a screen's inline SVG as `mark.svg` when its HTML has no `<img>`, and writes
-  `image.jpg` only when it has one, instead of failing at that step. `images.ps1` and `promote.ps1` accept the
-  numeric screen ids that uploaded screens get, as well as the 32-character ids of generated ones, and
-  `.stitch.json`'s bases may hold either. Amends STI-1 and STI-2.
-- **STI-6** `images.ps1`'s frames for the scenes, the hero, the social previews and the spots are removed,
-  because those images are no longer Stitch variants (IMG-8). It keeps a frame per part being drafted
-  (IMG-9). The README's "recolor only" advice, which didn't work here, is replaced by IMG-10's method.
-  Amends STI-1a and the brand README written by the tooling plan.
-- **PAL-4** The family palette gains a glass tint for dark grounds, `#3B3F3A` (a cream wash over charcoal),
-  used only for the terrarium's glass on dark. The light glass tint is `#EADFCB`. PAL-3's record lists both.
+  `image.jpg` only when it has one, instead of failing at that step. Amends STI-1.
+- **STI-6** `images.ps1` is retired, because it only makes variants of a base, and no image is made that way any
+  more (IMG-8). Parts are drafted with `generate.ps1` directly (IMG-9). `.stitch.json`'s `bases` stays as the
+  record of the approved light logo screens. The brand README's "recolor only" advice is replaced by IMG-10's
+  method. Amends STI-1, STI-1a and STI-2, and the brand README the tooling plan wrote.
+- **PAL-4** The family palette gains a glass tint for dark grounds (a cream wash over charcoal), used only for the
+  terrarium's glass on dark, and keeps the light glass tint the terrarium uses. PAL-3's record, the brand README,
+  lists both with their hex values.
+
+**Made obsolete by this entry,** read with it: the Terms' entry for vtracer, DOC-4's example word `vtracer`, the
+alternative "Drawing the master by hand in a vector editor, instead of tracing", the risks "The trace is fragile"
+and "The trace starts from a JPEG", the risk "Stitch drifts between images" (its mitigation, variants of a base,
+is replaced by IMG-8), and "Which draft becomes the base full scene" in Left to the builder. The alternative "A
+design tool other than Stitch" now rests only on Stitch drafting the logos and the parts, not on its variants.
