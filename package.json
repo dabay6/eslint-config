@@ -1,6 +1,6 @@
 {
   "name": "@dabay6/eslint-config",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "description": "Shared ESLint flat-config and custom type-hygiene rules for dabay6 Node projects.",
   "keywords": [
     "eslint",
