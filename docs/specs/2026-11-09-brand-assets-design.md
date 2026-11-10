@@ -83,6 +83,10 @@ except where marked.
   logos together (PAL-1) and the build lives here (BUILD-1). biome-config's own repository receives
   copies of its built logo files and finished images. Copying them there is biome-config's work
   item. (Session's call.)
+- **FAM-3a** Each package's files sit in their own subtree, `docs/brand/eslint-config/` and
+  `docs/brand/biome-config/`, with the family's shared files (the README, the notice, the shared
+  "works with Biome" image) at `docs/brand/`. A later move of the terrarium's files to its own
+  repository is then one folder and one entry in the build's package table. (Session's call.)
 - **FAM-4** The "works with Biome" scene is one image, made once, and copied into both packages.
   (Session's call.)
 
@@ -130,11 +134,27 @@ except where marked.
 ### The Stitch scripts
 
 - **STI-1** The three PowerShell scripts of the earlier setup are carried into `.stitch/` in this
-  repository: one generates a screen from prompt parts (`generate.ps1`), one remakes image types as
-  variants of their bases (`images.ps1`), and one promotes an approved screen from the drafts
-  project to the main project and logs it (`promote.ps1`). Their prompts go in `.stitch/prompts/`,
-  rewritten for the bonsai and the family style.
-- **STI-2** The root `.stitch.json` names the drafts project, the main project and the base draft ids.
+  repository. Their prompts go in `.stitch/prompts/`, rewritten for the family style. What each
+  script does, which this work keeps:
+  - `generate.ps1` makes one screen in the drafts project. It takes a kind (such as `card`), a
+    title, a list of prompt parts (Markdown files under `.stitch/prompts/`, joined after a shared
+    base and brand prompt), and optionally a screen to make a variant of, with Stitch's aspect and
+    range options. It writes `.stitch/out/<slug of the title>/`: `prompt.txt`, `response.json`,
+    `screen.html` and `screen.png`.
+  - `images.ps1` remakes named image types. Each image type is one entry in a table in the script:
+    a label, a full screen title and the key of its base in `.stitch.json`. Its prompt is
+    `.stitch/prompts/screens/<label>.md`. It calls `generate.ps1` as a variant of the base, and also
+    saves the full-size image as `image.jpg`.
+  - `promote.ps1` takes a screen title, uploads that screen's `screen.html` to the main project
+    under the same title, confirms it landed, and appends a line to `.stitch/out/promoted.txt`.
+- **STI-1a** The scripts serve both packages. Every entry in `images.ps1`'s table carries its
+  package prefix (FAM-2) in its title and label, and each package has its own prompt parts for its
+  subject (bonsai or terrarium) beside the shared family prompts. (Session's call.)
+- **STI-2** The root `.stitch.json` names the drafts project (`drafts`), the main project
+  (`project`), and the base draft ids under `bases`, keyed by package and then by base, for example
+  `bases.eslint-config.light`. Both packages have bases: each has a light logo, a dark logo and a
+  full scene with the hand. biome-config's scene base is made under its own work item, and is added
+  here when it is.
 - **STI-3** `.stitch/out/` (each run's downloaded prompt, response and images) is ignored by git.
   The promotion log lives there too, as in the earlier setup, so the record of what was promoted is
   the main Stitch project itself. The README says so.
@@ -147,15 +167,21 @@ except where marked.
 - **BUILD-1** One Node script under `scripts/` builds every logo colorway and the favicon, for both
   packages, from each package's SVG master. Run with `--check`, it writes nothing, and fails when a
   committed built file differs from what its master builds. It follows the shape of
-  `scripts/typegen.mjs`, and ports the earlier setup's build, parameterized by package.
+  `scripts/typegen.mjs`, and ports the earlier setup's build, parameterized by package. The way
+  it works, which this work keeps: the master is one SVG whose paths each carry a `data-role`
+  (BUILD-6). For each colorway, the build has a table from role to fill color, and writes a copy of
+  the master with each path's fill set from that table. The one-color marks fill the silhouette's
+  roles with the one color, and drop the inner detail roles except the cut-outs named in the
+  README. The favicon places the mark on a square ground. Each package's table of roles and colors
+  is in the script.
 - **BUILD-2** `package.json` gains `brand` (build) and `check:brand` (check) scripts, following the
   existing `typegen` / `check:typegen` naming.
 - **BUILD-3** `check:brand` runs as its own step in the existing CI workflow, so the aggregate `ci`
   check requires it. It does not run inside `npm run lint`, so a change to lint rules never fails on
   a brand file that `lint:fix` can't repair. (Session's call.)
-- **BUILD-4** The build and the check use only Node's standard library, with no new dependency, and
-  pass on `ubuntu-latest` and on a Windows checkout. Line endings are normalized before comparing, as
-  `typegen.mjs` does.
+- **BUILD-4** The build and the check use only Node's standard library, with no new dependency. The
+  check passes in CI on `ubuntu-latest`, and also on a local Windows checkout, where git may turn
+  line endings into CRLF: line endings are normalized before comparing, as `typegen.mjs` does.
 - **BUILD-5** When the check fails, it names each file that differs and prints the command that
   fixes it (`npm run brand`), and says that built files are never edited by hand.
 - **BUILD-6** The master is traced once with vtracer, at a pinned version, from the approved light
@@ -199,7 +225,8 @@ except where marked.
   style once, while both packages are being branded, is cheaper than settling it twice.
 - **The Stitch scripts in each repository, or one Stitch project pair per package.** Two copies of
   the scripts and prompts would drift. And two repositories driving one project pair would collide
-  on titles and keep two promotion logs. Rejected for one home here (owner's decision).
+  on titles, with neither able to see the other's prompts or bases. Rejected for one home here
+  (owner's decision).
 - **A separate repository just for the brand.** It would be one more thing to clone and keep up for
   ten images per package. eslint-config, as the pair's lead package, is enough.
 - **`brand:check` inside `npm run lint`, as in the earlier setup.** Rejected (BUILD-3). This
