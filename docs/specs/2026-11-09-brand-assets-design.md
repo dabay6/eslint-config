@@ -35,7 +35,10 @@ going public should be a small step, not one that also waits on artwork.
 - A bonsai logo for light grounds, dark grounds and one color, built from one SVG master.
 - An SVG favicon, a GitHub social preview, a hero illustration and six spot illustrations, all in
   the family style.
-- A family palette and style that biome-config's terrarium uses too, written down in one place.
+- The terrarium logo for biome-config, to the same point as the bonsai logo: drafts, SVG master and
+  built colorways. The family palette can't be settled on one logo alone (PAL-1).
+- A family palette and style that biome-config's terrarium uses too, recorded in
+  `docs/brand/README.md`.
 - One home for the Stitch side of both packages: the scripts, the Stitch configuration, the prompts
   and the promotion log all live in this repository.
 - A check in CI that fails when a built logo or favicon file no longer matches its master.
@@ -89,6 +92,11 @@ except where marked.
   repository is then one folder and one entry in the build's package table. (Session's call.)
 - **FAM-4** The "works with Biome" scene is one image, made once, and copied into both packages.
   (Session's call.)
+- **FAM-4a** That scene is made last, once both packages' full-scene bases exist (STI-2). It is a
+  Stitch variant of eslint-config's scene base. Before it is promoted, the owner compares its
+  terrarium with biome-config's scene base, and it is remade if the two differ. If biome-config's
+  scene base doesn't exist yet when the rest of the set is done, this work finishes without the
+  scene, and the scene is made under biome-config's work item. (Session's call.)
 
 ### The palette and style
 
@@ -97,8 +105,12 @@ except where marked.
   as the drafts were made. (Session's call.)
 - **PAL-2** The glove color of the helper (HLP-1) is the family's accent color, and is one of the
   palette's colors.
-- **PAL-3** `docs/brand/README.md` records the approved palette as hex values, the rules each image
-  follows, and the hex value for each role in the master's paths.
+- **PAL-3** `docs/brand/README.md` is the record of the approved palette: its hex values, the rules
+  each image follows, and the hex value for each role in each master's paths. Two other places carry
+  the colors for their own jobs, and both must match the README: the build's color tables (BUILD-1),
+  which `check:brand` holds the built files to, and the Stitch brand prompt, which only guides new
+  drafts and is checked by eye when a draft is approved. A palette change edits all three in one
+  commit. (Session's call.)
 
 ### The helper
 
@@ -113,8 +125,13 @@ except where marked.
 
 - **IMG-1** The logo is a bonsai mark: a light colorway, a dark colorway, and a one-color mark in
   black, white and `currentColor` (an SVG that takes its color from the surrounding CSS).
+- **IMG-1a** The terrarium logo is made in this work too, with the same colorways as IMG-1, its own
+  traced master (BUILD-6) and its built files under `docs/brand/biome-config/`. Its favicon,
+  social preview and illustrations are biome-config's work item. (Session's call, following from
+  PAL-1 and FAM-3.)
 - **IMG-2** The favicon is an SVG built from the master, readable at 16 × 16.
-- **IMG-3** The social preview is a 1280 × 640 PNG, cut from a Stitch image.
+- **IMG-3** The social preview is a 1280 × 640 PNG, cut by hand from a Stitch image. No script
+  cuts it, because a script would need an image library, and it is cut once.
 - **IMG-4** The hero is one illustration of the bonsai with the hand at work.
 - **IMG-5** There are six spot illustrations, one moment each in using the package (owner's
   decision on the set):
@@ -171,17 +188,17 @@ except where marked.
   it works, which this work keeps: the master is one SVG whose paths each carry a `data-role`
   (BUILD-6). For each colorway, the build has a table from role to fill color, and writes a copy of
   the master with each path's fill set from that table. The one-color marks fill the silhouette's
-  roles with the one color, and drop the inner detail roles except the cut-outs named in the
-  README. The favicon places the mark on a square ground. Each package's table of roles and colors
-  is in the script.
+  roles with the one color, and drop every other role except the cut-outs the table names. The
+  favicon places the mark on a square ground. Each package's tables (its colors per role, and its
+  cut-outs) are in the script, in one entry per package.
 - **BUILD-2** `package.json` gains `brand` (build) and `check:brand` (check) scripts, following the
   existing `typegen` / `check:typegen` naming.
 - **BUILD-3** `check:brand` runs as its own step in the existing CI workflow, so the aggregate `ci`
   check requires it. It does not run inside `npm run lint`, so a change to lint rules never fails on
   a brand file that `lint:fix` can't repair. (Session's call.)
-- **BUILD-4** The build and the check use only Node's standard library, with no new dependency. The
-  check passes in CI on `ubuntu-latest`, and also on a local Windows checkout, where git may turn
-  line endings into CRLF: line endings are normalized before comparing, as `typegen.mjs` does.
+- **BUILD-4** The build and the check use only Node's standard library, with no new dependency, and
+  the check passes in CI on `ubuntu-latest`. (`.gitattributes` already checks text files out with LF
+  line endings on every platform, so the built SVGs compare equal on a Windows checkout too.)
 - **BUILD-5** When the check fails, it names each file that differs and prints the command that
   fixes it (`npm run brand`), and says that built files are never edited by hand.
 - **BUILD-6** The master is traced once with vtracer, at a pinned version, from the approved light
@@ -269,7 +286,6 @@ except where marked.
   build script's name, and the Stitch screen labels after the prefix.
 - How the family style is described in the prompts, within HLP-1 to HLP-3 and the scenes in IMG-5.
 - Which CI job carries the `check:brand` step.
-- How the build is parameterized by package: a table in the script, or one config file per package.
-- Whether the social preview is cut by hand or by a small script, as long as the README records how.
+- What tool cuts the social preview by hand, as long as the README records the crop.
 - The favicon's layout: the full mark or a simplified one, as long as it reads at 16 × 16.
 - Which draft becomes the base full scene for the illustrations.
