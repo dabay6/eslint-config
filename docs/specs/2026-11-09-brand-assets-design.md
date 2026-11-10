@@ -494,6 +494,12 @@ requirements it makes obsolete. Words it uses:
   Charcoal ground; this replaces the social preview prompts' Charcoal ground), the
   subject's height as a share of the frame and its baseline, where the hand enters, and no drop shadows. A hero or a
   spot of one package and the same image of the other use the same layout. (Session's call.)
+- **IMG-8d** A social preview shows its package's name, `@dabay6/eslint-config` or `@dabay6/biome-config`, in
+  Charcoal on its Warm cream ground, beside the subject. Its recipe holds that one line of text, and the build writes
+  it as a single `<text>` element in a system sans-serif font stack (`"Segoe UI", "Helvetica Neue", Arial,
+  sans-serif`), the only text any recipe may hold. The PNG is what GitHub shows, and Edge renders the text into it,
+  so the SVG's font fallback on other systems doesn't matter. Replaces the social preview prompts' "Warm cream"
+  text. (Session's call.)
 - **IMG-8c** Every approved part, drawing and master is self-contained SVG, so it renders the same on GitHub as in
   Edge. A part file holds a root `<svg>` with a `viewBox`, and `<path>` elements only, each with `d` and its own
   `fill` or `stroke` attributes (`fill`, `stroke`, `stroke-width`, `stroke-linecap`, `stroke-linejoin`,
