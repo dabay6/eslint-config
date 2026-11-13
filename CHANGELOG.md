@@ -1,5 +1,19 @@
 # Changelog
 
+## [9.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.1.0...eslint-config-v9.2.0) (2026-11-10)
+
+
+### Features
+
+* **brand:** add the Stitch scripts and prompts for both packages ([946c0bb](https://github.com/dabay6/eslint-config/commit/946c0bb09f6b4aaed7ac1a9c4194f82eca763b49))
+* **brand:** add the tooling to make the lint configs' brand ([001559b](https://github.com/dabay6/eslint-config/commit/001559b2c81002087fdcb3fde1bbf204698dca94))
+* **brand:** build logo colorways and a favicon from a master ([61ea290](https://github.com/dabay6/eslint-config/commit/61ea290ff1875f1a0d43533df5ca1860ac6c89e1))
+
+
+### Bug Fixes
+
+* catch a JSON parse failure in the promote upload ([a950c71](https://github.com/dabay6/eslint-config/commit/a950c71d95c59c751a04e6f28e75673999204e88))
+
 ## [9.1.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.0.0...eslint-config-v9.1.0) (2026-11-09)
 
 
