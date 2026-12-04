@@ -1,1 +1,0 @@
-RECOLOR ONLY. Keep the drawing exactly as it is: every shape, outline and position stays the same. Change only the colors, for a plain Charcoal #1F2421 ground: the ground becomes Charcoal, and any part of the mark that would vanish against it (dark outlines, the darkest foliage) becomes lighter, in Moss or Warm cream. The pot stays Terracotta.
