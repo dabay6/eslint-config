@@ -118,7 +118,6 @@ import { PACKAGES, PALETTE } from '#scripts/brand/packages.mjs';
 <<<<<<< find
 
 describe('checkBrand', () => {
-  const built = new Map([
 =======
 
 describe('parsePart', () => {
@@ -166,7 +165,6 @@ describe('paletteProblems', () => {
     masterOf(['d="M1 1Z" fill="#123456"', 'd="M2 2L3 3" stroke="#E0A526" stroke-width="4" fill="none"'])
   );
 
-
   test('names each color the build writes, and each part color, that is not in the palette', () => {
     expect(paletteProblems(['#E0A526'], [TEST_PACKAGE], new Map([['test-config/parts/x.svg', part]]))).toEqual([
       'the white one-color mark uses #FFFFFF, which is not in the palette',
@@ -212,8 +210,6 @@ describe('paletteProblems', () => {
 });
 
 describe('checkBrand', () => {
-
-  const built = new Map([
 >>>>>>> replace
 ```
 
@@ -402,7 +398,6 @@ export const parsePart = (svg) => {
       throw new Error(
         `path ${index + 1} of the part has a stroke and the fill ${path.fill}; a stroked path's fill is none`
       );
-
     }
   });
 
@@ -569,19 +564,18 @@ const readParts = async () => {
 <<<<<<< find
     built = await buildAll();
   } catch (error) {
-    process.stderr.write(`${NAME}: ${messageOf(error)}\n`);
 =======
     built = await buildAll();
     offPalette = paletteProblems(PALETTE, PACKAGES, await readParts());
   } catch (error) {
-
-    process.stderr.write(`${NAME}: ${messageOf(error)}\n`);
 >>>>>>> replace
 <<<<<<< find
 
-  if (CHECK) {
-    const problems = checkBrand(built, await readBuilt());
+    return 1;
 =======
+
+    return 1;
+  }
 
   for (const problem of offPalette) {
     process.stderr.write(`${NAME}: ${problem}\n`);
@@ -589,11 +583,6 @@ const readParts = async () => {
 
   if (offPalette.length > 0) {
     return 1;
-  }
-
-  if (CHECK) {
-
-    const problems = checkBrand(built, await readBuilt());
 >>>>>>> replace
 ```
 
@@ -625,7 +614,6 @@ recolors each part that used a changed color (a recolored part is approved again
 =======
 | `<package>/icons/favicon.svg` | The favicon: the dark logo on Charcoal | `npm run brand` |
 | `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
-
 | `NOTICE.md` | The art's notice | |
 >>>>>>> replace
 ```
@@ -650,7 +638,6 @@ How each kind of image was made:
 Some places may not treat AI-generated images as copyrightable; this notice states the project's intent and
 claims no more than the law allows.
 
-
 >>>>>>> replace
 ```
 
@@ -662,7 +649,6 @@ claims no more than the law allows.
 - Glass on light #EADFCB; glass on dark #3B3F3A; glass highlights white
 - Copper #C27A43 (the wire; parts only)
 - Wood #8B5A36 (the bench; parts only)
-
 
 >>>>>>> replace
 ```
@@ -923,7 +909,6 @@ describe('recipePaletteProblems', () => {
       'test-config/illustrations',
       'test-config/logo',
     ]);
-
   });
 >>>>>>> replace
 ```
@@ -1251,7 +1236,6 @@ export const previewProblems = (recipes, built) => {
     }
 
     return [`docs/brand/${recipe.preview.png}: rendered from an older ${recipe.file}; ${RENDER_AGAIN}`];
-
   });
 };
 
@@ -1341,7 +1325,6 @@ export const builtFoldersOf = (brandPackage) => {
 =======
 export const builtFoldersOf = (brandPackage) => {
   return [`${brandPackage.folder}/icons`, `${brandPackage.folder}/illustrations`, `${brandPackage.folder}/logo`];
-
 };
 >>>>>>> replace
 ```
@@ -1456,11 +1439,11 @@ const buildAll = async (parts) => {
   } catch (error) {
 >>>>>>> replace
 <<<<<<< find
-
+  if (CHECK) {
     const problems = checkBrand(built, await readBuilt());
 
 =======
-
+  if (CHECK) {
     const problems = [...checkBrand(built, await readBuilt()), ...previewProblems(RECIPES, built)];
 
 >>>>>>> replace
@@ -1480,7 +1463,6 @@ const buildAll = async (parts) => {
 =======
   // Write mode only warns about stray files and still exits 0; `check:brand` is what fails on them.
   for (const problem of [...checkBrand(built, await readBuilt()), ...previewProblems(RECIPES, built)]) {
-
     process.stderr.write(`${NAME}: ${problem}\n`);
 >>>>>>> replace
 ```
@@ -1499,12 +1481,12 @@ const buildAll = async (parts) => {
 >>>>>>> replace
 <<<<<<< find
 | `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
-
+| `NOTICE.md` | The art's notice | |
 =======
 | `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
 | `eslint-config/illustrations/hero.svg`, `social-preview.svg` | The hero and the social preview, composed from the light logo and the parts | `npm run brand`, from `scripts/brand/recipes.mjs` |
 | `eslint-config/social-preview.png` | The social preview as GitHub needs it, 1280 × 640 | rendered with Edge from the SVG |
-
+| `NOTICE.md` | The art's notice | |
 >>>>>>> replace
 <<<<<<< find
 
@@ -1652,7 +1634,6 @@ preview, rebuild, render the PNG again, check it by eye, and put the SVG's new h
 ```bash
 node -e "const { createHash } = require('node:crypto'); console.log(createHash('sha256').update(require('node:fs').readFileSync(process.argv[1], 'utf8')).digest('hex'))" docs/brand/eslint-config/illustrations/social-preview.svg
 ```
-
 
 ## The social preview
 >>>>>>> replace
