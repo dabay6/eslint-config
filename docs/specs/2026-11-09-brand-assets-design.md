@@ -659,14 +659,14 @@ Words this entry uses:
     build leaves it out (IMG-8a);
   - every color in it is a palette color, which the build checks (BUILD-10);
   - a hole is a second subpath drawn in the opposite direction to the first: SVG's default nonzero fill rule then
-    leaves it unfilled, and IMG-8c allows no `fill-rule` attribute to ask for another rule. A hole nothing shows
-    through, such as the shears' pivot, may instead be a small Warm cream shape painted on top, since every
-    illustration's ground is Warm cream (IMG-8b);
+    leaves it unfilled, and IMG-8c allows no `fill-rule` attribute to ask for another rule. A hole too small to show
+    anything behind it, such as the dot in the shears' pivot, may instead be a small Warm cream shape painted on
+    top; a hole large enough to show the scene behind the part, such as a shears loop, is a true hole;
   - every color is opaque, as IMG-8c's attributes allow no opacity: a soft effect such as fog on the glass is drawn
     as opaque shapes in a light palette color (white, or the glass tint) over the glass.
 
-  The owner approves a part from an Edge render of it at full size and at 96 px across, about the size a tool takes
-  inside a spot. (Owner's decision on drawing by hand; the drawing rules are the session's call.)
+  The owner approves a part from an Edge render of it at full size, and at a size where the drawing itself (not the
+  1280 canvas) is about 96 px across, roughly the size a tool takes inside a spot. (Owner's decision on drawing by hand; the drawing rules are the session's call.)
 - **IMG-15** The five tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
   mister, the wire and the bench. They are committed with this entry, as approved, in `docs/brand/parts/`
   (`shears.svg`, `tweezers.svg`, `mister.svg`, `wire.svg`, `bench.svg`), since both packages' spots use the tools,
@@ -679,8 +679,9 @@ Words this entry uses:
   cleanup. (Session's call.)
 - **BUILD-10** The build holds the palette as one list of hex values, exported from `scripts/brand/packages.mjs`
   beside the role colors. It fails, naming the file and the color, when a part's `fill` or `stroke` is neither in
-  that list nor `none`. The brand README's palette table stays the readable record (PAL-3), and a test fails when
-  the table's hex values and the list differ, so the two can't drift. A palette change (PAL-3) edits that list too,
+  that list nor `none`, or when a role color in a package entry is not in the list. The brand README's palette table
+  stays the readable record (PAL-3), and a test in `__tests__/brand-build.test.ts`, run by `npm test` in CI, fails
+  when the table's hex values and the list differ, so the two can't drift. A palette change (PAL-3) edits that list too,
   and recolors each part that used a changed color; a recolored part is approved again (IMG-9). Amends PAL-3's list
   of what a palette change edits. (Session's call.)
 - **PAL-5** The family palette gains two colors, used only by parts: **Copper `#C27A43`**, the wire, and
@@ -688,7 +689,9 @@ Words this entry uses:
   ground with one set of part colors (IMG-8b). They join the brand README's palette table, the build's palette list
   (BUILD-10) and `.stitch/prompts/brand.md`, as PAL-3 asks of every palette change. The illustrations plan makes
   those three changes, BUILD-10's check and DOC-5's notice in its first task, before any recipe uses a part; until
-  then the committed parts use two colors those files don't list yet. (Owner's decision on the colors; the order is
+  then the committed parts use two colors those files don't list yet. The parts are committed with this entry only
+  so the approved drawings are versioned; the rest waits for the plan because BUILD-10 is code, which comes through
+  a plan with its tests, and the README, notice and prompt change in the same task so they agree with it. (Owner's decision on the colors; the order is
   the session's call.)
 - **DOC-5** `docs/brand/NOTICE.md` says how each kind of image was made: the logos were drawn with Google Stitch,
   then edited and recolored by hand; the parts were drawn by hand as SVG by an AI coding assistant, with the owner's
@@ -726,6 +729,8 @@ palette, which BUILD-10 enforces, and flat fills, and the owner judges each one 
 - **Allowing `fill-rule="evenodd"` for holes.** Rejected: drawing the hole's subpath the other way round needs no
   change to IMG-8c, and each hole is checked by rendering the part.
 - **Terracotta for the wire.** Rejected: it blends with the bonsai's pot, which the wire would be wrapped above.
+  Copper `#C27A43` is lighter and more orange than terracotta `#B5603C`. The owner chose it from a render of the
+  copper and terracotta wires beside the bonsai with its pot (`.stitch/out/parts/colors.png`, a local render).
 - **A charcoal bench.** Rejected: the spec calls the bench wooden, and charcoal reads as metal.
 - **A lighter oak (`#A6774C`) or a darker copper (`#9C5B34`).** Shown to the owner and not chosen: each sits too
   close to the other color, and the wire and bench may share a scene.
