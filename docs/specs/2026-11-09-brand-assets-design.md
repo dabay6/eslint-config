@@ -663,23 +663,28 @@ Words this entry uses:
     anything behind it, such as the dot in the shears' pivot, may instead be a small Warm cream shape painted on
     top; a hole large enough to show the scene behind the part, such as a shears loop, is a true hole;
   - every color is opaque, as IMG-8c's attributes allow no opacity: a soft effect such as fog on the glass is drawn
-    as opaque shapes in a light palette color (white, or the glass tint) over the glass.
+    as opaque white shapes over the glass (the glass tint would not show against the glass).
 
   The owner approves a part from an Edge render of it at full size, and at a size where the drawing itself (not the
   1280 canvas) is about 96 px across, roughly the size a tool takes inside a spot. (Owner's decision on drawing by hand; the drawing rules are the session's call.)
 - **IMG-15** The five tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
-  mister, the wire and the bench. They are committed with this entry, as approved, in `docs/brand/parts/`
-  (`shears.svg`, `tweezers.svg`, `mister.svg`, `wire.svg`, `bench.svg`), since both packages' spots use the tools,
-  so they are versioned before any plan uses them. The spots' own pieces (a stray branch, a weed, fog on the glass,
-  tilted pebbles) are drawn and approved the same way, by the illustrations plan. `parts/` is not a built folder:
+  mister, the wire and the bench. They are committed with this entry, as approved, so they are versioned before any
+  plan uses them, in the folders IMG-9 gives by which package's scenes use each (IMG-5, IMG-5a, IMG-9a):
+  `docs/brand/eslint-config/parts/shears.svg` and `wire.svg`; `docs/brand/biome-config/parts/tweezers.svg` and
+  `mister.svg`; and `docs/brand/parts/bench.svg`, shared, because either subject may stand on it. The spots' own
+  pieces (a stray branch, a weed, fog on the glass, tilted pebbles, and the wire wrapped around a branch for the
+  autofix spot, since the approved wire is a loose coil and IMG-8 forbids editing the logo's branch) are drawn and
+  approved the same way, by the illustrations plan, and each is approved in its scene as well as alone. `parts/` is not a built folder:
   the build reads it and writes nothing there. (Owner's decision on the five; the folders follow IMG-9.)
 - **IMG-16** No new art goes through Stitch. The main Stitch project keeps only the two light logos (IMG-12), and a
   hand-drawn part is never uploaded to it. The Stitch scripts stay in the repository unchanged: `generate.ps1` with
   the `part` kind IMG-9 added to it and its prompt `kinds/part.md`, and `promote.ps1`. Removing them is separate
   cleanup. (Session's call.)
 - **BUILD-10** The build holds the palette as one list of hex values, exported from `scripts/brand/packages.mjs`
-  beside the role colors. It fails, naming the file and the color, when a part's `fill` or `stroke` is neither in
-  that list nor `none`, or when a role color in a package entry is not in the list. The brand README's palette table
+  beside the role colors. It fails, naming the file and the color, when the `fill` or `stroke` of any part file
+  under a `parts/` folder (whether or not a recipe uses it yet) is neither in that list nor `none`, or when any color
+  the build writes is not in the list: each role color, the one-color marks' black and white, and each favicon's
+  ground. The brand README's palette table
   stays the readable record (PAL-3), and a test in `__tests__/brand-build.test.ts`, run by `npm test` in CI, fails
   when the table's hex values and the list differ, so the two can't drift. A palette change (PAL-3) edits that list too,
   and recolors each part that used a changed color; a recolored part is approved again (IMG-9). Amends PAL-3's list
@@ -694,8 +699,9 @@ Words this entry uses:
   a plan with its tests, and the README, notice and prompt change in the same task so they agree with it. (Owner's decision on the colors; the order is
   the session's call.)
 - **DOC-5** `docs/brand/NOTICE.md` says how each kind of image was made: the logos were drawn with Google Stitch,
-  then edited and recolored by hand; the parts were drawn by hand as SVG by an AI coding assistant, with the owner's
-  direction and approval; and the illustrations are composed from those by the build. Amends DOC-2's "the images
+  then edited and recolored by hand; the parts were drawn by hand as SVG, by an AI coding assistant with the owner's
+  direction and approval or by the owner, each part's drawer recorded in the brand README; and the illustrations are
+  composed from those by the build. Amends DOC-2's "the images
   were made with an AI design tool". (Session's call.)
 
 **Made obsolete by this entry,** read with it:
@@ -709,7 +715,9 @@ Words this entry uses:
 - Outside the spec, in the brand README, which the illustrations plan changes: in "Drafting a part", the command
   that drafts a part in Stitch and the paragraph on converting an approved part, replaced by how to draw a part by
   hand. The section's description of the output folder, its dark-logo method (IMG-10) and its list of script
-  failures stay. Also "The Stitch projects" paragraph's "and each part approved as drawn", and the `FAM SHEARS`
+  failures stay. Also "What you need", which lists only what drafting in Stitch needs (drawing a part needs only
+  Edge, to render it); "The Stitch projects" paragraph's "where everything is drafted" and "and each part approved as
+  drawn"; and the `FAM SHEARS`
   examples under "When a script fails" and "Promoting an approved draft", which take a logo's title instead.
 - The alternative "A design tool other than Stitch" now rests only on Stitch having drafted the two light logos.
 
