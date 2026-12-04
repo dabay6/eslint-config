@@ -63,3 +63,24 @@ export const PACKAGES = Object.freeze([
     mark: 'terrarium',
   },
 ]);
+
+/**
+ * The family palette (brand-assets spec, PAL-1, PAL-5 and BUILD-10), in the order of the palette table in
+ * docs/brand/README.md, which lists the same values: every color the build writes, and every color a part
+ * uses, is one of these.
+ *
+ * @type {readonly string[]}
+ */
+export const PALETTE = Object.freeze([
+  '#2F4A3A',
+  '#7A9A5B',
+  '#B5603C',
+  '#F3ECDD',
+  '#1F2421',
+  '#E0A526',
+  '#EADFCB',
+  '#3B3F3A',
+  '#FFFFFF',
+  '#C27A43',
+  '#8B5A36',
+]);

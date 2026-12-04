@@ -1,16 +1,28 @@
 /**
- * `npm run brand` writes every listed package's logo colorways and favicon from its master, and
- * `npm run check:brand` writes nothing and fails when a committed built file differs from what its
- * master builds, is missing, or is not made by the build (brand-assets spec, BUILD-1 to BUILD-5).
- * Both stop before writing anything when a master and its package's colors disagree (BUILD-8).
+ * `npm run brand` writes every listed package's logo colorways and favicon from its master, and each composed
+ * image from its recipe (IMG-8a), and `npm run check:brand` writes nothing and fails when a committed built file
+ * differs from what the build makes, is missing, or is not made by the build (brand-assets spec, BUILD-1 to
+ * BUILD-5), or when a social preview's PNG was rendered from an older SVG (IMG-11).
+ * Both stop before writing anything when a master and its package's colors disagree (BUILD-8), or when
+ * a color the build writes or a part uses is not in the palette (BUILD-10).
  * docs/brand/README.md says when to run which.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildPackage, builtFoldersOf, checkBrand, masterPathOf } from './brand/build.mjs';
-import { PACKAGES } from './brand/packages.mjs';
+import {
+  buildPackage,
+  builtFoldersOf,
+  checkBrand,
+  masterPathOf,
+  paletteProblems,
+  parseMaster,
+  parsePart,
+} from './brand/build.mjs';
+import { composeRecipe, previewProblems, recipePaletteProblems } from './brand/compose.mjs';
+import { PACKAGES, PALETTE } from './brand/packages.mjs';
+import { RECIPES } from './brand/recipes.mjs';
 
 /** docs/brand, where the masters live and the build writes. */
 const BRAND = fileURLToPath(new URL('../docs/brand/', import.meta.url));
@@ -92,26 +104,71 @@ const readBuilt = async () => {
 };
 
 /**
- * Builds every listed package's files in memory.
+ * Reads every part, in the shared `parts/` folder and in each listed package's (IMG-9).
  *
- * @returns {Promise<Map<string, string>>} Each file's text, by its path under docs/brand.
- * @throws {Error} When a master can't be read or disagrees with its package's colors; the message starts
- * with the master's path.
+ * @returns {Promise<Map<string, import('./brand/build.mjs').Master>>} Each part, by its path under docs/brand.
+ * @throws {Error} When a part can't be read; the message starts with the part's path.
  */
-const buildAll = async () => {
+const readParts = async () => {
+  const folders = [
+    'parts',
+    ...PACKAGES.map((brandPackage) => {
+      return `${brandPackage.folder}/parts`;
+    }),
+  ];
+  const files = (await Promise.all(folders.map(readFolder))).flat();
+
+  return new Map(
+    files.map(([path, text]) => {
+      try {
+        return [path, parsePart(text)];
+      } catch (error) {
+        throw new Error(`docs/brand/${path}: ${messageOf(error)}`, { cause: error });
+      }
+    })
+  );
+};
+
+/**
+ * Builds every listed package's files, and every recipe's image, in memory.
+ *
+ * @param {ReadonlyMap<string, import('./brand/build.mjs').Master>} parts - Each part, by its path under
+ * docs/brand.
+ * @returns {Promise<Map<string, string>>} Each file's text, by its path under docs/brand.
+ * @throws {Error} When a master can't be read or disagrees with its package's colors, the message starting
+ * with the master's path; or when a recipe names a package, part or role that isn't there, the message
+ * naming the recipe's image.
+ */
+const buildAll = async (parts) => {
+  /** @type {Map<string, import('./brand/compose.mjs').RecipeLogo>} */
+  const logos = new Map();
   const files = await Promise.all(
     PACKAGES.map(async (brandPackage) => {
       const master = `docs/brand/${masterPathOf(brandPackage)}`;
 
       try {
-        return [...buildPackage(brandPackage, await readFile(join(BRAND, masterPathOf(brandPackage)), 'utf8'))];
+        const text = await readFile(join(BRAND, masterPathOf(brandPackage)), 'utf8');
+        const logoFiles = [...buildPackage(brandPackage, text)];
+
+        logos.set(brandPackage.folder, { colors: brandPackage.light, master: parseMaster(text) });
+
+        return logoFiles;
       } catch (error) {
         throw new Error(`${master}: ${messageOf(error)}`, { cause: error });
       }
     })
   );
+  const built = new Map(files.flat());
 
-  return new Map(files.flat());
+  for (const recipe of RECIPES) {
+    try {
+      built.set(recipe.file, composeRecipe(recipe, { logos, parts }));
+    } catch (error) {
+      throw new Error(`the recipe for docs/brand/${recipe.file}: ${messageOf(error)}`, { cause: error });
+    }
+  }
+
+  return built;
 };
 
 /**
@@ -128,17 +185,30 @@ const run = async () => {
 
   /** @type {Map<string, string>} */
   let built;
+  /** @type {string[]} */
+  let offPalette;
 
   try {
-    built = await buildAll();
+    const parts = await readParts();
+
+    built = await buildAll(parts);
+    offPalette = [...paletteProblems(PALETTE, PACKAGES, parts), ...recipePaletteProblems(PALETTE, RECIPES)];
   } catch (error) {
     process.stderr.write(`${NAME}: ${messageOf(error)}\n`);
 
     return 1;
   }
 
+  for (const problem of offPalette) {
+    process.stderr.write(`${NAME}: ${problem}\n`);
+  }
+
+  if (offPalette.length > 0) {
+    return 1;
+  }
+
   if (CHECK) {
-    const problems = checkBrand(built, await readBuilt());
+    const problems = [...checkBrand(built, await readBuilt()), ...previewProblems(RECIPES, built)];
 
     for (const problem of problems) {
       process.stderr.write(`${NAME}: ${problem}\n`);
@@ -148,7 +218,7 @@ const run = async () => {
       return 1;
     }
 
-    process.stdout.write(`${NAME}: all ${built.size} built files match their masters\n`);
+    process.stdout.write(`${NAME}: all ${built.size} built files match their masters and recipes\n`);
 
     return 0;
   }
@@ -160,8 +230,8 @@ const run = async () => {
     })
   );
 
-  // Write mode only warns about stray files and still exits 0; `check:brand` is what fails on them.
-  for (const problem of checkBrand(built, await readBuilt())) {
+  // Write mode only warns about stray files and stale social previews, and still exits 0; `check:brand` fails on them.
+  for (const problem of [...checkBrand(built, await readBuilt()), ...previewProblems(RECIPES, built)]) {
     process.stderr.write(`${NAME}: ${problem}\n`);
   }
 

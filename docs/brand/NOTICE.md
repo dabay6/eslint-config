@@ -11,6 +11,13 @@ that suggests these packages endorse something they do not.
 The scripts that make and build these images are code, and are covered by the code's license like the rest
 of the repository: the build in `scripts/` and the Stitch scripts in `.stitch/`.
 
-These images were drawn with an AI design tool (Google Stitch), then edited and recolored by hand. Some places
-may not treat AI-generated images as copyrightable; this notice states the project's intent and claims no
-more than the law allows.
+How each kind of image was made:
+
+- **The logos** were drawn with an AI design tool (Google Stitch), then edited and recolored by hand.
+- **The parts** (the tools, the bench and the other pieces the illustrations use) were drawn by hand as SVG,
+  by an AI coding assistant with the owner's direction and approval, or by the owner. The brand README
+  records each part's drawer.
+- **The illustrations** are composed from the logos and the parts by the build in `scripts/`.
+
+Some places may not treat AI-generated images as copyrightable; this notice states the project's intent and
+claims no more than the law allows.

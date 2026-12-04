@@ -16,5 +16,7 @@ PALETTE:
 - Charcoal #1F2421 (trunk, rim, lid, tool metal)
 - Accent mustard #E0A526 (tool handles and grips only)
 - Glass on light #EADFCB; glass on dark #3B3F3A; glass highlights white
+- Copper #C27A43 (the wire; parts only)
+- Wood #8B5A36 (the bench; parts only)
 
 AVOID: photorealism, glossy 3D, hands, people, faces, zen or temple imagery, Japanese text or calligraphy, cartoon faces on plants, gradients on a logo, lens flare, generic "AI brain" or circuit-board clichés.

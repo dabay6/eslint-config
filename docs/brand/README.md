@@ -17,9 +17,14 @@ The images are not under the code's license; see [NOTICE.md](NOTICE.md).
 | Glass on light | `#EADFCB` | the terrarium's glass and neck on light grounds |
 | Glass on dark | `#3B3F3A` | the terrarium's glass and neck on dark grounds |
 | White | `#FFFFFF` | the glass highlights |
+| Copper | `#C27A43` | the wire; parts only |
+| Wood | `#8B5A36` | the bench; parts only |
 
-The color of each part of each logo, in both colorways, lives only in `scripts/brand/packages.mjs`; a palette
-change edits this table, those colors and `.stitch/prompts/brand.md` in one commit, and rebuilds.
+The color of each part of each logo, in both colorways, lives only in `scripts/brand/packages.mjs`, beside
+`PALETTE`, the list of these hex values. `npm run brand` and `check:brand` fail when a logo color, or a color in
+any file under a `parts/` folder, is not in that list, and a test fails when this table and the list differ. A
+palette change edits this table, `PALETTE`, the logo colors and `.stitch/prompts/brand.md` in one commit,
+recolors each part that used a changed color (a recolored part is approved again), and rebuilds.
 
 ## The rules
 
@@ -28,6 +33,8 @@ change edits this table, those colors and `.stitch/prompts/brand.md` in one comm
 - **Flat shapes only:** no gradients, shadows or grain on a logo; no outlines on the bonsai.
 - **The terrarium's highlights stay inside the glass**, clear of the rim, and nothing in the jar crosses it.
 - **Every image is self-contained SVG:** no `class`, `style`, scripts or external links.
+- **Every illustration sits on Warm cream,** the social previews included, with no drop shadows: the parts have
+  one set of colors, and their Charcoal metal would vanish on a dark ground.
 
 ## What is here
 
@@ -38,6 +45,9 @@ change edits this table, those colors and `.stitch/prompts/brand.md` in one comm
 | `<package>/logo/<mark>-mark-light.svg`, `-dark.svg` | The logo for light and dark grounds | `npm run brand` |
 | `<package>/logo/<mark>-mark-mono-black.svg`, `-mono-white.svg`, `-mono-currentcolor.svg` | The one-color mark (`currentColor` works only when the SVG is inlined in a page) | `npm run brand` |
 | `<package>/icons/favicon.svg` | The favicon: the dark logo on Charcoal | `npm run brand` |
+| `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
+| `eslint-config/illustrations/hero.svg`, `social-preview.svg` | The hero and the social preview, composed from the light logo and the parts | `npm run brand`, from `scripts/brand/recipes.mjs` |
+| `eslint-config/social-preview.png` | The social preview as GitHub needs it, 1280 × 640 | rendered with Edge from the SVG |
 | `NOTICE.md` | The art's notice | |
 
 The roles: the bonsai's `foot`, `pot`, `rim`, `soil`, `trunk`, `branch`, `moss` and `pine`; the terrarium's
@@ -46,43 +56,51 @@ one-color mark leaves its glass and pebbles open.
 
 ## What you need
 
-Drafting in Stitch runs on Windows only:
+Rebuilding the logos and the illustrations needs only Node, on any system. Rendering an image to check it, and
+rendering the social preview's PNG, needs Microsoft Edge (below). The Stitch scripts, which drafted the logos
+and run on Windows only, need:
 
 - PowerShell 7 (`pwsh`);
 - the Stitch CLI, Google's command-line client for Stitch: `npm install -g @google/stitch@0.12.1`, then run
   `stitch` once to sign in. It keeps an OAuth token in `~/.stitch/credentials.json`, which the scripts read to
   download each screen, and send only to `https://stitch.googleapis.com`;
-- Microsoft Edge, for rendering an image to check it (below).
-
-Rebuilding the logos needs only Node, on any system.
+- Microsoft Edge.
 
 ## The Stitch projects
 
 Two Stitch projects, shared by both packages and named in the root `.stitch.json`: **dabay6 lint configs
 Drafts** (`drafts`), where everything is drafted, and **dabay6 lint configs** (`project`), which holds only
-the approved Stitch drafts: the two light logos and each part approved as drawn. Every screen title starts with
+the two approved light logos. No new art goes through Stitch: the parts are drawn by hand, and the scripts below
+stay as the record of how the logos were drafted. Every screen title starts with
 `ESL` (eslint-config), `BIO` (biome-config) or `FAM` (both), because the scripts name each screen's output
 folder after its title and match promoted screens by title.
 
 `.stitch.json`'s `bases` records the approved logo screens: each package's `light`, and the `dark` uploads of
 2026-11-10, kept as history. A generated screen's id is 32 hex characters; an uploaded screen's is digits.
 
-## Drafting a part
+## Drawing a part
 
-Stitch variants redraw their subject, so nothing is made as a variant any more: each new element is drafted as
-one standalone part, approved, and composed by the build.
+A part is one element an image is built from: a tool, a prop such as the bench, or a spot's own piece. It is
+drawn by hand, written directly as SVG path data a shape at a time, and checked by rendering it:
 
-```powershell
-./.stitch/generate.ps1 -Kind part -Title 'FAM SHEARS Shears' -Parts base, brand, kinds/part, screens/fam-shears
-```
+- a root `<svg>` with `viewBox="0 0 1280 1280"`, holding only `<path>` elements;
+- the first path is the Warm cream ground, `data-role="ground"`, which the build leaves out;
+- each path has `d` and its own `fill`, or a `stroke` and `stroke-width` with `fill="none"`, and may have
+  `stroke-linecap`, `stroke-linejoin` and `transform`; nothing else, and every color from the palette;
+- a hole is a second subpath drawn the opposite way round to the first, as no `fill-rule` is allowed; a hole too
+  small to show anything behind it, such as the dot in the shears' pivot, may be a small Warm cream shape on top;
+- every color is opaque: a soft effect, such as fog on the glass, is opaque white shapes.
 
-Each run writes `.stitch/out/<slug>/` (git-ignored), where the slug is the title in lower case with each run of
-other characters turned into one hyphen: `prompt.txt`, `response.json`, `screen.html`, `screen.png`, and the
-drawing as `part.svg` (or `mark.svg` for a logo), or `image.jpg` when Stitch drew a picture instead. Running a
-title again overwrites its folder.
+The owner approves a part from an Edge render at full size, and at a size where the drawing is about 96 px
+across. It is then committed under `parts/` when both packages use it, or under the package's own `parts/`, and
+the table above records who drew it. A part changed after approval is approved again.
 
-An approved part is converted by hand to plain paths (its rectangles and ellipses as paths, its group
-transforms moved onto each path, Stitch's classes removed) and committed; its look must not change.
+## The Stitch scripts
+
+`generate.ps1` drafted the logos. Each run wrote `.stitch/out/<slug>/` (git-ignored), where the slug is the
+title in lower case with each run of other characters turned into one hyphen: `prompt.txt`, `response.json`,
+`screen.html`, `screen.png`, and the drawing as `mark.svg` (or `part.svg` for a part), or `image.jpg` when Stitch
+drew a picture instead. Running a title again overwrote its folder.
 
 A dark logo is the light drawing with a dark color for each part, chosen by hand: Stitch's "recolor only"
 variants redrew the drawings.
@@ -109,15 +127,34 @@ It uploads the screen's `screen.html` under its title, confirms it landed, and l
 `.stitch/out/promoted.txt`. A screen can only be promoted from the machine that drafted it. Drafts that weren't
 used are deleted by hand in Stitch's web app: the CLI can't delete a screen.
 
-## Rebuilding the logos
+## Composing an image
+
+Each illustration is a recipe in `scripts/brand/recipes.mjs`: its file, its frame, its ground and its layers,
+drawn in order. A layer is a package's logo, in its light colors, or a part, each with a `transform` in the
+image's own coordinates, applied to the logo's paths as they sit in its master's viewBox, or to the part's in its
+1280-square one. A logo layer may leave roles out (`omit`), such as an open jar's lid, and draw parts after one
+of its roles (`insert`), such as tweezers inside the glass, behind the rim. A social preview also has one line of
+text, its package's name. The logos' shapes are never edited, redrawn or recolored.
+
+Every recipe follows its image type's family layout, so the two packages' images match:
+
+| Image | Frame | Layout |
+|---|---|---|
+| Hero | 1280 × 640 | The bench, centered at x 560, its top at y 388. The subject stands on it, centered at about x 550, about 350 px tall (55% of the frame). The tool works at the subject's right edge, rotated, its grips outside the subject |
+| Social preview | 1280 × 640 | The subject on the left, from x 68, about 430 px tall (68% of the frame), centered on the frame's height. The package's name at x 560, its baseline at y 340, 56 px, in Charcoal |
+
+An image is approved from an Edge render at its size (below); then `npm run brand` writes it.
+
+## Rebuilding
 
 ```bash
-npm run brand         # writes each package's logo/ and icons/ from its master
-npm run check:brand   # a CI step: fails when a built file differs from its master
+npm run brand         # writes each package's logo/, icons/ and illustrations/
+npm run check:brand   # a CI step: fails when a built file differs from what the build makes
 ```
 
-Change the colors in `scripts/brand/packages.mjs`, never by editing a built file: `check:brand` fails on a hand
-edit, and on a file in `logo/` or `icons/` that the build doesn't make.
+Change the colors in `scripts/brand/packages.mjs` and the images in `scripts/brand/recipes.mjs`, never by
+editing a built file: `check:brand` fails on a hand edit, and on a file in `logo/`, `icons/` or `illustrations/`
+that the build doesn't make.
 
 ## Rendering to check
 
@@ -128,6 +165,26 @@ with Edge, in PowerShell 7:
 & "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --window-size=1024,1024 --screenshot="$PWD\render.png" "file:///$PWD/page.html"
 ```
 
+The page shows the SVG with nothing around it:
+
+```html
+<html><body style="margin:0"><img src="file:///C:/path/to/image.svg" width="1024" height="1024"></body></html>
+```
+
+Keep the page and the screenshot outside the repository, and give the screenshot a short path: Edge writes
+nothing, without an error, when it can't.
+
+### Rendering a social preview
+
+A social preview's PNG is rendered at 1280 × 640 from its built SVG, with the page's `<img>` at that size and
+`--window-size=1280,640`, and saved as the package's `social-preview.png`. Its recipe records the SHA-256 of the
+SVG it was rendered from, and `check:brand` fails when the built SVG's hash differs. After changing a social
+preview, rebuild, render the PNG again, check it by eye, and put the SVG's new hash in its recipe:
+
+```bash
+node -e "const { createHash } = require('node:crypto'); console.log(createHash('sha256').update(require('node:fs').readFileSync(process.argv[1], 'utf8')).digest('hex'))" docs/brand/eslint-config/illustrations/social-preview.svg
+```
+
 ## The social preview
 
 GitHub has no API for it, so it is uploaded by hand, and only once the repository is public: GitHub hides the
@@ -135,5 +192,6 @@ GitHub has no API for it, so it is uploaded by hand, and only once the repositor
 
 1. Open the repository on GitHub, then **Settings**, then **General**.
 2. Under **Social preview**, choose **Edit**, then **Upload an image**.
-3. Pick the package's `social-preview.png` from this folder and save.
+3. Pick the package's `social-preview.png`, such as `eslint-config/social-preview.png`, and save.
+
 4. Check it: paste the repository's URL into a chat app or a link-preview tool.
