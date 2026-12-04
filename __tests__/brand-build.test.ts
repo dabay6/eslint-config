@@ -164,6 +164,12 @@ describe('buildPackage refuses a master and colors that disagree', () => {
     }).toThrow(`path 2 of the master has text the build cannot read as attributes: ${rest}`);
   });
 
+  test('a path with a quote that never closes', () => {
+    expect(() => {
+      return buildPackage(TEST_PACKAGE, masterOf([PATHS[0] ?? '', 'data-role="gap" d="M5 5Z']));
+    }).toThrow('the master has a <path> element the build cannot read: one of its quotes never closes');
+  });
+
   test('a ">" inside a single-quoted value', () => {
     expect(() => {
       return buildPackage(TEST_PACKAGE, masterOf([PATHS[0] ?? '', 'data-role="gap" d="M5 5Z" style=\'a>b\'']));

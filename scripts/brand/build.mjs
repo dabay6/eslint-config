@@ -165,11 +165,17 @@ export const parseMaster = (svg) => {
 
   const [minX = 0, minY = 0, width = 0, height = 0] = numbers;
 
+  let pathTags = 0;
+
   for (const match of svg.matchAll(ELEMENT_PATTERN)) {
     const name = match.groups?.name ?? '';
 
     if (name !== 'svg' && name !== 'path') {
       throw new Error(`the master has a <${name}> element; a master holds only <path> elements`);
+    }
+
+    if (name === 'path') {
+      pathTags += 1;
     }
   }
 
@@ -200,6 +206,11 @@ export const parseMaster = (svg) => {
 
     return { drawing, role, stroke: strokeOf(attributes), transform: attributes.get('transform') ?? '' };
   });
+
+  // PATH_PATTERN skips a tag whose quotes don't pair up, so a path it could not read is one it did not match.
+  if (paths.length < pathTags) {
+    throw new Error('the master has a <path> element the build cannot read: one of its quotes never closes');
+  }
 
   if (paths.length === 0) {
     throw new Error('the master has no paths');
