@@ -659,7 +659,11 @@ Words this entry uses:
     build leaves it out (IMG-8a);
   - every color in it is a palette color, which the build checks (BUILD-10);
   - a hole is a second subpath drawn in the opposite direction to the first: SVG's default nonzero fill rule then
-    leaves it unfilled, and IMG-8c allows no `fill-rule` attribute to ask for another rule.
+    leaves it unfilled, and IMG-8c allows no `fill-rule` attribute to ask for another rule. A hole nothing shows
+    through, such as the shears' pivot, may instead be a small Warm cream shape painted on top, since every
+    illustration's ground is Warm cream (IMG-8b);
+  - every color is opaque, as IMG-8c's attributes allow no opacity: a soft effect such as fog on the glass is drawn
+    as opaque shapes in a light palette color (white, or the glass tint) over the glass.
 
   The owner approves a part from an Edge render of it at full size and at 96 px across, about the size a tool takes
   inside a spot. (Owner's decision on drawing by hand; the drawing rules are the session's call.)
@@ -673,14 +677,19 @@ Words this entry uses:
   hand-drawn part is never uploaded to it. The Stitch scripts stay in the repository unchanged: `generate.ps1` with
   the `part` kind IMG-9 added to it and its prompt `kinds/part.md`, and `promote.ps1`. Removing them is separate
   cleanup. (Session's call.)
-- **BUILD-10** The build holds the palette as one list of hex values, the colors of the brand README's palette
-  table. It fails, naming the file and the color, when a part's `fill` or `stroke` is not in that list. A palette
-  change (PAL-3) edits that list too, and redraws each part that used a changed color, so no part is left in a color
-  the palette no longer has. Amends PAL-3's list of what a palette change edits. (Session's call.)
+- **BUILD-10** The build holds the palette as one list of hex values, exported from `scripts/brand/packages.mjs`
+  beside the role colors. It fails, naming the file and the color, when a part's `fill` or `stroke` is neither in
+  that list nor `none`. The brand README's palette table stays the readable record (PAL-3), and a test fails when
+  the table's hex values and the list differ, so the two can't drift. A palette change (PAL-3) edits that list too,
+  and recolors each part that used a changed color; a recolored part is approved again (IMG-9). Amends PAL-3's list
+  of what a palette change edits. (Session's call.)
 - **PAL-5** The family palette gains two colors, used only by parts: **Copper `#C27A43`**, the wire, and
   **Wood `#8B5A36`**, the bench. Neither has a dark version, because every illustration sits on the Warm cream
   ground with one set of part colors (IMG-8b). They join the brand README's palette table, the build's palette list
-  (BUILD-10) and `.stitch/prompts/brand.md`, as PAL-3 asks of every palette change. (Owner's decision.)
+  (BUILD-10) and `.stitch/prompts/brand.md`, as PAL-3 asks of every palette change. The illustrations plan makes
+  those three changes, BUILD-10's check and DOC-5's notice in its first task, before any recipe uses a part; until
+  then the committed parts use two colors those files don't list yet. (Owner's decision on the colors; the order is
+  the session's call.)
 - **DOC-5** `docs/brand/NOTICE.md` says how each kind of image was made: the logos were drawn with Google Stitch,
   then edited and recolored by hand; the parts were drawn by hand as SVG by an AI coding assistant, with the owner's
   direction and approval; and the illustrations are composed from those by the build. Amends DOC-2's "the images
