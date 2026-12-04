@@ -628,3 +628,60 @@ PNG is checked by the owner when it is rendered again, and `check:brand` catches
   the logos' few-shape style. **A hand hidden behind the subject, showing only the cuff and sleeve** was rejected
   because it constrains every composition, and **a raster hand from another tool** because it clashes with the flat
   vector style and the build can't check it. The tools acting alone (IMG-9a) were chosen instead.
+
+### 2026-12-04: Draw the parts by hand, and add copper and wood
+
+**Why.** The first entry kept Stitch for drafting the parts (IMG-9). It failed there too. Stitch's shears drafts
+drew the overall look but got the joins wrong: blades not attached to the shanks, a stray spike, and in one draft
+three abandoned tries at the same blade stacked on top of each other. Across this project's earlier brands the owner
+found that Stitch never redraws the same image twice, even from the same exact prompt. The session redrew the shears
+by hand as plain paths. The owner preferred that version, then approved a chunkier redraw of the shears and
+hand-drawn long tweezers, mister, wire and bench, on 2026-12-04. While drawing them, two colors turned out to be
+missing. The wire, drawn first in terracotta, blended with the bonsai's terracotta pot. And the palette had no color
+for "the low, plain wooden bench". The owner chose a copper and a wood. (Owner's decisions.)
+
+**Requirements:**
+
+- **IMG-14** Each part is drawn by hand by the session as SVG, not drafted in Stitch. Replaces IMG-9's "is drafted
+  in Stitch as one standalone drawing with `generate.ps1`, using a new kind, `part` … prompted by a new
+  `kinds/part.md`"; the rest of IMG-9 stands: a part is used only once the owner approves it, it is committed under
+  `docs/brand/parts/` or the package's subtree, and a part changed after approval is approved again. A part is drawn
+  on a 1280 × 1280 `viewBox`, its first path the Warm cream ground with `data-role="ground"` (which the build leaves
+  out, IMG-8a). Like a master's (BUILD-9), its other elements are `<path>` elements only, with no `class`, `style`,
+  `fill-rule`, gradient, clip path or text: a hole is a second subpath drawn the other way round. Every color in it
+  is from the palette. The owner approves a part from an Edge render of it at full size and at a spot's size, as
+  IMG-11 renders an image. (Owner's decision; the drawing rules are the session's call.)
+- **IMG-15** The five tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
+  mister, the wire and the bench. They are drafts in `.stitch/out/parts/` (git-ignored) until the plan commits them,
+  unchanged, under `docs/brand/parts/`, since both packages' spots use the tools. The spots' own pieces (a stray
+  branch, a weed, fog on the glass, tilted pebbles) are drawn and approved the same way. (Owner's decision on the
+  five; the folder follows IMG-9.)
+- **IMG-16** No new art goes through Stitch. The main Stitch project keeps only the two light logos (IMG-12), and a
+  hand-drawn part is never uploaded to it. The Stitch scripts, `generate.ps1` with its `part` kind (STI-5) and
+  `promote.ps1`, stay in the repository unchanged; removing them is separate cleanup. (Session's call.)
+- **PAL-5** The family palette gains two colors, used only by parts: **Copper `#C27A43`**, the wire, and
+  **Wood `#8B5A36`**, the bench. Neither has a dark version, because every illustration sits on the Warm cream
+  ground with one set of part colors (IMG-8b). They join the brand README's palette table and
+  `.stitch/prompts/brand.md`, as PAL-3 asks of every palette change. (Owner's decision.)
+
+**Made obsolete by this entry,** read with it: IMG-9's Stitch drafting of parts, and the brand README's "Drafting a
+part" section, which documents it (the plan rewrites that section to describe drawing a part by hand). The
+alternative "A design tool other than Stitch" now rests only on Stitch having drafted the two light logos.
+
+**A new risk:** hand-drawn parts are only as good as the session draws them; the owner judged the first shears
+"not something to write home about". Each part is approved by the owner before it is used. Because the build
+accepts any part made only of paths, a better drawing can replace a part later, and `npm run brand` rebuilds every
+image that uses it. A second risk is that hand-drawn parts drift from the logos' style. They use the same palette
+and flat fills, and the owner judges each one beside the logos.
+
+**Alternatives weighed for this entry:**
+
+- **Stitch drafts with stricter prompts.** Rejected: no prompt kept a joint attached, and Stitch doesn't redraw the
+  same image twice.
+- **An image model with a LoRA (ComfyUI, which the owner has installed).** Rejected: it makes raster images, which
+  would need tracing into paths, the approach the first entry dropped. A LoRA keeps a style consistent, not a given
+  object, and there is no training set in this style beyond the two logos.
+- **Terracotta for the wire.** Rejected: it blends with the bonsai's pot, which the wire would be wrapped above.
+- **A charcoal bench.** Rejected: the spec calls the bench wooden, and charcoal reads as metal.
+- **A lighter oak (`#A6774C`) or a darker copper (`#9C5B34`).** Shown to the owner and not chosen: each sits too
+  close to the other color, and the wire and bench may share a scene.
