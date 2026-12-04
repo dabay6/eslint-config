@@ -76,8 +76,11 @@ const VIEW_BOX_SEPARATOR = /[\s,]+/u;
  * A path of a master.
  *
  * @typedef {object} MarkPath
+ * @property {string} color - Its own `stroke` when it has a `stroke-width`, its own `fill` otherwise: a master's
+ * own colors are ignored, and a part's are the only colors it has.
  * @property {string} drawing - Its `d`.
- * @property {string} role - Its `data-role`: what it draws.
+ * @property {string} fill - Its own `fill`, or empty when it has none.
+ * @property {string} role - Its `data-role`: what it draws; empty when a part's path has none.
  * @property {string} stroke - Its stroke attributes, as written, when it has a `stroke-width`; empty when it is filled.
  * @property {string} transform - Its `transform`, or empty when it has none.
  */
@@ -138,18 +141,21 @@ const strokeOf = (attributes) => {
 };
 
 /**
- * Reads a master's viewBox and paths.
+ * Reads a drawing's viewBox and paths: a master's, or a part's.
  *
- * @param {string} svg - The master's text.
+ * @param {string} svg - The drawing's text.
+ * @param {string} noun - What the drawing is, as its errors name it: `master` or `part`.
+ * @param {boolean} roles - Whether every path must have a `data-role`, as a master's must.
  * @returns {Master} Its viewBox and its paths.
  * @throws {Error} When it has no viewBox, a viewBox that isn't four numbers, an element other than `<svg>`
- * and `<path>`, no paths, or a path with no `data-role` or `d`, or with an attribute the build does not use.
+ * and `<path>`, no paths, or a path with no `d`, with no `data-role` when roles are required, or with an
+ * attribute the build does not use.
  */
-export const parseMaster = (svg) => {
+const parseDrawing = (svg, noun, roles) => {
   const text = VIEW_BOX_PATTERN.exec(svg)?.groups?.box?.trim();
 
   if (text === undefined) {
-    throw new Error('the master has no viewBox on its <svg> element');
+    throw new Error(`the ${noun} has no viewBox on its <svg> element`);
   }
 
   const numbers = text.split(VIEW_BOX_SEPARATOR).map(Number);
@@ -160,7 +166,7 @@ export const parseMaster = (svg) => {
       return Number.isNaN(value);
     })
   ) {
-    throw new Error(`the master's viewBox "${text}" is not four numbers`);
+    throw new Error(`the ${noun}'s viewBox "${text}" is not four numbers`);
   }
 
   const [minX = 0, minY = 0, width = 0, height = 0] = numbers;
@@ -171,7 +177,7 @@ export const parseMaster = (svg) => {
     const name = match.groups?.name ?? '';
 
     if (name !== 'svg' && name !== 'path') {
-      throw new Error(`the master has a <${name}> element; a master holds only <path> elements`);
+      throw new Error(`the ${noun} has a <${name}> element; a ${noun} holds only <path> elements`);
     }
 
     if (name === 'path') {
@@ -184,39 +190,81 @@ export const parseMaster = (svg) => {
     const rest = match[0].replace(ATTRIBUTE_PATTERN, '').replace(PATH_TAG_ENDS, '').trim();
 
     if (rest) {
-      throw new Error(`path ${index + 1} of the master has text the build cannot read as attributes: ${rest}`);
+      throw new Error(`path ${index + 1} of the ${noun} has text the build cannot read as attributes: ${rest}`);
     }
 
-    const role = attributes.get('data-role');
+    const role = attributes.get('data-role') ?? '';
     const drawing = attributes.get('d');
 
-    if (!role) {
-      throw new Error(`path ${index + 1} of the master has no data-role`);
+    if (roles && !role) {
+      throw new Error(`path ${index + 1} of the ${noun} has no data-role`);
     }
 
     if (!drawing) {
-      throw new Error(`path ${index + 1} of the master has no d`);
+      throw new Error(`path ${index + 1} of the ${noun} has no d`);
     }
 
     for (const name of attributes.keys()) {
       if (!PATH_ATTRIBUTES.has(name)) {
-        throw new Error(`path ${index + 1} of the master has the attribute ${name}, which the build does not use`);
+        throw new Error(`path ${index + 1} of the ${noun} has the attribute ${name}, which the build does not use`);
       }
     }
 
-    return { drawing, role, stroke: strokeOf(attributes), transform: attributes.get('transform') ?? '' };
+    const stroke = strokeOf(attributes);
+    const fill = attributes.get('fill') ?? '';
+    const color = stroke ? (attributes.get('stroke') ?? '') : fill;
+
+    return { color, drawing, fill, role, stroke, transform: attributes.get('transform') ?? '' };
   });
 
   // PATH_PATTERN skips a tag whose quotes don't pair up, so a path it could not read is one it did not match.
   if (paths.length < pathTags) {
-    throw new Error('the master has a <path> element the build cannot read: one of its quotes never closes');
+    throw new Error(`the ${noun} has a <path> element the build cannot read: one of its quotes never closes`);
   }
 
   if (paths.length === 0) {
-    throw new Error('the master has no paths');
+    throw new Error(`the ${noun} has no paths`);
   }
 
   return { box: { height, minX, minY, text, width }, paths };
+};
+
+/**
+ * Reads a master's viewBox and paths.
+ *
+ * @param {string} svg - The master's text.
+ * @returns {Master} Its viewBox and its paths.
+ * @throws {Error} When it has no viewBox, a viewBox that isn't four numbers, an element other than `<svg>`
+ * and `<path>`, no paths, or a path with no `data-role` or `d`, or with an attribute the build does not use.
+ */
+export const parseMaster = (svg) => {
+  return parseDrawing(svg, 'master', true);
+};
+
+/**
+ * Reads a part's viewBox and paths (IMG-8c): each path carries its own one color, and only its ground has a role.
+ *
+ * @param {string} svg - The part's text.
+ * @returns {Master} Its viewBox and its paths, its ground among them.
+ * @throws {Error} When it can't be read as a master can't, a path has no color of its own, or a stroked path
+ * has a fill, which the build would drop.
+ */
+export const parsePart = (svg) => {
+  const part = parseDrawing(svg, 'part', false);
+
+  part.paths.forEach((path, index) => {
+    if (!path.color) {
+      throw new Error(`path ${index + 1} of the part has no ${path.stroke ? 'stroke' : 'fill'}`);
+    }
+
+    if (path.stroke && path.fill && path.fill !== 'none') {
+      throw new Error(
+        `path ${index + 1} of the part has a stroke and the fill ${path.fill}; a stroked path's fill is none`
+      );
+    }
+  });
+
+  return part;
 };
 
 /**
@@ -422,6 +470,59 @@ export const buildPackage = (brandPackage, masterText) => {
     [`${logo}-mono-currentcolor.svg`, mono('currentColor', 'mono-currentcolor')],
     [`${logo}-mono-white.svg`, mono(WHITE, 'mono-white')],
   ]);
+};
+
+/**
+ * Checks every color the build writes for the logos, and every color each part uses, against the palette
+ * (BUILD-10).
+ *
+ * @param {readonly string[]} palette - The palette's hex values.
+ * @param {readonly BrandPackage[]} packages - The packages.
+ * @param {ReadonlyMap<string, Master>} parts - Each part, by its path under docs/brand.
+ * @returns {string[]} One line per color that is not in the palette; empty when every color is.
+ */
+export const paletteProblems = (palette, packages, parts) => {
+  const known = new Set(palette);
+  /** @type {string[]} */
+  const problems = [];
+
+  /**
+   * Notes a color that is not in the palette.
+   *
+   * @param {string} color - The color.
+   * @param {string} where - What uses it.
+   */
+  const check = (color, where) => {
+    if (!known.has(color)) {
+      problems.push(`${where} uses ${color}, which is not in the palette`);
+    }
+  };
+
+  check(WHITE, 'the white one-color mark');
+
+  for (const brandPackage of packages) {
+    check(brandPackage.black, `the ${brandPackage.folder} black one-color mark`);
+    check(brandPackage.faviconGround, `the ${brandPackage.folder} favicon ground`);
+
+    for (const [colorway, table] of /** @type {const} */ ([
+      ['light', brandPackage.light],
+      ['dark', brandPackage.dark],
+    ])) {
+      for (const [role, color] of Object.entries(table)) {
+        check(color, `the ${brandPackage.folder} ${colorway} color for the role "${role}"`);
+      }
+    }
+  }
+
+  for (const [name, part] of parts) {
+    part.paths.forEach((path, index) => {
+      if (path.color !== 'none') {
+        check(path.color, `path ${index + 1} of docs/brand/${name}`);
+      }
+    });
+  }
+
+  return problems;
 };
 
 /**

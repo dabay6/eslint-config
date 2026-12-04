@@ -2,15 +2,16 @@
  * `npm run brand` writes every listed package's logo colorways and favicon from its master, and
  * `npm run check:brand` writes nothing and fails when a committed built file differs from what its
  * master builds, is missing, or is not made by the build (brand-assets spec, BUILD-1 to BUILD-5).
- * Both stop before writing anything when a master and its package's colors disagree (BUILD-8).
+ * Both stop before writing anything when a master and its package's colors disagree (BUILD-8), or when
+ * a color the build writes or a part uses is not in the palette (BUILD-10).
  * docs/brand/README.md says when to run which.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildPackage, builtFoldersOf, checkBrand, masterPathOf } from './brand/build.mjs';
-import { PACKAGES } from './brand/packages.mjs';
+import { buildPackage, builtFoldersOf, checkBrand, masterPathOf, paletteProblems, parsePart } from './brand/build.mjs';
+import { PACKAGES, PALETTE } from './brand/packages.mjs';
 
 /** docs/brand, where the masters live and the build writes. */
 const BRAND = fileURLToPath(new URL('../docs/brand/', import.meta.url));
@@ -92,6 +93,32 @@ const readBuilt = async () => {
 };
 
 /**
+ * Reads every part, in the shared `parts/` folder and in each listed package's (IMG-9).
+ *
+ * @returns {Promise<Map<string, import('./brand/build.mjs').Master>>} Each part, by its path under docs/brand.
+ * @throws {Error} When a part can't be read; the message starts with the part's path.
+ */
+const readParts = async () => {
+  const folders = [
+    'parts',
+    ...PACKAGES.map((brandPackage) => {
+      return `${brandPackage.folder}/parts`;
+    }),
+  ];
+  const files = (await Promise.all(folders.map(readFolder))).flat();
+
+  return new Map(
+    files.map(([path, text]) => {
+      try {
+        return [path, parsePart(text)];
+      } catch (error) {
+        throw new Error(`docs/brand/${path}: ${messageOf(error)}`, { cause: error });
+      }
+    })
+  );
+};
+
+/**
  * Builds every listed package's files in memory.
  *
  * @returns {Promise<Map<string, string>>} Each file's text, by its path under docs/brand.
@@ -128,12 +155,23 @@ const run = async () => {
 
   /** @type {Map<string, string>} */
   let built;
+  /** @type {string[]} */
+  let offPalette;
 
   try {
     built = await buildAll();
+    offPalette = paletteProblems(PALETTE, PACKAGES, await readParts());
   } catch (error) {
     process.stderr.write(`${NAME}: ${messageOf(error)}\n`);
 
+    return 1;
+  }
+
+  for (const problem of offPalette) {
+    process.stderr.write(`${NAME}: ${problem}\n`);
+  }
+
+  if (offPalette.length > 0) {
     return 1;
   }
 

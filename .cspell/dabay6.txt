@@ -20,6 +20,7 @@ linejoin
 lockfile
 matrixed
 myscope
+Neue
 noEmit
 npmjs
 npmrc
@@ -32,6 +33,7 @@ PRRT
 rescoped
 rolldown
 rollup
+Segoe
 tsconfig
 tseslint
 tsup
@@ -41,3 +43,4 @@ vitest
 vtracer
 webawesome
 worktrees
+xlink

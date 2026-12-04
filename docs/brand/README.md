@@ -17,9 +17,14 @@ The images are not under the code's license; see [NOTICE.md](NOTICE.md).
 | Glass on light | `#EADFCB` | the terrarium's glass and neck on light grounds |
 | Glass on dark | `#3B3F3A` | the terrarium's glass and neck on dark grounds |
 | White | `#FFFFFF` | the glass highlights |
+| Copper | `#C27A43` | the wire; parts only |
+| Wood | `#8B5A36` | the bench; parts only |
 
-The color of each part of each logo, in both colorways, lives only in `scripts/brand/packages.mjs`; a palette
-change edits this table, those colors and `.stitch/prompts/brand.md` in one commit, and rebuilds.
+The color of each part of each logo, in both colorways, lives only in `scripts/brand/packages.mjs`, beside
+`PALETTE`, the list of these hex values. `npm run brand` and `check:brand` fail when a logo color, or a color in
+any file under a `parts/` folder, is not in that list, and a test fails when this table and the list differ. A
+palette change edits this table, `PALETTE`, the logo colors and `.stitch/prompts/brand.md` in one commit,
+recolors each part that used a changed color (a recolored part is approved again), and rebuilds.
 
 ## The rules
 
@@ -38,6 +43,7 @@ change edits this table, those colors and `.stitch/prompts/brand.md` in one comm
 | `<package>/logo/<mark>-mark-light.svg`, `-dark.svg` | The logo for light and dark grounds | `npm run brand` |
 | `<package>/logo/<mark>-mark-mono-black.svg`, `-mono-white.svg`, `-mono-currentcolor.svg` | The one-color mark (`currentColor` works only when the SVG is inlined in a page) | `npm run brand` |
 | `<package>/icons/favicon.svg` | The favicon: the dark logo on Charcoal | `npm run brand` |
+| `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
 | `NOTICE.md` | The art's notice | |
 
 The roles: the bonsai's `foot`, `pot`, `rim`, `soil`, `trunk`, `branch`, `moss` and `pine`; the terrarium's

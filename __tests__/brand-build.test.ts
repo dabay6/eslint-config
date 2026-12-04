@@ -1,7 +1,16 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-import { buildPackage, builtFoldersOf, checkBrand, masterPathOf, parseMaster } from '#scripts/brand/build.mjs';
-import { PACKAGES } from '#scripts/brand/packages.mjs';
+import {
+  buildPackage,
+  builtFoldersOf,
+  checkBrand,
+  masterPathOf,
+  paletteProblems,
+  parseMaster,
+  parsePart,
+} from '#scripts/brand/build.mjs';
+import { PACKAGES, PALETTE } from '#scripts/brand/packages.mjs';
 
 /** A package entry for a two-role test mark: a tree, and a gap that is cut out of the one-color marks. */
 const TEST_PACKAGE = {
@@ -203,6 +212,95 @@ describe('stroked paths', () => {
     expect(stroked.get('test-config/logo/tree-mark-mono-black.svg')).toContain(
       '<path d="M1 1L9 9" stroke-width="4" stroke-linecap="round" stroke="white" fill="none"/>'
     );
+  });
+});
+
+describe('parsePart', () => {
+  const part = parsePart(
+    masterOf([
+      'data-role="ground" d="M0 0H100V100H0Z" fill="#F3ECDD"',
+      'd="M1 1Z" fill="#1F2421"',
+      'd="M2 2L3 3" stroke="#E0A526" stroke-width="4" fill="none"',
+    ])
+  );
+
+  test('reads each path in its own color, the stroke of a stroked one, with a role only on the ground', () => {
+    expect(
+      part.paths.map((path) => {
+        return [path.role, path.color];
+      })
+    ).toEqual([
+      ['ground', '#F3ECDD'],
+      ['', '#1F2421'],
+      ['', '#E0A526'],
+    ]);
+  });
+
+  test('refuses a path with no color of its own', () => {
+    expect(() => {
+      return parsePart(masterOf(['d="M1 1Z"']));
+    }).toThrow('path 1 of the part has no fill');
+  });
+
+  test('refuses a stroked path that also has a fill, which the build would drop', () => {
+    expect(() => {
+      return parsePart(masterOf(['d="M1 1Z" stroke="#E0A526" stroke-width="4" fill="#1F2421"']));
+    }).toThrow('path 1 of the part has a stroke and the fill #1F2421; a stroked path\'s fill is none');
+  });
+
+  test('refuses an element other than a path, naming it a part', () => {
+    expect(() => {
+      return parsePart(masterOf(['d="M1 1Z" fill="#1F2421"']).replace('</svg>', '  <g/>\n</svg>'));
+    }).toThrow('the part has a <g> element; a part holds only <path> elements');
+  });
+});
+
+describe('paletteProblems', () => {
+  const part = parsePart(
+    masterOf(['d="M1 1Z" fill="#123456"', 'd="M2 2L3 3" stroke="#E0A526" stroke-width="4" fill="none"'])
+  );
+
+  test('names each color the build writes, and each part color, that is not in the palette', () => {
+    expect(paletteProblems(['#E0A526'], [TEST_PACKAGE], new Map([['test-config/parts/x.svg', part]]))).toEqual([
+      'the white one-color mark uses #FFFFFF, which is not in the palette',
+      'the test-config black one-color mark uses #111111, which is not in the palette',
+      'the test-config favicon ground uses #333333, which is not in the palette',
+      'the test-config light color for the role "gap" uses #444444, which is not in the palette',
+      'the test-config light color for the role "tree" uses #555555, which is not in the palette',
+      'the test-config dark color for the role "gap" uses #222222, which is not in the palette',
+      'the test-config dark color for the role "tree" uses #EEEEEE, which is not in the palette',
+      'path 1 of docs/brand/test-config/parts/x.svg uses #123456, which is not in the palette',
+    ]);
+  });
+
+  test('passes for the listed packages and every committed part', () => {
+    const brand = new URL('../docs/brand/', import.meta.url);
+    const folders = [
+      'parts',
+      ...PACKAGES.map((entry) => {
+        return `${entry.folder}/parts`;
+      }),
+    ];
+    const parts = new Map(
+      folders.flatMap((folder) => {
+        return readdirSync(new URL(folder, brand)).map((name) => {
+          return [`${folder}/${name}`, parsePart(readFileSync(new URL(`${folder}/${name}`, brand), 'utf8'))] as const;
+        });
+      })
+    );
+
+    expect(parts.size).toBe(6);
+    expect(paletteProblems(PALETTE, PACKAGES, parts)).toEqual([]);
+  });
+
+  test('lists the same colors as the palette table in docs/brand/README.md', () => {
+    const readme = readFileSync(new URL('../docs/brand/README.md', import.meta.url), 'utf8');
+    const table = readme.slice(readme.indexOf('## The palette'), readme.indexOf('## The rules'));
+    const hexes = [...table.matchAll(/^\|[^|]+\| `(?<hex>#[\dA-F]{6})` \|/gmu)].map((match) => {
+      return match.groups?.hex;
+    });
+
+    expect(hexes).toEqual([...PALETTE]);
   });
 });
 
