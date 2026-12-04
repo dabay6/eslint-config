@@ -82,6 +82,7 @@ const VIEW_BOX_SEPARATOR = /[\s,]+/u;
  * @property {string} fill - Its own `fill`, or empty when it has none.
  * @property {string} role - Its `data-role`: what it draws; empty when a part's path has none.
  * @property {string} stroke - Its stroke attributes, as written, when it has a `stroke-width`; empty when it is filled.
+ * @property {string} strokeColor - Its own `stroke`, or empty when it has none.
  * @property {string} transform - Its `transform`, or empty when it has none.
  */
 
@@ -214,7 +215,15 @@ const parseDrawing = (svg, noun, roles) => {
     const fill = attributes.get('fill') ?? '';
     const color = stroke ? (attributes.get('stroke') ?? '') : fill;
 
-    return { color, drawing, fill, role, stroke, transform: attributes.get('transform') ?? '' };
+    return {
+      color,
+      drawing,
+      fill,
+      role,
+      stroke,
+      strokeColor: attributes.get('stroke') ?? '',
+      transform: attributes.get('transform') ?? '',
+    };
   });
 
   // PATH_PATTERN skips a tag whose quotes don't pair up, so a path it could not read is one it did not match.
@@ -246,8 +255,9 @@ export const parseMaster = (svg) => {
  *
  * @param {string} svg - The part's text.
  * @returns {Master} Its viewBox and its paths, its ground among them.
- * @throws {Error} When it can't be read as a master can't, a path has no color of its own, or a stroked path
- * has a fill, which the build would drop.
+ * @throws {Error} When it can't be read as a master can't, a path has no color of its own, a stroked path
+ * has a fill, or a filled path has a stroke, either of which the build would drop, or a path has a role other
+ * than `ground`.
  */
 export const parsePart = (svg) => {
   const part = parseDrawing(svg, 'part', false);
@@ -260,6 +270,16 @@ export const parsePart = (svg) => {
     if (path.stroke && path.fill && path.fill !== 'none') {
       throw new Error(
         `path ${index + 1} of the part has a stroke and the fill ${path.fill}; a stroked path's fill is none`
+      );
+    }
+
+    if (!path.stroke && path.strokeColor && path.strokeColor !== 'none') {
+      throw new Error(`path ${index + 1} of the part has a stroke but no stroke-width`);
+    }
+
+    if (path.role && path.role !== 'ground') {
+      throw new Error(
+        `path ${index + 1} of the part has the data-role "${path.role}"; only a part's ground has a role, "ground"`
       );
     }
   });

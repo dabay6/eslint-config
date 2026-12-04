@@ -248,6 +248,18 @@ describe('parsePart', () => {
     }).toThrow('path 1 of the part has a stroke and the fill #1F2421; a stroked path\'s fill is none');
   });
 
+  test('refuses a filled path with a stroke but no stroke-width, whose stroke the build would drop', () => {
+    expect(() => {
+      return parsePart(masterOf(['d="M1 1Z" fill="#F3ECDD" stroke="#123456"']));
+    }).toThrow('path 1 of the part has a stroke but no stroke-width');
+  });
+
+  test('refuses a path with a role other than the ground\'s', () => {
+    expect(() => {
+      return parsePart(masterOf(['data-role="trunk" d="M1 1Z" fill="#F3ECDD"']));
+    }).toThrow('path 1 of the part has the data-role "trunk"; only a part\'s ground has a role, "ground"');
+  });
+
   test('refuses an element other than a path, naming it a part', () => {
     expect(() => {
       return parsePart(masterOf(['d="M1 1Z" fill="#1F2421"']).replace('</svg>', '  <g/>\n</svg>'));
