@@ -645,15 +645,15 @@ for "the low, plain wooden bench". The owner chose a copper and a wood. (Owner's
 - **IMG-14** Each part is drawn by hand by the session as SVG, not drafted in Stitch. Replaces IMG-9's "is drafted
   in Stitch as one standalone drawing with `generate.ps1`, using a new kind, `part` … prompted by a new
   `kinds/part.md`"; the rest of IMG-9 stands: a part is used only once the owner approves it, it is committed under
-  `docs/brand/parts/` or the package's subtree, and a part changed after approval is approved again. A part is drawn
-  on a 1280 × 1280 `viewBox`, its first path the Warm cream ground with `data-role="ground"` (which the build leaves
-  out, IMG-8a). Like a master's (BUILD-9), its other elements are `<path>` elements only, with no `class`, `style`,
-  `fill-rule`, gradient, clip path or text: a hole is a second subpath drawn the other way round. Every color in it
-  is from the palette. The owner approves a part from an Edge render of it at full size and at a spot's size, as
-  IMG-11 renders an image. (Owner's decision; the drawing rules are the session's call.)
+  `docs/brand/parts/` or the package's subtree, and a part changed after approval is approved again. A part file has
+  IMG-8c's form; this entry adds only that it is drawn on a 1280 × 1280 `viewBox` with the Warm cream ground as its
+  first path, that every color in it is from the palette, and that a hole is a second subpath drawn the other way
+  round (IMG-8c allows no `fill-rule`). The owner approves a part from an Edge render of it at full size and at a
+  spot's size, as IMG-11 renders an image. (Owner's decision; the drawing rules are the session's call.)
 - **IMG-15** The five tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
-  mister, the wire and the bench. They are drafts in `.stitch/out/parts/` (git-ignored) until the plan commits them,
-  unchanged, under `docs/brand/parts/`, since both packages' spots use the tools. The spots' own pieces (a stray
+  mister, the wire and the bench. They are committed with this entry, as approved, in `docs/brand/parts/`
+  (`shears.svg`, `tweezers.svg`, `mister.svg`, `wire.svg`, `bench.svg`), since both packages' spots use the tools,
+  so they are versioned before any plan uses them. The spots' own pieces (a stray
   branch, a weed, fog on the glass, tilted pebbles) are drawn and approved the same way. (Owner's decision on the
   five; the folder follows IMG-9.)
 - **IMG-16** No new art goes through Stitch. The main Stitch project keeps only the two light logos (IMG-12), and a
@@ -664,8 +664,12 @@ for "the low, plain wooden bench". The owner chose a copper and a wood. (Owner's
   ground with one set of part colors (IMG-8b). They join the brand README's palette table and
   `.stitch/prompts/brand.md`, as PAL-3 asks of every palette change. (Owner's decision.)
 
-**Made obsolete by this entry,** read with it: IMG-9's Stitch drafting of parts, and the brand README's "Drafting a
-part" section, which documents it (the plan rewrites that section to describe drawing a part by hand). The
+**Made obsolete by this entry,** read with it: IMG-9's Stitch drafting of parts; IMG-8c's sentences on converting
+an approved Stitch draft into a part ("When a Stitch draft is approved as a part …" to the end of IMG-8c); IMG-12's
+"and each part approved without hand edits" (the main project holds only the two light logos); and, outside the
+spec, the brand README's "Drafting a part" section, its "The Stitch projects" paragraph's "and each part approved as
+drawn", and its `FAM SHEARS` examples under "When a script fails" and "Promoting an approved draft". The plan
+rewrites those README passages to describe drawing a part by hand, and gives the script examples a logo's title. The
 alternative "A design tool other than Stitch" now rests only on Stitch having drafted the two light logos.
 
 **A new risk:** hand-drawn parts are only as good as the session draws them; the owner judged the first shears

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <path data-role="ground" d="M 0 0 H 1280 V 1280 H 0 Z" fill="#F3ECDD"/>
+  <path d="M 560 600 H 720 A 60 60 0 0 1 780 660 V 1000 A 60 60 0 0 1 720 1060 H 560 A 60 60 0 0 1 500 1000 V 660 A 60 60 0 0 1 560 600 Z" fill="#EADFCB"/>
+  <path d="M 560 600 H 720 A 60 60 0 0 1 780 660 V 1000 A 60 60 0 0 1 720 1060 H 560 A 60 60 0 0 1 500 1000 V 660 A 60 60 0 0 1 560 600 Z" stroke="#1F2421" stroke-width="20" stroke-linejoin="round" fill="none"/>
+  <path d="M 546 690 V 900" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M 584 540 H 696 V 606 H 584 Z" fill="#1F2421"/>
+  <path d="M 560 548 V 446 C 560 422 576 410 600 410 H 770 L 812 440 V 486 H 700 V 548 Z" fill="#1F2421"/>
+  <path d="M 812 448 H 846 V 478 H 812 Z" fill="#1F2421"/>
+  <path d="M 700 494 H 762 C 784 526 778 584 744 610 H 718 C 734 578 732 534 700 520 Z" fill="#E0A526"/>
+  <path d="M 880 463 A 11 11 0 1 0 902 463 A 11 11 0 1 0 880 463 Z" fill="#1F2421"/>
+  <path d="M 918 430 A 9 9 0 1 0 936 430 A 9 9 0 1 0 918 430 Z" fill="#1F2421"/>
+  <path d="M 920 496 A 9 9 0 1 0 938 496 A 9 9 0 1 0 920 496 Z" fill="#1F2421"/>
+  <path d="M 962 400 A 7 7 0 1 0 976 400 A 7 7 0 1 0 962 400 Z" fill="#1F2421"/>
+  <path d="M 966 463 A 8 8 0 1 0 982 463 A 8 8 0 1 0 966 463 Z" fill="#1F2421"/>
+  <path d="M 962 528 A 7 7 0 1 0 976 528 A 7 7 0 1 0 962 528 Z" fill="#1F2421"/>
+</svg>
