@@ -321,7 +321,7 @@ const checkRoles = (brandPackage, paths) => {
  * @param {string} indent - The spaces before it.
  * @returns {string} Its `<path>` line.
  */
-const pathLine = (path, color, indent) => {
+export const pathLine = (path, color, indent) => {
   const transform = path.transform ? ` transform="${path.transform}"` : '';
   const paint = path.stroke ? `${path.stroke} stroke="${color}" fill="none"` : ` fill="${color}"`;
 
@@ -428,7 +428,7 @@ export const masterPathOf = (brandPackage) => {
  * @returns {string[]} Each folder's path under docs/brand.
  */
 export const builtFoldersOf = (brandPackage) => {
-  return [`${brandPackage.folder}/icons`, `${brandPackage.folder}/logo`];
+  return [`${brandPackage.folder}/icons`, `${brandPackage.folder}/illustrations`, `${brandPackage.folder}/logo`];
 };
 
 /**

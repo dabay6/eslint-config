@@ -331,7 +331,11 @@ describe('checkBrand', () => {
 describe('where a package lives', () => {
   test('its master and its built folders', () => {
     expect(masterPathOf(TEST_PACKAGE)).toBe('test-config/source/tree-mark.svg');
-    expect(builtFoldersOf(TEST_PACKAGE)).toEqual(['test-config/icons', 'test-config/logo']);
+    expect(builtFoldersOf(TEST_PACKAGE)).toEqual([
+      'test-config/icons',
+      'test-config/illustrations',
+      'test-config/logo',
+    ]);
   });
 
   test('the bonsai and the terrarium are listed', () => {
