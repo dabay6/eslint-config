@@ -17,8 +17,11 @@ const WHITE = '#FFFFFF';
 /** Finds the viewBox of the master's root `<svg>` element. */
 const VIEW_BOX_PATTERN = /<svg\b[^>]*\sviewBox="(?<box>[^"]+)"/u;
 
-/** Finds each `<path>` element of the master. */
-const PATH_PATTERN = /<path\b[^>]*>/gu;
+/** Finds each `<path>` element of the master, reading past a `>` inside a quoted value. */
+const PATH_PATTERN = /<path\b(?:[^>"']|"[^"]*"|'[^']*')*>/gu;
+
+/** The start and end of a path's tag, which hold no attributes. */
+const PATH_TAG_ENDS = /^<path|\/?>$/gu;
 
 /** Finds each element's opening tag, so anything but `<svg>` and `<path>` can be refused. */
 const ELEMENT_PATTERN = /<(?<name>[A-Za-z][\w:-]*)\b/gu;
@@ -172,6 +175,12 @@ export const parseMaster = (svg) => {
 
   const paths = [...svg.matchAll(PATH_PATTERN)].map((match, index) => {
     const attributes = attributesOf(match[0]);
+    const rest = match[0].replace(ATTRIBUTE_PATTERN, '').replace(PATH_TAG_ENDS, '').trim();
+
+    if (rest) {
+      throw new Error(`path ${index + 1} of the master has text the build cannot read as attributes: ${rest}`);
+    }
+
     const role = attributes.get('data-role');
     const drawing = attributes.get('d');
 
