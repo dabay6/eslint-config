@@ -743,5 +743,7 @@ palette, which BUILD-10 enforces, and flat fills, and the owner judges each one 
   Copper `#C27A43` is lighter and more orange than terracotta `#B5603C`. The owner chose it from a render of the
   copper and terracotta wires beside the bonsai with its pot (`.stitch/out/parts/colors.png`, a local render).
 - **A charcoal bench.** Rejected: the spec calls the bench wooden, and charcoal reads as metal.
+  Wood `#8B5A36` was then rendered under the terracotta pot and the terrarium, and the owner judged it distinct
+  (`.stitch/out/parts/bench-scene.png`, a local render).
 - **A lighter oak (`#A6774C`) or a darker copper (`#9C5B34`).** Shown to the owner and not chosen: each sits too
   close to the other color, and the wire and bench may share a scene.
