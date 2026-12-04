@@ -142,6 +142,18 @@ describe('buildPackage refuses a master and colors that disagree', () => {
     }).toThrow('path 2 of the master has the attribute class, which the build does not use');
   });
 
+  test('an attribute in single quotes', () => {
+    expect(() => {
+      return buildPackage(TEST_PACKAGE, masterOf([PATHS[0] ?? '', 'data-role="gap" d="M5 5Z" style=\'fill:red\'']));
+    }).toThrow('path 2 of the master has the attribute style, which the build does not use');
+  });
+
+  test('an attribute with a prefixed name', () => {
+    expect(() => {
+      return buildPackage(TEST_PACKAGE, masterOf([PATHS[0] ?? '', 'data-role="gap" d="M5 5Z" xlink:href="#a"']));
+    }).toThrow('path 2 of the master has the attribute xlink:href, which the build does not use');
+  });
+
   test('a master with no viewBox', () => {
     expect(() => {
       return parseMaster('<svg><path data-role="tree" d="M0 0Z"/></svg>');

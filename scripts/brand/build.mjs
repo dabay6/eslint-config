@@ -38,8 +38,8 @@ const PATH_ATTRIBUTES = new Set([
 /** The stroke attributes a stroked path keeps, in the order the built files write them. */
 const STROKE_ATTRIBUTES = Object.freeze(['stroke-width', 'stroke-linecap', 'stroke-linejoin']);
 
-/** Finds each double-quoted attribute of one element. */
-const ATTRIBUTE_PATTERN = /\s(?<name>[A-Za-z-]+)="(?<value>[^"]*)"/gu;
+/** Finds each attribute of one element, quoted either way and with any name, so none escapes the refusal. */
+const ATTRIBUTE_PATTERN = /\s(?<name>[^\s=/>]+)\s*=\s*(?<quote>["'])(?<value>.*?)\k<quote>/gsu;
 
 /** Splits a viewBox into its four numbers. */
 const VIEW_BOX_SEPARATOR = /[\s,]+/u;
