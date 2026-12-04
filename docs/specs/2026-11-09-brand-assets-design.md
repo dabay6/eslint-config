@@ -667,14 +667,17 @@ Words this entry uses:
 
   The owner approves a part from an Edge render of it at full size, and at a size where the drawing itself (not the
   1280 canvas) is about 96 px across, roughly the size a tool takes inside a spot. (Owner's decision on drawing by hand; the drawing rules are the session's call.)
-- **IMG-15** The five tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
-  mister, the wire and the bench. They are committed with this entry, as approved, so they are versioned before any
+- **IMG-15** The six tool and prop parts the owner approved on 2026-12-04 are the shears, the long tweezers, the
+  mister, the wire, the wire cutters and the bench. They are committed with this entry, as approved, so they are versioned before any
   plan uses them, in the folders IMG-9 gives by which package's scenes use each (IMG-5, IMG-5a, IMG-9a):
-  `docs/brand/eslint-config/parts/shears.svg` and `wire.svg`; `docs/brand/biome-config/parts/tweezers.svg` and
+  `docs/brand/eslint-config/parts/shears.svg`, `wire.svg` and `cutters.svg`; `docs/brand/biome-config/parts/tweezers.svg` and
   `mister.svg`; and `docs/brand/parts/bench.svg`, shared, because either subject may stand on it. The spots' own
   pieces (a stray branch, a weed, fog on the glass, tilted pebbles, and the wire wrapped around a branch for the
   autofix spot, since the approved wire is a loose coil and IMG-8 forbids editing the logo's branch) are drawn and
-  approved the same way, by the illustrations plan, and each is approved in its scene as well as alone. `parts/` is not a built folder:
+  approved the same way, by the illustrations plan, and each is approved in its scene as well as alone. The copper
+  wire is a material, not a tool: it has no grip, and its copper is not tool metal, so IMG-9a's accent and the brand
+  rule "metal in Charcoal" don't apply to it. The autofix spot shows the wire cutters, whose grips are mustard,
+  beside the wire, so that scene still carries the accent IMG-9a asks of every scene with a tool. `parts/` is not a built folder:
   the build reads it and writes nothing there. (Owner's decision on the five; the folders follow IMG-9.)
 - **IMG-16** No new art goes through Stitch. The main Stitch project keeps only the two light logos (IMG-12), and a
   hand-drawn part is never uploaded to it. The Stitch scripts stay in the repository unchanged: `generate.ps1` with
