@@ -6,9 +6,9 @@ import { describe, expect, test } from 'vitest';
 const COMMAND = fileURLToPath(new URL('../scripts/brand.mjs', import.meta.url));
 
 describe('the brand command', () => {
-  test('passes its check, saying so, while no package is listed', () => {
+  test('passes its check when every built file matches its master', () => {
     const output = execFileSync(process.execPath, [COMMAND, '--check'], { encoding: 'utf8' });
 
-    expect(output).toBe('check:brand: no packages are listed in scripts/brand/packages.mjs yet\n');
+    expect(output).toBe('check:brand: all 12 built files match their masters\n');
   });
 });

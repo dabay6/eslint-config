@@ -6,22 +6,22 @@
 
 .DESCRIPTION
   -Kind says what the screen is:
-    mark  one image of a logo on a plain square ground: the input of the master's trace
-    card  one image filling a 1280 x 640 frame: the scenes, the hero, the spots, the social preview
+    mark  a logo on a plain square ground
+    part  one element of an illustration (a tool, a prop, a spot's piece) on a plain square ground (IMG-9)
 
   Every title starts with ESL, BIO or FAM (FAM-2). A title the main project already holds is refused: a
   promoted screen is final, and its replacement gets a version suffix (STI-1b).
 
   Writes .stitch/out/<slug>/ (git-ignored): prompt.txt, response.json (written before any download),
-  screen.html, screen.png and image.jpg, the full-size image. Stops at the first failure, naming the step
-  (STI-1c). Runs on Windows only. The Stitch token is read from ~/.stitch/credentials.json and sent only to
+  screen.html and screen.png, then mark.svg or part.svg when the screen draws inline SVG, or image.jpg,
+  the full-size image, when it has an <img> (STI-5). Stops at the first failure, naming the step (STI-1c). Runs on Windows only. The Stitch token is read from ~/.stitch/credentials.json and sent only to
   https://stitch.googleapis.com.
 
 .EXAMPLE
   ./.stitch/generate.ps1 -Kind mark -Title 'ESL LIGHT Bonsai logo' -Parts base, brand, kinds/mark, screens/esl-light
 #>
 param(
-  [Parameter(Mandatory)] [ValidateSet('mark', 'card')] [string] $Kind,
+  [Parameter(Mandatory)] [ValidateSet('mark', 'part')] [string] $Kind,
   [Parameter(Mandatory)] [ValidatePattern('^(ESL|BIO|FAM) ')] [string] $Title,
   [Parameter(Mandatory)] [string[]] $Parts,
   [hashtable] $Vars = @{},
@@ -109,17 +109,26 @@ try {
   Set-Content -Path "$out\screen.html" -Value $code -Encoding utf8NoBOM
 } catch { throw "Step: downloading the HTML of screen $id failed: $_" }
 
-# The full-size image is the screen's <img>; its link is not on the Stitch host, so it gets no token.
-$url = [regex]::Match($code, '<img\b[^>]*src="([^"]+)"').Groups[1].Value
-if (-not $url) { throw "Step: screen $id has no image in its HTML, so there is no image.jpg." }
-try { Invoke-WebRequest -Uri "$url=s0" -OutFile "$out\image.jpg" }
-catch { throw "Step: downloading the full-size image of screen $id failed: $_" }
-
 $body = $code.Substring([Math]::Max(0, $code.IndexOf('<body')))
+
+# A screen draws its image either as an <img> or as inline SVG (STI-5).
+$url = [regex]::Match($code, '<img\b[^>]*src="([^"]+)"').Groups[1].Value
+$svg = [regex]::Match($body, '(?s)<svg\b.*?</svg>').Value
+if ($url) {
+  # The full-size image's link is not on the Stitch host, so it gets no token.
+  try { Invoke-WebRequest -Uri "$url=s0" -OutFile "$out\image.jpg" }
+  catch { throw "Step: downloading the full-size image of screen $id failed: $_" }
+} elseif ($svg) {
+  if ($svg -notmatch '^<svg[^>]*\sxmlns=') { $svg = $svg -replace '^<svg', '<svg xmlns="http://www.w3.org/2000/svg"' }
+  Set-Content -Path "$out\$Kind.svg" -Value $svg -Encoding utf8NoBOM
+} else {
+  throw "Step: screen $id has neither an <img> nor an inline <svg>, so there is no image to keep."
+}
+
 $checks = [ordered]@{
   'no title attributes' = -not ($code -match '\stitle="')
   'no footer'           = -not ($body -match '<footer')
-  'one image'           = ([regex]::Matches($body, '<img\b')).Count -eq 1
+  'one image'           = ([regex]::Matches($body, '<img\b')).Count + ([regex]::Matches($body, '<svg\b')).Count -eq 1
 }
 
 Write-Output "screen $id  ->  $out"

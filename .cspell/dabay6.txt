@@ -12,10 +12,14 @@ favicons
 generalises
 gnu
 graphify
+htmx
 jsonc
 LASTEXITCODE
+linecap
+linejoin
 lockfile
 matrixed
+myscope
 noEmit
 npmjs
 npmrc
@@ -23,6 +27,7 @@ oxlintrc
 Pinia
 pinia
 Preact
+Prefresh
 PRRT
 rescoped
 rolldown

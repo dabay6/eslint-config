@@ -1,0 +1,134 @@
+<svg
+    width="1280"
+    height="1280"
+    viewBox="0 0 1280 1280"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <!-- Background ground -->
+    <rect width="1280" height="1280" fill="#1F2421" />
+
+    <!--
+      THE BONSAI MARK
+      Designed for extreme clarity down to 16px.
+      Palette:
+      - Deep pine green: #2F4A3A
+      - Moss green: #7A9A5B
+      - Terracotta: #B5603C
+      - Charcoal: #1F2421
+      - Warm cream: #F3ECDD
+      No gradients, no shadows, no text, bold silhouettes, generous negative space.
+    -->
+
+    <g id="bonsai-mark">
+      <!-- Shallow Pot Base & Feet -->
+      <!-- Feet -->
+      <rect x="470" y="870" width="48" height="24" rx="4" fill="#B5603C" />
+      <rect x="762" y="870" width="48" height="24" rx="4" fill="#B5603C" />
+
+      <!-- Main Shallow Rectangular Pot Basin -->
+      <path
+        d="M 400 780 L 880 780 L 850 870 L 430 870 Z"
+        fill="#B5603C"
+      />
+      <!-- Pot Rim / Lip -->
+      <rect x="380" y="756" width="520" height="30" rx="6" fill="#B5603C" />
+
+      <!-- Soil Mound (Charcoal / Deep Earth) -->
+      <path
+        d="M 414 756 C 414 740, 500 726, 640 726 C 780 726, 866 740, 866 756 Z"
+        fill="#2F4A3A"
+      />
+
+      <!-- Trunk (Gently curved, deliberate, rooted) -->
+      <!-- Main trunk rising and arching left then right -->
+      <path
+        d="M 606 734
+           C 606 734, 594 656, 560 590
+           C 530 532, 532 470, 574 416
+           C 604 378, 626 348, 638 316
+           C 644 330, 650 366, 626 414
+           C 596 474, 598 522, 628 584
+           C 654 636, 672 688, 686 734
+           Z"
+        fill="#F3ECDD"
+      />
+
+      <!-- Branch extending out to low-left foliage pad -->
+      <path
+        d="M 574 610
+           C 540 606, 480 610, 442 630
+           C 440 644, 470 638, 558 632
+           Z"
+        fill="#F3ECDD"
+      />
+
+      <!-- Branch extending rightward to mid-right foliage pad -->
+      <path
+        d="M 618 524
+           C 660 508, 730 514, 784 544
+           C 784 558, 730 536, 610 554
+           Z"
+        fill="#F3ECDD"
+      />
+
+      <!-- Branch extending upper-left to high foliage pad -->
+      <path
+        d="M 566 430
+           C 524 412, 480 408, 446 416
+           C 450 426, 490 426, 558 450
+           Z"
+        fill="#F3ECDD"
+      />
+
+      <!-- FOLIAGE PADS: 4 bold, rounded, clean cloud-pad silhouettes built from crisp geometry -->
+
+      <!-- PAD 1: Lower-Left Foliage Pad (Moss backing + Deep Pine core) -->
+      <g id="foliage-pad-lower-left">
+        <!-- Moss outer shape -->
+        <ellipse cx="420" cy="624" rx="146" ry="68" fill="#7A9A5B" />
+        <ellipse cx="370" cy="610" rx="80" ry="52" fill="#7A9A5B" />
+        <ellipse cx="460" cy="606" rx="94" ry="56" fill="#7A9A5B" />
+        <!-- Deep Pine inner bold mass -->
+        <ellipse cx="426" cy="632" rx="122" ry="50" fill="#2F4A3A" />
+        <ellipse cx="384" cy="622" rx="66" ry="38" fill="#2F4A3A" />
+        <ellipse cx="462" cy="618" rx="76" ry="42" fill="#2F4A3A" />
+      </g>
+
+      <!-- PAD 2: Middle-Right Foliage Pad (Dominant horizontal balance) -->
+      <g id="foliage-pad-mid-right">
+        <!-- Moss outer shape -->
+        <ellipse cx="800" cy="528" rx="160" ry="76" fill="#7A9A5B" />
+        <ellipse cx="740" cy="510" rx="96" ry="60" fill="#7A9A5B" />
+        <ellipse cx="854" cy="514" rx="90" ry="56" fill="#7A9A5B" />
+        <!-- Deep Pine inner bold mass -->
+        <ellipse cx="794" cy="538" rx="136" ry="56" fill="#2F4A3A" />
+        <ellipse cx="744" cy="522" rx="78" ry="44" fill="#2F4A3A" />
+        <ellipse cx="848" cy="526" rx="74" ry="42" fill="#2F4A3A" />
+      </g>
+
+      <!-- PAD 3: Upper-Left Foliage Pad -->
+      <g id="foliage-pad-upper-left">
+        <!-- Moss outer shape -->
+        <ellipse cx="440" cy="406" rx="120" ry="60" fill="#7A9A5B" />
+        <ellipse cx="400" cy="394" rx="70" ry="48" fill="#7A9A5B" />
+        <ellipse cx="478" cy="392" rx="74" ry="48" fill="#7A9A5B" />
+        <!-- Deep Pine inner bold mass -->
+        <ellipse cx="442" cy="414" rx="100" ry="44" fill="#2F4A3A" />
+        <ellipse cx="410" cy="404" rx="58" ry="36" fill="#2F4A3A" />
+        <ellipse cx="474" cy="402" rx="60" ry="36" fill="#2F4A3A" />
+      </g>
+
+      <!-- PAD 4: Crown / Apex Foliage Pad (Centered over trunk curve) -->
+      <g id="foliage-pad-apex">
+        <!-- Moss outer shape -->
+        <ellipse cx="646" cy="286" rx="150" ry="74" fill="#7A9A5B" />
+        <ellipse cx="586" cy="274" rx="92" ry="58" fill="#7A9A5B" />
+        <ellipse cx="704" cy="270" rx="84" ry="54" fill="#7A9A5B" />
+        <!-- Deep Pine inner bold mass -->
+        <ellipse cx="646" cy="296" rx="126" ry="54" fill="#2F4A3A" />
+        <ellipse cx="594" cy="286" rx="74" ry="42" fill="#2F4A3A" />
+        <ellipse cx="696" cy="282" rx="68" ry="40" fill="#2F4A3A" />
+      </g>
+    </g>
+  </svg>
