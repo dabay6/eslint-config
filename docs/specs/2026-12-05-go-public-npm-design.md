@@ -38,12 +38,13 @@ spec, kept on the work item's brainstorm record.
 - A stranger installs the package from npmjs with `npm i -D @dabay6/eslint-config eslint`, with no
   `.npmrc` and no token.
 - The package is MIT licensed, and both the repository and the npm page say so.
-- Every release after the first publishes from CI through npm trusted publishing (OIDC), with
+- Every release after the trusted publisher is set up (LAUNCH-5) publishes from CI through npm trusted publishing (OIDC), with
   provenance and no stored npm token.
 - Someone who clones the public repository can run `npm ci` and the `package.json` scripts CI runs
   (build, typecheck, lint, test) without any credentials.
 - Before this branch merges, nothing in the repository, its history, its specs or its pull requests
-  exposes a secret or names a private project.
+  exposes a secret, and every mention of a private name has been shown to the owner. Only the ones
+  the owner chose to keep remain.
 
 **Non-goals:**
 
@@ -70,8 +71,10 @@ spec, kept on the work item's brainstorm record.
 - **PKG-1** `package.json` `license` is `MIT`, and a `LICENSE` file with the MIT text, copyright
   "Remel Pugh", is at the repository root.
 - **PKG-2** `package.json` `publishConfig` is
-  `{ "access": "public", "registry": "https://registry.npmjs.org/" }`, so publishing goes to npmjs
-  whatever a user-level `.npmrc` maps `@dabay6` to, and a scoped package publishes as public. (The session's
+  `{ "access": "public", "registry": "https://registry.npmjs.org/" }`, so a scoped package
+  publishes as public and the intended registry is stated in the package. Whether it beats a
+  user-level `@dabay6:registry` mapping isn't relied on, because LAUNCH-3 checks the target before
+  publishing. (The session's
   call: removing `publishConfig` entirely would make the first publish of a
   scoped package restricted.)
 - **PKG-3** `package.json` has `homepage` set to `https://dabay6.github.io/eslint-config/` and
@@ -79,7 +82,8 @@ spec, kept on the work item's brainstorm record.
   and the issue tracker. Its `description` no longer says "for dabay6 Node projects", so a stranger
   doesn't read it as not meant for them. (The session's call, wording left to the builder.)
 - **PKG-3a** `package.json` has a `prepack` script that runs `npm run build`, so every publish,
-  by hand or from CI, ships a fresh `dist`. (The session's call.)
+  by hand or from CI, ships a fresh `dist`. The `publish` job's separate `npm run build` step is
+  removed, so it doesn't build twice. (The session's call.)
 - **PKG-4** The committed `.npmrc` no longer maps `@dabay6` to `https://npm.pkg.github.com`. If
   that is its only line, the file is removed.
 - **PKG-5** `package-lock.json` resolves `@dabay6/biome-config` from `https://registry.npmjs.org`,
@@ -154,14 +158,19 @@ request or a history rewrite. (The session's call.)
   branch and tag, and the pull request refs (`refs/pull/*`), not only the branches checked out here. Each finding
   is either shown to be a false positive or treated as a real secret. A real secret is revoked or
   rotated at its source before the merge, whatever else happens. Whether the history is also
-  rewritten to remove it is the owner's decision, made when the finding comes up.
+  rewritten to remove it is the owner's decision, made when the finding comes up. Rewriting alone
+  doesn't remove a commit GitHub has already stored: pull request refs and commits reachable by SHA
+  stay visible until GitHub Support purges them. So the choice put to the owner is a rewrite plus a
+  GitHub Support request, or publishing a fresh repository without the old history (see
+  Alternatives).
 - **SCAN-2** The owner gives a list of private names (projects and organizations). The history of the
   same mirror (file contents and commit messages), every tracked file, and the titles, bodies and comments of the
   repository's pull requests and issues are searched for them. Each hit is listed for the owner, who
   decides for each whether it stays or is removed. A hit in a tracked file is removed by a commit on
   this branch (DOC-1). A hit in pull request or issue text is removed by the owner editing it on
-  GitHub. A hit only in history (old file contents or commit messages) can be removed only by
-  rewriting history, which is the owner's decision, as in SCAN-1.
+  GitHub. A hit only in history (old file contents or commit messages) can be removed only as in
+  SCAN-1, and that is the owner's decision. The same pass lists the distinct author and committer
+  emails in the mirror for the owner, since some commits were merged in from another project.
 - **SCAN-2a** Every tracked file that was copied from another project, rather than written for this
   one, and that carries its own license is listed. For each one, the owner chooses whether its
   upstream license is committed beside it or the file stops being tracked, so the root MIT `LICENSE`
@@ -172,7 +181,8 @@ request or a history rewrite. (The session's call.)
   folder `git rev-parse --git-common-dir` prints, `.git/` in the main checkout). Git never tracks
   files there. The write-up is never committed and never put in a pull request, since it repeats the
   private names. This branch's pull request does not merge
-  (LAUNCH-2) until the owner has read the write-up, every real secret is revoked, every hit the
+  (LAUNCH-2) until the name search of SCAN-2 has been run again on the branch's final commits (the
+  DOC-1 fixes, the plan, later commit messages) and the owner has read the write-up, every real secret is revoked, every hit the
   owner chose to remove is gone, and every SCAN-2a file has its license or is no longer tracked.
 
 ### Launch
@@ -188,9 +198,13 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - **LAUNCH-3** The release pull request is merged with `NPM_PUBLISH` unset, so CI creates the tag
   (named `eslint-config-v<version>`, as the existing tags are) and the GitHub release, and skips the
   publish (REL-4). The owner, who is a member of the `dabay6` organization on npmjs with publish
-  rights and two-factor authentication on, then checks out that tag, runs `npm ci`, logs in to npmjs
-  and runs `npm publish`. It goes to npmjs because of PKG-2, even if the owner's user `.npmrc` still
-  maps `@dabay6` elsewhere, and builds through `prepack` (PKG-3a).
+  rights and two-factor authentication on, then checks out that tag, runs `npm ci` and
+  `npm run check:dist`, logs in to npmjs and runs `npm publish --dry-run`. The dry run must say it is
+  publishing to `https://registry.npmjs.org/`, as `@dabay6/eslint-config` at the release's version
+  and with public access, and its file list must contain only `dist`, `package.json`, `README.md`,
+  `LICENSE` and `CHANGELOG.md`. If it names another registry, the owner removes the `@dabay6` line
+  from their user `.npmrc` (and puts it back afterwards if other projects need it), then runs the
+  dry run again. Then the owner runs `npm publish`, which builds through `prepack` (PKG-3a).
 - **LAUNCH-4** The repository is made public, straight after LAUNCH-3. Until then, the npm page's
   homepage, bugs and repository links don't open for strangers, and that short window is accepted. The owner turns on GitHub Pages (source: GitHub
   Actions) and runs the `pages` workflow by hand for the first deploy.
@@ -226,6 +240,10 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   mistake for a real problem. The variable is one line and doubles as an off switch.
 - **Delete the GitHub Packages versions.** Rejected by the owner: existing lock files still resolve
   them.
+- **Publish a fresh repository with no history.** It would remove any risk from old commits.
+  Rejected as the default, because it loses the history and breaks the commit and pull request links
+  in `CHANGELOG.md`, and the owner knows of nothing sensitive. It stays the fallback if SCAN-1 or
+  SCAN-2 finds something in history that has to go (the session's call).
 - **Hand-review the history instead of scanning it.** Rejected: it doesn't cover thousands of lines
   of history reliably, and gitleaks does.
 
@@ -234,9 +252,9 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - **biome-config isn't on npm when this pull request is ready.** `npm ci` fails and the branch can't
   go green. Handled by LAUNCH-1. The two launches are ordered, and this pull request waits.
 - **The hand publish goes to the wrong registry or ships a stale build.** A user-level `.npmrc` that
-  maps `@dabay6` would send it to GitHub Packages. With no `prepack` script, an old local `dist`
-  would ship. Handled by LAUNCH-3 and PKG-3a: the publish is from a checkout of the release tag, the
-  scope mapping is checked first, and `prepack` builds before packing. The first version has no
+  maps `@dabay6` could send it to GitHub Packages. With no `prepack` script, an old local `dist`
+  would ship. Handled by LAUNCH-3 and PKG-3a: the publish is from a checkout of the release tag, a
+  dry run confirms the registry, name, version and files first, and `prepack` builds before packing. The first version has no
   provenance. That is accepted, because every later release has it (REL-3).
 - **A release pull request merges before the trusted publisher exists.** With `NPM_PUBLISH` unset,
   the publish job is skipped (REL-4), so nothing fails. That version just isn't on npm until the owner
@@ -252,8 +270,8 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   commit, author email, spec, plan, pull request and Actions log, including commits merged in from
   another project (see `ci.yml`'s commitlint comment). The owner knows of nothing sensitive. Files,
   history, commit messages, pull requests and issues are handled by SCAN-1 to SCAN-3 before this
-  branch merges. Author emails and Actions logs aren't scanned, and that is accepted (the session's
-  call). The emails are the committers' own, and GitHub masks secrets in Actions logs.
+  branch merges, and author emails are listed for the owner (SCAN-2). Actions logs aren't scanned,
+  and that is accepted (the session's call), because GitHub masks secrets in them.
 - **The npm CLI on the runner is too old for trusted publishing.** Handled by REL-2.
 - **The first CI publish fails after the tag and GitHub release exist** (a trusted-publisher setting
   that doesn't match, or an expired one). The version is tagged but not on npm. The checklist says to
