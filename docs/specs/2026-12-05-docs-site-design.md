@@ -4,8 +4,8 @@
 
 **Work item:** `2026-11-10-docs-site` in this repository. No issue. Related items:
 `2026-11-10-go-public-npm` (this repository; makes the repository and package public, and waits on
-this work), `2026-12-05-docs-site` in `dabay6/biome-config` (the Biome config's own docs), and the
-brand-assets item that makes the brand's illustrations.
+this work), `2026-12-05-docs-site` in `dabay6/biome-config` (the Biome config's own docs), and
+`2026-11-05-brand-assets` (this repository; the brand's illustrations and palette).
 
 "The owner's call" marks a choice the repository's owner made; "the session's call" marks one made
 while writing this spec, which the owner reviews on approval.
@@ -98,15 +98,19 @@ is built and checked on every pull request but not deployed.
 
 ### The guide
 
-- **GUIDE-1** All of the README's content below its introduction moves into guide pages under
+- **GUIDE-1** All of the README's content below its introduction moves to the site: the rules table
+  and the Credits paragraph to the Rules index (RULES-4), everything else into guide pages under
   `site/guide/`, split into short pages grouped in the sidebar. The grouping is a reading order for a
   newcomer: getting started (install, the preset one-liner, the factory path, available presets),
   then the opt-in presets (Zod, JSX, HTML), then configuration (each per-consumer option), then
   architectural boundaries, then using Biome as the formatter, then reference (exports, appended
   blocks, using the rules without the presets, the config inspector, enforced stock rules, test-file
-  exemptions). Nothing is cut in the move. A section may be reworded only to make it stand on its own
-  page. Two pages have fixed paths because tests read them (CHECK-1):
-  `site/guide/test-file-exemptions.md` and `site/guide/config-inspector.md`.
+  exemptions). Nothing is cut in the move, with one exception: the GitHub Packages install steps
+  (`.npmrc`, token) are replaced by SITE-6's public install, since the site and the trimmed README go
+  live with `go-public-npm` (the session's call, following the owner's). A section may be reworded only to make it stand on its own
+  page. Three pages have fixed paths because tests or rule docs point at them:
+  `site/guide/test-file-exemptions.md` and `site/guide/config-inspector.md` (CHECK-1), and
+  `site/guide/import-paths.md`, the `importPaths` option (RULES-1).
 - **GUIDE-2** The test-file exemptions page carries what DOC-4 kept in the README: the test globs,
   the stock rules turned off there, the `.vue` note, and the list of rules that are off in test
   files, each linked to its rule page as `` [`<rule>`](/rules/<rule>) `` (RULES-4). Replaces the README location in DOC-4; the rest of DOC-4
@@ -121,15 +125,17 @@ is built and checked on every pull request but not deployed.
 - **RULES-1** Each `src/rules/<rule>.md` is published as the page `/eslint-config/rules/<rule>` with
   its content unchanged, with one exception: a rule doc that sends the reader to a README section
   this work moves (today only `prefer-relative-import.md`, "Where it applies") is changed to link to
-  the guide page instead, as a relative link from `src/rules/` that works on GitHub and that the site
-  resolves. The rule docs stay where they are and stay the only copy: no rule doc is
+  the guide page instead, as the absolute site URL
+  `https://dabay6.github.io/eslint-config/guide/import-paths`, which works the same from GitHub and
+  from the site whatever mechanism publishes the rule docs. The rule docs stay where they are and stay the only copy: no rule doc is
   copied into `site/` in git. If the build copies them, the copies are generated and ignored by git.
 - **RULES-2** The rule docs keep their DOC-2 format exactly: no front matter, line 1 stays
   `# dabay6/<rule>`. Anything the site needs per page (title, sidebar entry) comes from the file name
   and that title line.
 - **RULES-3** The links between rule docs stay relative `./<rule>.md` links, so they work when the
   file is read on GitHub, and work on the site as links to the rule's page.
-- **RULES-4** The Rules section's index page, `site/rules/index.md`, holds the rules table that DOC-5 kept in the README, with
+- **RULES-4** The Rules section's index page, `site/rules/index.md`, holds the README's Credits
+  paragraph (the eslint-plugin-antfu attribution) unchanged, and the rules table that DOC-5 kept in the README, with
   the same columns (rule, wired in, severity, what it enforces) and the same rules about
   `meta.docs.description`. Each rule name links to its page as `` [`<rule>`](/rules/<rule>) ``, a
   site-root link that VitePress prefixes with the base path. The session's call: one link form for
@@ -170,7 +176,8 @@ is built and checked on every pull request but not deployed.
   `## Per-consumer configuration` heading again, so README-2 holds.
 - **CHECK-4** The site's build fails on a dead internal link, so a moved guide section or a renamed
   rule can't leave a broken link (VitePress does this by default; it is not turned off).
-- **CHECK-5** The site's own build output and cache are ignored by git and by ESLint (`eslint .`
+- **CHECK-5** The site's own build output and cache (`site/.vitepress/dist` and
+  `site/.vitepress/cache`) are listed in the root `.gitignore` and ignored by ESLint (`eslint .`
   lints the whole tree apart from its ignores in `eslint.config.mjs`). The whole `site/` folder is
   added to the ignores in `eslint.config.mjs`, with the reason written next to it: the repository's
   preset is type-aware against the root `tsconfig.json`, which doesn't include `site/`, and its
@@ -185,12 +192,15 @@ is built and checked on every pull request but not deployed.
   added to the `needs` of the aggregate `ci` job, so a failed site build (including CHECK-4) blocks
   a merge.
 - **CI-2** A job in `.github/workflows/release.yml`, gated on release-please's `release_created`
-  output like the `publish` job, builds the site and publishes it to GitHub Pages. It is a job there,
+  output like the `publish` job, builds the site from the release's tag (release-please's `tag_name`
+  output) and publishes it to GitHub Pages. It is a job there,
   not a separate workflow triggered `on: release`, because release-please creates releases with the
   default `GITHUB_TOKEN`, and events made with that token don't start other workflows. The site can
-  also be deployed by manual dispatch, to redeploy the current release (the first deploy once
+  also be deployed by manual dispatch (a `workflow_dispatch` trigger, with the deploy job's condition
+  `release_created == 'true' || github.event_name == 'workflow_dispatch'`), which builds from the
+  latest published GitHub release's tag, to redeploy the current release (the first deploy once
   `go-public-npm` enables Pages, or after a failed deploy). Every deploy, by release or by dispatch,
-  builds the site from the latest release tag, never from `main`, so a docs-only change reaches the
+  builds the site from a release tag, never from `main`, so a docs-only change reaches the
   site with the next release. Deploying on release rather than on every push to `main` is the
   session's call: the site then matches the published package.
 - **CI-3** The deploy job alone has the `pages: write` and `id-token: write` permissions, and a
@@ -261,6 +271,4 @@ is built and checked on every pull request but not deployed.
   section introductions.
 - The home page's wording and layout within SITE-4.
 - Whether the site's config is TypeScript or JavaScript.
-- How manual dispatch is offered (a `workflow_dispatch` trigger on `release.yml`, or a small
-  workflow of its own that calls the same build and deploy steps).
-- The site's colors and logo, within the brand's palette where it exists.
+- The site's colors and logo, within the palette of `2026-11-05-brand-assets` where it exists.
