@@ -10,7 +10,7 @@
 
 ## Working location
 
-All work in `F:/dabay6direct/eslint-config` on branch `feat/deferred-rules` (already created off the v1.0.0 main; the design spec is already committed there). `main` is protected — this lands via a PR with the `ci` check + Copilot review.
+All work in `the eslint-config checkout` on branch `feat/deferred-rules` (already created off the v1.0.0 main; the design spec is already committed there). `main` is protected — this lands via a PR with the `ci` check + Copilot review.
 
 ## Global Constraints
 
@@ -700,7 +700,7 @@ EOF
 
 - [ ] **Step 1: Document the rules.** In `README.md`, add a short "Custom rules" subsection (or extend the existing one) listing all rules now shipped: the three from 1.0.0 plus `no-type-suffix-in-name` (note its `allow: string[]` option), `no-jsx-ternary`, `dts-in-typings`, `schema-one-per-file`, `named-hook-return-type`. One line each.
 
-- [ ] **Step 2: Full gate.** From `F:/dabay6direct/eslint-config`:
+- [ ] **Step 2: Full gate.** From `the eslint-config checkout`:
 - `npm run typecheck` → 0
 - `npm run build` → OK
 - `npx biome check .` → clean

@@ -1017,5 +1017,5 @@ git push -u origin feat/import-path-rules
 ```
 
 Expected: the branch is pushed. Then open the pull request against `feat/antfu-rules-and-rule-docs`
-the way the project does (the pre-PR review, then `hsp-dev-os gh pr create ... --yes`), with the
+the way the project does (the pre-PR review, then `gh pr create`), with the
 plan's amendments and rulings in its body. It merges after pull request 1 and its release pull request.

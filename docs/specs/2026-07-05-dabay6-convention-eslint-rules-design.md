@@ -1,7 +1,7 @@
 # dabay6-convention eslint rules (v3) — design
 
 - **Status:** Approved design, pending implementation
-- **Issue:** [hsp-dev-os#410](https://github.com/dabay6/hsp-dev-os/issues/410) (Project A of two)
+- **Issue:** a consumer project's issue (Project A of two)
 - **Date:** 2026-07-05
 - **Repo:** `@dabay6/eslint-config`
 
@@ -9,11 +9,11 @@
 
 Several dabay6 TypeScript conventions are enforced by the `dabay6-*-reviewer` agents but **not** by `@dabay6/eslint-config`, so `eslint` passes clean while a review still (correctly) flags violations. This closes that gap for four conventions by making them hard rules in the shared config. Ships as **v3.0.0** (breaking — introduces errors for existing code).
 
-**Reach decision:** full enforcement at `error` immediately (no staged `warn` period), because **hsp-dev-os is currently the only consumer** (eslint-config Project 3 rollout is parked). Tightening now breaks only hsp-dev-os, which its own follow-on (**Project B**, hsp-dev-os#410 continuation) fixes in the same effort; future adopters absorb their violations when they adopt (per #378's "fix surfaced violations forward").
+**Reach decision:** full enforcement at `error` immediately (no staged `warn` period), because **the consumer project is currently the only consumer** (eslint-config Project 3 rollout is parked). Tightening now breaks only the consumer project, which its own follow-on (**Project B**, a consumer project's issue continuation) fixes in the same effort; future adopters absorb their violations when they adopt (per #378's "fix surfaced violations forward").
 
 ## Non-goals
 
-- **Not** the hsp-dev-os violation sweep — that's Project B (separate spec/plan/execute cycle, after v3 publishes).
+- **Not** the consumer project violation sweep — that's Project B (separate spec/plan/execute cycle, after v3 publishes).
 - Not touching other consumer repos (none consume the package yet).
 
 ## The five rule changes
@@ -64,4 +64,4 @@ Ships as **v3.0.0**. Commits carry `feat!:`/`BREAKING CHANGE:` markers so releas
 
 ## Handoff
 
-Once v3 publishes: **Project B** (hsp-dev-os#410 continuation) bumps `@dabay6/eslint-config` to `^3.0.0` in hsp-dev-os and sweeps the surfaced violations — its own spec/plan/execute cycle, sized against the real violation counts the new rules produce.
+Once v3 publishes: **Project B** (a consumer project's issue continuation) bumps `@dabay6/eslint-config` to `^3.0.0` in the consumer project and sweeps the surfaced violations — its own spec/plan/execute cycle, sized against the real violation counts the new rules produce.

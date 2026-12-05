@@ -12,14 +12,14 @@ Consumers that use a **formatter** (this org uses **Biome**) hit unfixable ESLin
 errors because the shared config ships `@stylistic/*` rules that the formatter
 also owns (indentation, quotes, line width, spacing). The two tools fight and
 there is no "fix" — e.g. `@stylistic/indent` vs Biome on callback bodies inside
-ternaries (~104 unfixable violations in hsp-dev-os), `@stylistic/max-len` on long
+ternaries (~104 unfixable violations in the consumer project), `@stylistic/max-len` on long
 strings Biome won't break, `@stylistic/quotes` edge cases.
 
 The standard remedy is "formatter owns formatting; disable the overlapping lint
 rules" (the `eslint-config-prettier` pattern). Today a **preset** consumer
 (`export default [...dabay6.configs.typescript]`) has no clean way to do this — the
 only escape hatch is abandoning the one-liner preset for the factory form plus
-hand-rolled override blocks. hsp-dev-os currently carries an interim local block
+hand-rolled override blocks. The consumer project currently carries an interim local block
 turning off three rules; every Biome consumer will need the same.
 
 ## Scope note (relationship to #11)
@@ -37,7 +37,7 @@ precedent #11 can generalize.
   factory option is `formatter?: 'biome'` (string, single value today — extensible
   without pretending to support Prettier). The preset is named `biomeCompat`
   (matching issue #12's own suggestion).
-- **Full formatter-owned set**, not just the three hsp-dev-os tripped. Disabling
+- **Full formatter-owned set**, not just the three the consumer project tripped. Disabling
   the whole set once prevents a trickle of follow-up "please also disable X"
   issues. The boundary is cross-checked against `eslint-config-prettier`'s
   well-known disabled-list — **reference only, not a dependency**, and no Prettier
@@ -146,7 +146,7 @@ export default withTypescript({ formatter: 'biome' });
 ## Docs
 
 README gains a "Using a formatter (Biome)" section showing both the
-appended-preset and the factory-option forms, and noting it lets hsp-dev-os drop
+appended-preset and the factory-option forms, and noting it lets the consumer project drop
 its interim local `biome-format-compat` override block.
 
 ## Out of scope

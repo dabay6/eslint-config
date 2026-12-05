@@ -14,10 +14,10 @@ Two small, independent, non-breaking config improvements batched into one cycle
   `import-x/no-namespace`) contradict each other for whole-module type references
   (`typeof import('x')`), forcing an `eslint-disable import-x/no-namespace` on the
   standard vitest `importOriginal<typeof import('x')>()` idiom (26 conversions /
-  24 disables when hsp-dev-os adopted v3.4.0). Fix: a custom `dabay6/no-namespace`
+  24 disables when the consumer project adopted v3.4.0). Fix: a custom `dabay6/no-namespace`
   that exempts type-only namespace imports (`import type * as X`), which are
   erased at compile time.
-- **#31** — two datastream consumers need a secondary `parserOptions.project`
+- **#31** — two packages in the consumer monorepo need a secondary `parserOptions.project`
   scoped to a file subset (`vite-plugins/**` → `tsconfig.node.json`;
   `packages/types` test files → `tsconfig.spec.json`). `withTypescript` has no
   typed option for this. Fix: add `testFiles.project` sugar + a general

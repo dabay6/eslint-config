@@ -38,7 +38,7 @@ Relevant sibling rules mirrored by this work:
 
 ### The triggering case
 
-`F:\dabay6direct\tools\tasks\packages\core\src\core\task\task-meta.schema.ts`
+`<consumer>/packages/core/src/core/task/task-meta.schema.ts`
 exports **one** schema (`TaskMetaSchema`) but also exports `TaskSafety` and
 `TaskConfirm` — inferred types of **private** helper schemas
 (`TaskSafetySchema`, `TaskConfirmSchema`). Nothing flags this today: the private
@@ -49,9 +49,9 @@ type exports ride the `.schema.ts` exemption in `no-type-outside-type-file`.
 
 | Project | Zod version | Major |
 |---|---|---|
-| `hsp-dev-os/cli` | 4.4.3 | v4 |
+| `consumer A (CLI)` | 4.4.3 | v4 |
 | `tools/tasks` (core) | 4.4.3 | v4 |
-| `datastream/clients` | 4.4.3 (catalog) | v4 |
+| `consumer B` | 4.4.3 (catalog) | v4 |
 | `react/components` | 3.25.67 | v3 |
 | `studio/ui` | 3.23.8 | v3 |
 

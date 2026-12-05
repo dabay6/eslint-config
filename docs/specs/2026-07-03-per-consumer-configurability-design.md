@@ -14,7 +14,7 @@ the only escape hatch today is dropping to the factory form
 deviations — `id-length` exceptions, turning off the `no-unsafe-*` family,
 test-file exemptions, one-off rule-severity changes — get copy-pasted into each
 consumer's `eslint.config.mjs` instead of being first-class, discoverable options.
-hsp-dev-os adoption (#378 Project 2) hit all of these.
+The consumer project adoption (#378 Project 2) hit all of these.
 
 ## Mechanism (decided)
 
@@ -84,7 +84,7 @@ default set; `min` overrides). The exact merge semantics (concat vs replace for
 When `false`, turns the entire `@typescript-eslint/no-unsafe-*` family off in one
 flag: `no-unsafe-argument`, `no-unsafe-assignment`, `no-unsafe-call`,
 `no-unsafe-member-access`, `no-unsafe-return`. Tedious to express via a raw
-`overrides` map; hsp-dev-os needed exactly this.
+`overrides` map; the consumer project needed exactly this.
 
 ### `testFiles?: { globs?: string[]; off?: string[] }` (TS-level)
 
@@ -105,7 +105,7 @@ Each is a named export AND a JSDoc'd `configs` member, mirroring `biomeCompat`.
   of truth, mirroring how `biomeCompat` shares `BIOME_OWNED_STYLISTIC_RULES`).
 - **`relaxTests`** — a fixed bundle of common test-file exemptions, scoped to the
   default test globs. Exact rule list pinned in the implementation plan (candidates
-  from hsp-dev-os: the `no-unsafe-*` family, `id-length`, `@typescript-eslint`
+  from the consumer project: the `no-unsafe-*` family, `id-length`, `@typescript-eslint`
   strictness that is noisy in tests). This is the zero-config counterpart to
   `testFiles`.
 - (`biomeCompat` already shipped — the precedent this generalizes.)

@@ -9,7 +9,7 @@
 
 Phase 2 of the architectural-boundaries work. Adds a **third boundary factory**,
 `withWorkspace`, that enforces a one-way cross-package dependency graph across a
-monorepo's workspace packages (the datastream `withPackages` concern), plus an
+monorepo's workspace packages (the consumer monorepo `withPackages` concern), plus an
 opt-in companion rule forbidding deep subpath imports into a workspace package.
 Reuses the Phase-1 `boundariesBlock` generator and the `with<Concern>` naming family.
 
@@ -28,7 +28,7 @@ So `withWorkspace` keys each package off its **source directory** (a file-path
 glob). A cross-package import (`import … from '@scope/ui'`) is governed only once it
 **resolves** to a file inside the matched package directory; `withWorkspace`
 configures the resolver so that works regardless of package manager (see Resolver
-below). Datastream's `pattern: '@enterprise/ui'` config "works" only because pnpm's
+below). The consumer monorepo's `pattern: '@acme/ui'` config "works" only because pnpm's
 workspace symlinks make that specifier resolve into the package and boundaries then
 matches the resolved *path* — a pnpm-specific accident, not portable, which is why
 this design matches paths explicitly.
@@ -153,7 +153,7 @@ export default [
 ];
 ```
 
-Reproduces datastream's `withPackages` graph (with `test-utils` supplied once via
+Reproduces the consumer monorepo's `withPackages` graph (with `test-utils` supplied once via
 `crossCutting`), keyed by real package paths, and adds the public-name import rule.
 
 ## File structure
@@ -190,7 +190,7 @@ Reproduces datastream's `withPackages` graph (with `test-utils` supplied once vi
   from `src/index.ts`.
 - README **Architectural boundaries** section gains a `withWorkspace` subsection: the
   `PackageSpec`/options shapes, `packagesRoot`/per-package `path`, `crossCutting`,
-  `scope`+`publicApiImports`, the datastream example, the **resolver/tsconfig-paths
+  `scope`+`publicApiImports`, the consumer monorepo example, the **resolver/tsconfig-paths
   precondition**, and a note that it is path-based (not import-name-based).
 - `docs/migrations/2026-07-09-v4.2-workspace-boundaries.md`: replacing a hand-rolled
   `withPackages`/`boundaries` block with `withWorkspace`, incl. the resolver precondition.

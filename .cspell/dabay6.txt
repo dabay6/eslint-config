@@ -1,7 +1,5 @@
 antfu
 biomejs
-bricklog
-BrickLog
 codegraph
 commitlint
 currentcolor

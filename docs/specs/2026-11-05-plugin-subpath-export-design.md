@@ -48,7 +48,7 @@ The owner accepts that the rules keep living inside `@dabay6/eslint-config`.
   still clash; that is outside this work.
 - `import dabay6 from '@dabay6/eslint-config/plugin'` gives the plugin with its rules, and works
   alongside the presets.
-- The current consumers, yakshaver and bricklog, lint exactly as they do today after a version bump,
+- The current consumers, the owner's other projects, lint exactly as they do today after a version bump,
   with no changes to their configs. They are the owner's own repositories, outside this one, and a
   builder here cannot run them. The guarantee rests on the rules and presets staying the same objects
   with the same contents, checked by PLUG-2 and the existing tests. The owner confirms it when they
@@ -205,7 +205,7 @@ The owner accepts that the rules keep living inside `@dabay6/eslint-config`.
   the mistake that causes the redefine clash, so this only bites code that was already wrong. The
   alternative, keeping `configs` enumerable, keeps the root's shape exactly, at the cost of the
   endless-walk risk below. The owner chose non-enumerable, accepting this change. Whether
-  yakshaver or bricklog read `plugins.dabay6.configs` directly is an assumption, not checked from
+  the owner's other projects read `plugins.dabay6.configs` directly is an assumption, not checked from
   this repo: the session expects not, since nothing documented them doing so. The minor-version bump
   (DOC-3) carries any residue.
 - **The shared plugin refers to itself through getters.** Each preset block holds the plugin, whose

@@ -864,7 +864,7 @@ Expected: PASS (core + v4 gating).
 - [ ] **Step 5: Sanity-check the v4 set against a real schema (validation gate)**
 
 Point `withZod()` at a known v4 project to confirm the rules load and fire sensibly (no crashes, no absurd false positives):
-Run (adjust path): `npx eslint --no-config-lookup --plugin zod -c /dev/stdin F:/dabay6direct/tools/tasks/packages/core/src/core/task/task-meta.schema.ts <<'EOF'` … or simpler, add a temporary fixture. Minimum bar: `npm test` green and the plugin emits no loader errors.
+Run (adjust path): `npx eslint --no-config-lookup --plugin zod -c /dev/stdin <consumer>/packages/core/src/core/task/task-meta.schema.ts <<'EOF'` … or simpler, add a temporary fixture. Minimum bar: `npm test` green and the plugin emits no loader errors.
 Expected: rules evaluate without runtime errors. (Findings themselves are the consumer's to fix.)
 
 - [ ] **Step 6: Run the full suite + self-lint + build**

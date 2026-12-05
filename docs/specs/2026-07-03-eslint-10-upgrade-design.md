@@ -9,7 +9,7 @@
 ## Problem
 
 The package pins `eslint@9.39.4` (peer, exact) and its plugins to eslint-9-era
-versions. hsp-dev-os had already moved to `eslint@10.4.0` and had to **downgrade
+versions. The consumer project had already moved to `eslint@10.4.0` and had to **downgrade
 to 9.39.4** to adopt this package. To let consumers stay current, bring the
 package up to the latest ESLint (10.x) and bump the plugin set to their
 eslint-10-compatible releases.
@@ -32,7 +32,7 @@ and the implementation plan's DECISION block for exact versions.
 
 - **Widen path (preferred):** peer `eslint: ">=9.39.4 <11"`; every plugin pinned
   to a version whose own eslint peer admits both 9 and 10. Non-breaking →
-  **minor** release. clients/dabay6-tasks stay on eslint 9; hsp-dev-os uses 10; mixed
+  **minor** release. another consumer stays on eslint 9; the consumer project uses 10; mixed
   versions resolve.
 - **Hard-move fallback:** if any required plugin lacks a 9+10 release, set the
   peer to eslint 10 (`^10` or `>=10 <11`), bump all plugins to latest, and cut a
@@ -103,13 +103,13 @@ Re-run and fix, watching specifically:
 
 - Conventional commits drive release-please: `feat(deps): …` for the widen path
   (minor); a `feat!:`/`BREAKING CHANGE:` footer for the hard-move (major 2.0.0).
-- PR notes that the datastream catalog (clients/dabay6-tasks) upgrades eslint in
+- PR notes that the consumer monorepo catalog upgrades eslint in
   lockstep afterward; on the widen path the range lets mixed versions resolve in
   the meantime.
 
 ## Out of scope
 
-- Upgrading the consumer repos (clients/dabay6-tasks/hsp-dev-os) themselves.
+- Upgrading the consumer repos (the consumer projects) themselves.
 - Rule-behavior changes beyond what eslint 10 / the bumped plugins force.
 - The configurability work (#11) — independent.
 

@@ -300,10 +300,8 @@ files it edits, go into the project's word list:
 
 ```text edit path=.cspell/dabay6.txt
 <<<<<<< find
-BrickLog
 commitlint
 =======
-BrickLog
 codegraph
 commitlint
 currentcolor
