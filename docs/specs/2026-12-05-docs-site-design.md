@@ -2,7 +2,13 @@
 
 **Status:** draft.
 
-**Work item:** `2026-11-10-docs-site`. No issue. `2026-11-10-go-public-npm` waits on it.
+**Work item:** `2026-11-10-docs-site` in this repository. No issue. Related items:
+`2026-11-10-go-public-npm` (this repository; makes the repository and package public, and waits on
+this work), `2026-12-05-docs-site` in `dabay6/biome-config` (the Biome config's own docs), and the
+brand-assets item that makes the brand's illustrations.
+
+"The owner's call" marks a choice the repository's owner made; "the session's call" marks one made
+while writing this spec, which the owner reviews on approval.
 
 **Amends:** `docs/specs/2026-11-08-antfu-rules-and-rule-docs-design.md`, its "Rule docs" section:
 DOC-4, DOC-5 and DOC-9 (what the README holds moves to the site's guide) and DOC-6 and DOC-8 (where
@@ -81,9 +87,10 @@ is built and checked on every pull request but not deployed.
   base path is `/eslint-config/`.
 - **SITE-4** The home page says in a few lines what the package is, shows the minimal install and
   config, and links to the Guide's first page and to the Rules section.
-- **SITE-5** The home page and the section introductions have optional slots for the brand's hero and
-  spot illustrations (made under the brand-assets work item). With no illustration in place the pages
-  read correctly with text alone, and the site launches without them (the session's call). An
+- **SITE-5** The brand's illustrations are optional: the hero illustration goes in the home page's
+  `hero.image` (a default-theme field), and a spot illustration may sit at the top of a section's
+  first page as a plain image. With none in place the pages read correctly with text alone, and the
+  site launches without them (the session's call). An
   illustration, when added, is an SVG or an image no larger than 200 KB.
 - **SITE-6** The install steps describe installing from the public npm registry
   (`npm i -D @dabay6/eslint-config eslint`), since the site goes live with `go-public-npm`. The
@@ -98,29 +105,35 @@ is built and checked on every pull request but not deployed.
   architectural boundaries, then using Biome as the formatter, then reference (exports, appended
   blocks, using the rules without the presets, the config inspector, enforced stock rules, test-file
   exemptions). Nothing is cut in the move. A section may be reworded only to make it stand on its own
-  page.
+  page. Two pages have fixed paths because tests read them (CHECK-1):
+  `site/guide/test-file-exemptions.md` and `site/guide/config-inspector.md`.
 - **GUIDE-2** The test-file exemptions page carries what DOC-4 kept in the README: the test globs,
   the stock rules turned off there, the `.vue` note, and the list of rules that are off in test
-  files, each linked to its rule page. Replaces the README location in DOC-4; the rest of DOC-4
+  files, each linked to its rule page as `` [`<rule>`](/rules/<rule>) `` (RULES-4). Replaces the README location in DOC-4; the rest of DOC-4
   stands.
 - **GUIDE-3** The config inspector section of DOC-9 moves to a guide page unchanged in substance.
   Replaces the README location in DOC-9.
-- **GUIDE-4** The guide's Biome page links to the Biome config's own docs once they exist, and to its
-  repository until then.
+- **GUIDE-4** The guide's Biome page links to the Biome config's repository. Pointing it at that
+  config's docs site, once there is one, is part of the biome-config docs item, not this one.
 
 ### The rule pages
 
 - **RULES-1** Each `src/rules/<rule>.md` is published as the page `/eslint-config/rules/<rule>` with
-  its content unchanged. The rule docs stay where they are and stay the only copy: no rule doc is
+  its content unchanged, with one exception: a rule doc that sends the reader to a README section
+  this work moves (today only `prefer-relative-import.md`, "Where it applies") is changed to link to
+  the guide page instead, as a relative link from `src/rules/` that works on GitHub and that the site
+  resolves. The rule docs stay where they are and stay the only copy: no rule doc is
   copied into `site/` in git. If the build copies them, the copies are generated and ignored by git.
 - **RULES-2** The rule docs keep their DOC-2 format exactly: no front matter, line 1 stays
   `# dabay6/<rule>`. Anything the site needs per page (title, sidebar entry) comes from the file name
   and that title line.
 - **RULES-3** The links between rule docs stay relative `./<rule>.md` links, so they work when the
   file is read on GitHub, and work on the site as links to the rule's page.
-- **RULES-4** The Rules section's index page holds the rules table that DOC-5 kept in the README, with
+- **RULES-4** The Rules section's index page, `site/rules/index.md`, holds the rules table that DOC-5 kept in the README, with
   the same columns (rule, wired in, severity, what it enforces) and the same rules about
-  `meta.docs.description`. Each rule name links to its page on the site. Replaces the README location
+  `meta.docs.description`. Each rule name links to its page as `` [`<rule>`](/rules/<rule>) ``, a
+  site-root link that VitePress prefixes with the base path. The session's call: one link form for
+  every site page that names a rule, so the tests match one pattern. Replaces the README location
   in DOC-5; the rest of DOC-5 stands.
 - **RULES-5** The Rules sidebar is generated when the site builds, from the `src/rules/*.md` files
   (one entry per file, sorted by rule name), not kept as a hand-written list. DOC-1 already fails
@@ -133,7 +146,7 @@ is built and checked on every pull request but not deployed.
 - **LINK-1** Every rule's `meta.docs.url` is `https://dabay6.github.io/eslint-config/rules/<rule>`.
   Replaces DOC-6. It is still set in one place, in `src/rules/helpers/with-docs-url.ts` (DOC-7).
 - **LINK-2** The `@see` links in `src/types/rule-options.generated.ts` follow, by running
-  `npm run typegen`, not by hand.
+  `npm run build` then `npm run typegen` (typegen reads the built package), not by hand.
 
 ### The README
 
@@ -146,11 +159,15 @@ is built and checked on every pull request but not deployed.
 ### Checks
 
 - **CHECK-1** The checks `__tests__/rule-docs.test.ts` makes on the README today move with the
-  content to the site's pages: the rules-table checks (DOC-5, DOC-8, DOC-8a) read the Rules index
-  page (RULES-4), the test-file exemptions check (DOC-4) reads the guide page (GUIDE-2), and the
-  no-rule-notes and config-inspector check (DOC-3, DOC-9) reads the guide pages. No check is
-  dropped. The check that every rule has a doc and every doc names a rule (DOC-1) stays as it is.
+  content to the site's pages, matching the link form of RULES-4: the rules-table checks (DOC-5,
+  DOC-8, DOC-8a) read `site/rules/index.md`; the test-file exemptions check (DOC-4) reads
+  `site/guide/test-file-exemptions.md`; the config-inspector check (DOC-9) reads
+  `site/guide/config-inspector.md`; and the no-rule-notes check (DOC-3: no `### Rule notes` heading,
+  the README's old home for per-rule prose) reads every page under `site/guide/` and the README. No
+  check is dropped. The check that every rule has a doc and every doc names a rule (DOC-1) stays as it is.
 - **CHECK-2** `__tests__/rule-docs-url.test.ts` expects the LINK-1 URL. Replaces the URL in DOC-8.
+- **CHECK-2a** A test fails when the README has a `## Custom rules`, `### Test-file exemptions` or
+  `## Per-consumer configuration` heading again, so README-2 holds.
 - **CHECK-4** The site's build fails on a dead internal link, so a moved guide section or a renamed
   rule can't leave a broken link (VitePress does this by default; it is not turned off).
 - **CHECK-5** The site's own build output and cache are ignored by git and by ESLint (`eslint .`
@@ -171,13 +188,17 @@ is built and checked on every pull request but not deployed.
   output like the `publish` job, builds the site and publishes it to GitHub Pages. It is a job there,
   not a separate workflow triggered `on: release`, because release-please creates releases with the
   default `GITHUB_TOKEN`, and events made with that token don't start other workflows. The site can
-  also be deployed by manual dispatch, so a docs-only fix can reach it between releases. Every
-  deploy, by release or by dispatch, builds the site from the latest release tag, never from `main`. Deploying on release rather than on every push to `main` is
-  the session's call: the site then matches the published package.
+  also be deployed by manual dispatch, to redeploy the current release (the first deploy once
+  `go-public-npm` enables Pages, or after a failed deploy). Every deploy, by release or by dispatch,
+  builds the site from the latest release tag, never from `main`, so a docs-only change reaches the
+  site with the next release. Deploying on release rather than on every push to `main` is the
+  session's call: the site then matches the published package.
 - **CI-3** The deploy job alone has the `pages: write` and `id-token: write` permissions, and a
   concurrency group so two deploys never run at once.
-- **CI-4** The deploy runs only when the repository is public. While it is private the deploy job is
-  skipped, not failed, so releases before `go-public-npm` stay green.
+- **CI-4** The deploy job runs only when the repository is public, read from the workflow event's
+  `github.event.repository.private` being `false`. The guard applies to every trigger, release and
+  manual dispatch alike. While the repository is private the deploy job is skipped, not failed, so
+  releases before `go-public-npm` stay green.
 
 ## Alternatives considered
 
@@ -236,7 +257,7 @@ is built and checked on every pull request but not deployed.
 
 - How VitePress picks up the rule docs from `src/rules/` (its `srcDir` and `rewrites`, a
   generated copy at build time, or a small plugin), provided RULES-1 to RULES-3 hold.
-- How the guide is split into pages within GUIDE-1's grouping, the page names, and the wording of
+- How the guide is split into pages within GUIDE-1's grouping, the page names other than its two fixed paths, and the wording of
   section introductions.
 - The home page's wording and layout within SITE-4.
 - Whether the site's config is TypeScript or JavaScript.
