@@ -201,8 +201,8 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   rights and two-factor authentication on, then checks out that tag, runs `npm ci` and
   `npm run check:dist`, logs in to npmjs and runs `npm publish --dry-run`. The dry run must say it is
   publishing to `https://registry.npmjs.org/`, as `@dabay6/eslint-config` at the release's version
-  and with public access, and its file list must contain only `dist`, `package.json`, `README.md`,
-  `LICENSE` and `CHANGELOG.md`. If it names another registry, the owner removes the `@dabay6` line
+  and with public access, and its file list must contain only `dist/` and the files npm always
+  includes (`package.json`, `README.md`, `LICENSE`). If it names another registry, the owner removes the `@dabay6` line
   from their user `.npmrc` (and puts it back afterwards if other projects need it), then runs the
   dry run again. Then the owner runs `npm publish`, which builds through `prepack` (PKG-3a).
 - **LAUNCH-4** The repository is made public, straight after LAUNCH-3. Until then, the npm page's
