@@ -28,7 +28,7 @@ following the launch steps in this spec.
 
 Throughout, **the owner's decision** marks a choice the owner made in the brainstorm, and **the
 session's call** marks a choice the agent that wrote this spec made, which the owner can overturn
-when approving it. Several of the session's calls came from fresh reviews of the idea and of this
+when approving it. **The builder** is whoever plans and builds this work from the spec. Several of the session's calls came from fresh reviews of the idea and of this
 spec, kept on the work item's brainstorm record.
 
 ## Goals, non-goals and anti-goals
@@ -40,7 +40,8 @@ spec, kept on the work item's brainstorm record.
 - The package is MIT licensed, and both the repository and the npm page say so.
 - Every release after the first publishes from CI through npm trusted publishing (OIDC), with
   provenance and no stored npm token.
-- Someone who clones the public repository can run `npm ci` and the checks without any credentials.
+- Someone who clones the public repository can run `npm ci` and the `package.json` scripts CI runs
+  (build, typecheck, lint, test) without any credentials.
 - Before this branch merges, nothing in the repository, its history, its specs or its pull requests
   exposes a secret or names a private project.
 
@@ -105,20 +106,25 @@ spec, kept on the work item's brainstorm record.
   automatically, but only for a public repository, so the first CI publish comes after the flip
   (LAUNCH-4). The job doesn't need to pass `--provenance` itself.
 - **REL-4** The `publish` job runs only when the repository variable `NPM_PUBLISH` is `true`, in
-  addition to its existing `release_created` condition. While the variable is unset or anything
+  addition to its existing `release_created` condition. It is an Actions variable, set in the
+  repository's Settings under Secrets and variables, Actions, Variables, and the workflow reads it
+  as `vars.NPM_PUBLISH`. While the variable is unset or anything
   else, the job is skipped, not failed. (The session's call: the first release has to be published
   by hand, because npm can't set up a trusted publisher for a package that doesn't exist yet, and
   this keeps CI from failing that release. The variable also stays as an off switch for publishing.)
 
 ### Docs
 
-- **DOC-1** No tracked file names a project or organization that the owner marks as private in
-  SCAN-2's list, unless the owner chose to keep that hit. The known cases are
+- **DOC-1** No tracked file outside the dated documents (`docs/specs/`, `docs/plans/`,
+  `docs/research/`, which are never rewritten) names a project or organization that the owner marks
+  as private in SCAN-2's list, unless the owner chose to keep that hit. The known cases are
   `site/guide/stock-rules.md` (`hsp-dev-os`), `site/guide/workspace.md` (`datastream`),
   `.github/copilot-instructions.md`, `.gitignore` and `CHANGELOG.md`. Each sentence that named one
-  says what it means without the name. A block a tool generates (such as the marked, do-not-edit
-  blocks in `.gitignore`) is changed at the tool's own configuration, not by hand, or kept if the
-  owner says so. Released `CHANGELOG.md` entries are kept unless the owner says otherwise.
+  says what it means without the name. The marked, do-not-edit blocks in `.gitignore` are written by
+  a tool configured outside this repository. If the owner wants a name gone from them, the owner
+  changes it there, and otherwise they are kept. Released `CHANGELOG.md` entries are kept unless the
+  owner says otherwise. Hits in the dated documents are listed by SCAN-2 like any other, and whether
+  they may be changed despite the non-goal is the owner's decision.
 - **DOC-2** The ESLint 9 note in `site/guide/index.md` no longer tells readers to pin
   `@dabay6/eslint-config@^1`, because no 1.x is on npm. It says only that ESLint 9 isn't supported.
 - **DOC-3** The README and site install instructions stay a plain `npm i -D @dabay6/eslint-config
@@ -148,15 +154,20 @@ request or a history rewrite. (The session's call.)
 - **SCAN-2** The owner gives a list of private names (projects and organizations). The history (file
   contents and commit messages), every tracked file, and the titles, bodies and comments of the
   repository's pull requests and issues are searched for them. Each hit is listed for the owner, who
-  decides for each whether it stays or is removed.
+  decides for each whether it stays or is removed. A hit in a tracked file is removed by a commit on
+  this branch (DOC-1). A hit in pull request or issue text is removed by the owner editing it on
+  GitHub. A hit only in history (old file contents or commit messages) can be removed only by
+  rewriting history, which is the owner's decision, as in SCAN-1.
 - **SCAN-2a** Every tracked file that was copied from another project, rather than written for this
   one, and that carries its own license is listed. For each one, the owner chooses whether its
   upstream license is committed beside it or the file stops being tracked, so the root MIT `LICENSE`
   doesn't claim to cover it. (Nothing under `.claude/` is tracked today, because the agent skills
   are listed in `.git/info/exclude`, so this list may well be empty.)
 - **SCAN-3** The results of SCAN-1, SCAN-2 and SCAN-2a are written up for the owner outside the
-  repository: in the work item's local report folder, never committed and never in a pull request,
-  since the write-up repeats the private names. This branch's pull request does not merge
+  tracked tree: under `yak-reports/2026-11-10-go-public-npm/` in the git common directory (the
+  folder `git rev-parse --git-common-dir` prints, `.git/` in the main checkout). Git never tracks
+  files there. The write-up is never committed and never put in a pull request, since it repeats the
+  private names. This branch's pull request does not merge
   (LAUNCH-2) until the owner has read the write-up, every real secret is revoked, every hit the
   owner chose to remove is gone, and every SCAN-2a file has its license or is no longer tracked.
 
@@ -177,7 +188,8 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   `npm config get @dabay6:registry`. It must print `undefined` or `https://registry.npmjs.org/`.
   If it prints `https://npm.pkg.github.com`, the owner removes that line from their user `.npmrc`
   first. Then they log in to npmjs and run `npm publish`, which builds through `prepack` (PKG-3a).
-- **LAUNCH-4** The repository is made public. The owner turns on GitHub Pages (source: GitHub
+- **LAUNCH-4** The repository is made public, straight after LAUNCH-3. Until then, the npm page's
+  homepage, bugs and repository links don't open for strangers, and that short window is accepted. The owner turns on GitHub Pages (source: GitHub
   Actions) and runs the `pages` workflow by hand for the first deploy.
 - **LAUNCH-5** When the next release pull request is open and ready to merge (release-please opens
   one after the next `feat` or `fix` commit reaches `main`), the owner adds a trusted publisher for
@@ -188,7 +200,8 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   published in that time. If it expires, the owner adds it again.
 - **LAUNCH-6** That release publishes through CI with provenance, and its npm page shows the
   provenance badge. The owner then sets the package's publishing access on npmjs to require
-  two-factor authentication and disallow tokens.
+  two-factor authentication and disallow tokens. That setting blocks token publishing only, and
+  trusted publishing keeps working.
 - **LAUNCH-7** The builder finds out whether GitHub Packages supports `npm deprecate`, and writes the
   answer into the checklist. If it does, the owner deprecates the `@dabay6/eslint-config` versions
   there with a message pointing to npmjs. If it doesn't, this step says so and is skipped. Nothing on GitHub Packages is deleted (the owner's decision).
@@ -234,8 +247,10 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   LAUNCH-7 where GitHub Packages allows it. Moving those projects over is a non-goal here.
 - **Something private goes public with the history.** Making the repository public exposes every
   commit, author email, spec, plan, pull request and Actions log, including commits merged in from
-  another project (see `ci.yml`'s commitlint comment). The owner knows of nothing sensitive. Handled
-  by SCAN-1 to SCAN-3 before this branch merges.
+  another project (see `ci.yml`'s commitlint comment). The owner knows of nothing sensitive. Files,
+  history, commit messages, pull requests and issues are handled by SCAN-1 to SCAN-3 before this
+  branch merges. Author emails and Actions logs aren't scanned, and that is accepted (the session's
+  call). The emails are the committers' own, and GitHub masks secrets in Actions logs.
 - **The npm CLI on the runner is too old for trusted publishing.** Handled by REL-2.
 
 ## Left to the builder
