@@ -122,8 +122,11 @@ is built and checked on every pull request but not deployed.
   the same columns (rule, wired in, severity, what it enforces) and the same rules about
   `meta.docs.description`. Each rule name links to its page on the site. Replaces the README location
   in DOC-5; the rest of DOC-5 stands.
-- **RULES-5** The Rules sidebar lists every registered rule, in the same order as the index table,
-  and no page that isn't a rule.
+- **RULES-5** The Rules sidebar is generated when the site builds, from the `src/rules/*.md` files
+  (one entry per file, sorted by rule name), not kept as a hand-written list. DOC-1 already fails
+  when a registered rule has no doc or a doc names no rule, so the sidebar can't miss a rule or list
+  anything else. Generating it rather than testing a written list is the session's call: a root
+  test can't import the VitePress config without VitePress, which SITE-2 keeps out of the root.
 
 ### The rule doc links
 
@@ -148,23 +151,31 @@ is built and checked on every pull request but not deployed.
   no-rule-notes and config-inspector check (DOC-3, DOC-9) reads the guide pages. No check is
   dropped. The check that every rule has a doc and every doc names a rule (DOC-1) stays as it is.
 - **CHECK-2** `__tests__/rule-docs-url.test.ts` expects the LINK-1 URL. Replaces the URL in DOC-8.
-- **CHECK-3** A test fails when the Rules sidebar (RULES-5) misses a registered rule or lists
-  anything else.
 - **CHECK-4** The site's build fails on a dead internal link, so a moved guide section or a renamed
   rule can't leave a broken link (VitePress does this by default; it is not turned off).
-- **CHECK-5** The site's own build output and cache are ignored by git, by ESLint and by Biome. The
-  site's source files (its config and pages) are checked by the repository's existing lint and spell
-  checks, or explicitly excluded from them with the reason written next to the exclusion.
+- **CHECK-5** The site's own build output and cache are ignored by git and by ESLint (`eslint .`
+  lints the whole tree apart from its ignores in `eslint.config.mjs`). The whole `site/` folder is
+  added to the ignores in `eslint.config.mjs`, with the reason written next to it: the repository's
+  preset is type-aware against the root `tsconfig.json`, which doesn't include `site/`, and its
+  `import-x/no-unresolved` would fail on `vitepress`, which the lint job doesn't install (SITE-2).
+  The site's build (CI-1) is what checks its config. Biome checks only `src/**` (`biome.json`) and cspell runs
+  only on commit messages (`commitlint.config.mjs`), so neither needs a change.
 
 ### Build and deploy
 
 - **CI-1** A new job in `.github/workflows/ci.yml` installs the site's dependencies and builds the
-  site on every pull request and push to `main`. It does not need the GitHub Packages token.
-- **CI-2** A deploy workflow builds the site and publishes it to GitHub Pages when release-please
-  creates a release, and on manual dispatch. Deploying on release rather than on every push to `main`
-  is the session's call: the site then matches the published package.
-- **CI-3** The deploy workflow has the `pages: write` and `id-token: write` permissions only on its
-  deploy job, and a concurrency group so two deploys never run at once.
+  site on every pull request and push to `main`. It does not need the GitHub Packages token. It is
+  added to the `needs` of the aggregate `ci` job, so a failed site build (including CHECK-4) blocks
+  a merge.
+- **CI-2** A job in `.github/workflows/release.yml`, gated on release-please's `release_created`
+  output like the `publish` job, builds the site and publishes it to GitHub Pages. It is a job there,
+  not a separate workflow triggered `on: release`, because release-please creates releases with the
+  default `GITHUB_TOKEN`, and events made with that token don't start other workflows. The site can
+  also be deployed by manual dispatch, so a docs-only fix can reach it between releases. Every
+  deploy, by release or by dispatch, builds the site from the latest release tag, never from `main`. Deploying on release rather than on every push to `main` is
+  the session's call: the site then matches the published package.
+- **CI-3** The deploy job alone has the `pages: write` and `id-token: write` permissions, and a
+  concurrency group so two deploys never run at once.
 - **CI-4** The deploy runs only when the repository is public. While it is private the deploy job is
   skipped, not failed, so releases before `go-public-npm` stay green.
 
@@ -199,6 +210,11 @@ is built and checked on every pull request but not deployed.
   either, so nothing gets worse for them. For the owner, rule links in an editor stop opening the
   GitHub file until the site is live. Handled by having `go-public-npm` follow this work, as already
   planned. The owner may hold the release until then.
+- **The README pointing at a site that isn't live yet.** README-1 and SITE-6 cut the README down and
+  switch its install line to public npm when this work merges, while the package still publishes to
+  GitHub Packages and the site isn't deployed until `go-public-npm`. While the repository is private,
+  its only readers are the owner and the owner's own projects, which already install it, so the gap
+  costs nothing outside. Handled the same way as the rule links: `go-public-npm` follows this work.
 - **GitHub Pages on a private repository.** It isn't available on every plan. Handled by CI-4: no
   deploy runs until the repository is public, and the first deploy follows from `go-public-npm`
   enabling Pages and making the repository public.
@@ -207,12 +223,12 @@ is built and checked on every pull request but not deployed.
   old README's sections against the new pages.
 - **Rule doc cross-links breaking on one of the two places they are read.** Handled by RULES-3 (the
   links stay as they are on GitHub, and the site resolves them) and CHECK-4.
-- **The rules sidebar falling out of step with the rules.** Handled by RULES-5 and CHECK-3.
+- **The rules sidebar falling out of step with the rules.** Handled by RULES-5: the sidebar is generated from the rule docs, which DOC-1 keeps in step with the rules.
 - **Site tooling breaking the package's CI or leaking into the package.** Handled by SITE-2 (own
   folder and `package.json`, nothing in `dist/`), CI-1 (its own job) and CHECK-5.
-- **Lint and spell checks on the site's files.** The repository runs a strict ESLint preset, Biome
-  and cspell over the whole tree. Handled by CHECK-5: build output is ignored, and the site's source
-  either passes or is excluded with a reason.
+- **ESLint on the site's files.** `eslint .` runs the repository's strict preset over the whole
+  tree. Handled by CHECK-5: the `site/` folder is ignored by ESLint, with the reason, and the
+  site's own build checks its config.
 - **Brand illustrations not ready.** Handled by SITE-5: optional slots, text-only fallback.
 - **Two deploys at once.** Handled by CI-3's concurrency group.
 
@@ -220,13 +236,10 @@ is built and checked on every pull request but not deployed.
 
 - How VitePress picks up the rule docs from `src/rules/` (its `srcDir` and `rewrites`, a
   generated copy at build time, or a small plugin), provided RULES-1 to RULES-3 hold.
-- How the Rules sidebar is produced (generated from the rules at build time, or a committed list that
-  CHECK-3 tests).
 - How the guide is split into pages within GUIDE-1's grouping, the page names, and the wording of
   section introductions.
 - The home page's wording and layout within SITE-4.
-- Whether the site's config is TypeScript or JavaScript, and whether it is linted or excluded under
-  CHECK-5.
-- The deploy workflow's file name, and whether it is a job in `release.yml` triggered by
-  `release_created` or its own workflow triggered by the release.
+- Whether the site's config is TypeScript or JavaScript.
+- How manual dispatch is offered (a `workflow_dispatch` trigger on `release.yml`, or a small
+  workflow of its own that calls the same build and deploy steps).
 - The site's colors and logo, within the brand's palette where it exists.
