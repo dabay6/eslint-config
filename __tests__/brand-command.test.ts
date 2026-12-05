@@ -9,6 +9,6 @@ describe('the brand command', () => {
   test('passes its check when every built file matches its master', () => {
     const output = execFileSync(process.execPath, [COMMAND, '--check'], { encoding: 'utf8' });
 
-    expect(output).toBe('check:brand: all 14 built files match their masters and recipes\n');
+    expect(output).toBe('check:brand: all 20 built files match their masters and recipes\n');
   });
 });

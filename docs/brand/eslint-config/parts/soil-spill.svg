@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <path data-role="ground" d="M 0 0 H 1280 V 1280 H 0 Z" fill="#F3ECDD"/>
+  <path d="M 700 1200 C 730 1150 790 1128 850 1138 C 930 1152 1010 1178 1040 1200 Z" fill="#1F2421"/>
+  <path d="M 1060 1194 A 12 8 0 1 0 1084 1194 A 12 8 0 1 0 1060 1194 Z" fill="#1F2421"/>
+  <path d="M 1104 1196 A 8 5 0 1 0 1120 1196 A 8 5 0 1 0 1104 1196 Z" fill="#1F2421"/>
+</svg>

@@ -27,6 +27,9 @@ import { RECIPES } from './brand/recipes.mjs';
 /** docs/brand, where the masters live and the build writes. */
 const BRAND = fileURLToPath(new URL('../docs/brand/', import.meta.url));
 
+/** The family's own built folder, for the images both packages share (IMG-8a, IMG-13). */
+const FAMILY_FOLDER = 'family/illustrations';
+
 /** Whether this run only checks. */
 const CHECK = process.argv.includes('--check');
 
@@ -91,14 +94,17 @@ const readFolder = async (folder) => {
 };
 
 /**
- * Reads every file in the built folders of every listed package.
+ * Reads every file in the built folders of every listed package, and in the family's.
  *
  * @returns {Promise<Map<string, string>>} Each file's text, by its path under docs/brand.
  */
 const readBuilt = async () => {
-  const folders = PACKAGES.flatMap((brandPackage) => {
-    return builtFoldersOf(brandPackage);
-  });
+  const folders = [
+    ...PACKAGES.flatMap((brandPackage) => {
+      return builtFoldersOf(brandPackage);
+    }),
+    FAMILY_FOLDER,
+  ];
 
   return new Map((await Promise.all(folders.map(readFolder))).flat());
 };
