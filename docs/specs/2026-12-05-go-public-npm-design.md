@@ -36,7 +36,7 @@ following the launch steps in this spec.
 - Every release after the first publishes from CI through npm trusted publishing (OIDC), with
   provenance and no stored npm token.
 - Someone who clones the public repository can run `npm ci` and the checks without any credentials.
-- Before the repository is public, nothing in it, its history, its specs or its pull requests
+- Before this branch merges, nothing in the repository, its history, its specs or its pull requests
   exposes a secret or names a private project.
 
 **Non-goals:**
@@ -91,8 +91,9 @@ following the launch steps in this spec.
 - **REL-2** The `publish` job runs `npm publish` with an npm CLI of version 11.5.1 or later, which
   trusted publishing needs. Node 22's bundled npm is 10.x, so the job upgrades npm or uses a Node
   version whose bundled npm is new enough.
-- **REL-3** The `publish` job publishes with provenance (`--provenance`, or
-  `publishConfig.provenance: true`).
+- **REL-3** Releases published by CI carry npm provenance. Trusted publishing generates it
+  automatically, but only for a public repository, so the first CI publish comes after the flip
+  (LAUNCH-4). The job doesn't need to pass `--provenance` itself.
 - **REL-4** The `publish` job runs only when the repository variable `NPM_PUBLISH` is `true`, in
   addition to its existing `release_created` condition. While the variable is unset or anything
   else, the job is skipped, not failed. (The session's call: the first release has to be published
@@ -101,9 +102,10 @@ following the launch steps in this spec.
 
 ### Docs
 
-- **DOC-1** `site/guide/stock-rules.md` and `site/guide/workspace.md` no longer name the owner's
-  private projects (`hsp-dev-os`, `datastream`). Each sentence says what it means without them. No
-  other file a stranger reads (`README.md`, `site/`, `src/rules/*.md`) names a private project.
+- **DOC-1** No file a stranger reads (`README.md`, `site/`, `src/rules/*.md`) names a project or
+  organization that the owner marks as private in SCAN-2's list. Each sentence that did says what it
+  means without the name. `site/guide/stock-rules.md` (`hsp-dev-os`) and `site/guide/workspace.md`
+  (`datastream`) are the known cases.
 - **DOC-2** The ESLint 9 note in `site/guide/index.md` no longer tells readers to pin
   `@dabay6/eslint-config@^1`, because no 1.x is on npm. It says only that ESLint 9 isn't supported.
 - **DOC-3** The README and site install instructions stay a plain `npm i -D @dabay6/eslint-config
@@ -117,17 +119,23 @@ following the launch steps in this spec.
   (The owner chose a fresh release. Minor rather than major is the session's call: nothing changes
   for code that uses the package, and the registry move is covered by LAUNCH-7.)
 
-### Pre-flip scan
+### Pre-merge scan
 
-- **SCAN-1** Before the repository is made public, the full git history of every branch is scanned
-  for secrets with gitleaks, and every finding is either shown to be a false positive or dealt with
-  before the flip.
-- **SCAN-2** Before the repository is made public, the history (file contents and commit messages),
-  the specs, plans and research under `docs/`, and the titles and bodies of the repository's pull
-  requests are searched for the names of the owner's private projects and private organizations.
-  Each hit is listed for the owner, who decides whether it stays.
-- **SCAN-3** The results of SCAN-1 and SCAN-2 are written up for the owner, and the flip (LAUNCH-4)
-  does not happen until the owner has read them.
+The scans run before this branch merges, not just before the visibility flip, because merging
+leads straight to a public npm publish (LAUNCH-3), and anything found after that needs another pull
+request or a history rewrite. (The session's call, from the zoom-out review.)
+
+- **SCAN-1** The full git history of every branch is scanned for secrets with gitleaks, and every
+  finding is either shown to be a false positive or dealt with.
+- **SCAN-2** The owner gives a list of names that are private (projects and organizations). The
+  history (file contents and commit messages), every tracked file (including `docs/`, `.github/`
+  and `.claude/`), and the titles and bodies of the repository's pull requests are searched for
+  them. Each hit is listed for the owner, who decides whether it stays. The same pass lists every
+  committed file that came from a third party with its own license (for example vendored agent
+  skills under `.claude/skills/`), so the root MIT `LICENSE` isn't read as covering them.
+- **SCAN-3** The results of SCAN-1 and SCAN-2 are written up for the owner, and this branch's pull
+  request does not merge (LAUNCH-2) until the owner has read them and every hit they chose to remove
+  is gone.
 
 ### Launch
 
@@ -137,13 +145,13 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 
 - **LAUNCH-1** biome-config is published on npmjs. Only then are PKG-5 and the CI checks on this
   branch's pull request able to pass.
-- **LAUNCH-2** This branch's pull request is green and merged. release-please then opens a release
-  pull request for the next minor version (VER-1).
+- **LAUNCH-2** Once SCAN-3 is done, this branch's pull request is green and merged.
+  release-please then opens a release pull request for the next minor version (VER-1).
 - **LAUNCH-3** The release pull request is merged with `NPM_PUBLISH` unset, so CI creates the tag and
   GitHub release and skips the publish (REL-4). The owner then checks out that tag, runs `npm ci` and
   `npm run build` there, confirms with `npm config get @dabay6:registry` that nothing in their own
   user `.npmrc` maps `@dabay6` to GitHub Packages, logs in to npmjs, and runs `npm publish`.
-- **LAUNCH-4** Once SCAN-3 is done, the repository is made public. The owner turns on GitHub Pages
+- **LAUNCH-4** The repository is made public. The owner turns on GitHub Pages
   (source: GitHub Actions) and runs the `pages` workflow by hand for the first deploy.
 - **LAUNCH-5** The owner adds a trusted publisher for `@dabay6/eslint-config` on npmjs: repository
   `dabay6/eslint-config`, workflow `release.yml`. The owner then sets the package to disallow token
@@ -198,7 +206,7 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - **Something private goes public with the history.** Making the repository public exposes every
   commit, author email, spec, plan, pull request and Actions log, including commits merged in from
   another project (see `ci.yml`'s commitlint comment). The owner knows of nothing sensitive. Handled
-  by SCAN-1 to SCAN-3 before the flip.
+  by SCAN-1 to SCAN-3 before this branch merges.
 - **The npm CLI on the runner is too old for trusted publishing.** Handled by REL-2.
 
 ## Left to the builder
