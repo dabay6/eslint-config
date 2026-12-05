@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <path data-role="ground" d="M 0 0 H 1280 V 1280 H 0 Z" fill="#F3ECDD"/>
+  <path d="M 362 766 A 20 12 0 1 0 402 766 A 20 12 0 1 0 362 766 Z" fill="#B5603C" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 420 772 A 20 12 0 1 0 460 772 A 20 12 0 1 0 420 772 Z" fill="#F3ECDD" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 478 774 A 20 12 0 1 0 518 774 A 20 12 0 1 0 478 774 Z" fill="#B5603C" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 536 768 A 20 12 0 1 0 576 768 A 20 12 0 1 0 536 768 Z" fill="#F3ECDD" transform="translate(640 640) scale(1.2) translate(-500 -525) rotate(-28 556 768)"/>
+  <path d="M 590 700 A 20 12 0 1 0 630 700 A 20 12 0 1 0 590 700 Z" fill="#B5603C" transform="translate(640 640) scale(1.2) translate(-500 -525) rotate(32 610 700)"/>
+</svg>

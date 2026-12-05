@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <path data-role="ground" d="M 0 0 H 1280 V 1280 H 0 Z" fill="#F3ECDD"/>
+  <path d="M 330 450 C 336 414 372 394 410 398 C 440 400 452 418 478 414 C 510 408 524 396 556 400 C 600 406 620 436 610 466 C 600 494 566 496 540 490 C 512 484 494 500 462 498 C 430 496 420 480 392 484 C 356 488 324 478 330 450 Z" fill="#FFFFFF" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 590 520 C 610 502 650 504 676 516 C 698 528 700 552 680 560 C 656 570 632 556 610 560 C 588 564 574 538 590 520 Z" fill="#FFFFFF" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 300 560 C 316 546 344 548 362 558 C 380 568 378 590 358 594 C 336 598 322 588 306 590 C 292 586 290 570 300 560 Z" fill="#FFFFFF" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 452 498 C 456 516 454 528 448 536 C 442 528 442 516 452 498 Z" fill="#FFFFFF" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+  <path d="M 646 562 C 650 580 648 592 642 600 C 636 592 636 580 646 562 Z" fill="#FFFFFF" transform="translate(640 640) scale(1.2) translate(-500 -525)"/>
+</svg>

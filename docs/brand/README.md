@@ -45,11 +45,13 @@ recolors each part that used a changed color (a recolored part is approved again
 | `<package>/logo/<mark>-mark-light.svg`, `-dark.svg` | The logo for light and dark grounds | `npm run brand` |
 | `<package>/logo/<mark>-mark-mono-black.svg`, `-mono-white.svg`, `-mono-currentcolor.svg` | The one-color mark (`currentColor` works only when the SVG is inlined in a page) | `npm run brand` |
 | `<package>/icons/favicon.svg` | The favicon: the dark logo on Charcoal | `npm run brand` |
-| `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`, `stray-branch.svg`, `wire-wrapped.svg`, `soil-spill.svg`; `biome-config/parts/tweezers.svg`, `mister.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
+| `parts/bench.svg`; `eslint-config/parts/shears.svg`, `wire.svg`, `cutters.svg`, `stray-branch.svg`, `wire-wrapped.svg`, `soil-spill.svg`; `biome-config/parts/tweezers.svg`, `mister.svg`, `weed.svg`, `pebbles-tilted.svg`, `fog.svg` | The approved parts the illustrations are composed from: `parts/` for both packages, a package's own `parts/` for one | drawn by hand as SVG by an AI coding assistant, with the owner's direction and approval |
 | `eslint-config/illustrations/hero.svg`, `social-preview.svg` | The hero and the social preview, composed from the light logo and the parts | `npm run brand`, from `scripts/brand/recipes.mjs` |
 | `eslint-config/social-preview.png` | The social preview as GitHub needs it, 1280 × 640 | rendered with Edge from the SVG |
 | `eslint-config/illustrations/spot-rule.svg`, `spot-autofix.svg`, `spot-presets.svg`, `spot-clean.svg`, `spot-error.svg` | eslint-config's spots: a rule catches a stray branch, autofix wires the trunk, three presets, all clean, and a tipped pot | `npm run brand`, from `scripts/brand/recipes.mjs` |
 | `family/illustrations/spot-together.svg` | The shared spot, the bonsai beside the terrarium, which biome-config copies | `npm run brand`, from `scripts/brand/recipes.mjs` |
+| `biome-config/illustrations/hero.svg`, `social-preview.svg`, `spot-rule.svg`, `spot-format.svg`, `spot-presets.svg`, `spot-clean.svg`, `spot-error.svg` | biome-config's hero, social preview and spots: the mister misting the open jar, the tweezers lifting a weed and setting a pebble, three jars, all clean, and fogged glass with the lid lifted to air it | `npm run brand`, from `scripts/brand/recipes.mjs` |
+| `biome-config/social-preview.png` | biome-config's social preview as GitHub needs it, 1280 × 640 | rendered with Edge from the SVG |
 | `NOTICE.md` | The art's notice | |
 
 The roles: the bonsai's `foot`, `pot`, `rim`, `soil`, `trunk`, `branch`, `moss` and `pine`; the terrarium's
@@ -142,7 +144,7 @@ Every recipe follows its image type's family layout, so the two packages' images
 
 | Image | Frame | Layout |
 |---|---|---|
-| Hero | 1280 × 640 | The bench, centered at x 560, its top at y 388. The subject stands on it, centered at about x 550, about 350 px tall (55% of the frame). The tool works at the subject's right edge, rotated, its grips outside the subject |
+| Hero | 1280 × 640 | The bench, centered at x 560, its top at y 388. The subject stands on it, centered at about x 550, about 350 px tall (55% of the frame). The tool works at the subject's right edge, rotated, its grips outside the subject. A tool that works from above, as the mister mists an open jar, takes the space over the subject, so the bench and subject are drawn smaller (the bench's legs at the bottom edge, the subject about 315 px tall) to fit it; an open jar's lid rests beside it at the jar's own size |
 | Social preview | 1280 × 640 | The subject on the left, from x 68, about 430 px tall (68% of the frame), centered on the frame's height. The package's name at x 560, its baseline at y 340, 56 px, in Charcoal |
 | Spot | 640 × 640 | One subject, centered at x 320, about 450 px tall (70% of the frame), its base at y 600; standing on the bench instead, about 390 px tall with the bench's legs at the bottom edge. A tool sits beside it at about a fifth of its height, its grips clear of the frame's edges, and a piece of the scene drawn on the logo (a stray branch, the wrapped wire) uses the logo's own transform. Several subjects stand side by side, scaled to fit, on one baseline between y 560 and 585 |
 

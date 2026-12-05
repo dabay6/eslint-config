@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <path data-role="ground" d="M 0 0 H 1280 V 1280 H 0 Z" fill="#F3ECDD"/>
+  <path d="M 438 612 C 434 586 436 562 444 540" stroke="#7A9A5B" stroke-width="7" stroke-linecap="round" fill="none" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+  <path d="M 437 584 C 420 576 408 562 406 546 C 422 550 434 564 437 584 Z" fill="#7A9A5B" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+  <path d="M 440 566 C 456 556 470 540 472 524 C 456 530 444 546 440 566 Z" fill="#7A9A5B" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+  <path d="M 438 612 C 432 622 426 630 418 634" stroke="#1F2421" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+  <path d="M 438 612 C 440 624 438 634 432 642" stroke="#1F2421" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+  <path d="M 438 612 C 446 620 454 626 462 628" stroke="#1F2421" stroke-width="3" stroke-linecap="round" fill="none" transform="translate(640 640) scale(1.2) translate(-500 -525) translate(438 612) scale(1.6) translate(-438 -612)"/>
+</svg>
