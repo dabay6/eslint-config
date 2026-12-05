@@ -1,5 +1,5 @@
 # Make eslint-config public and publish it to npm
-<!-- cspell:words Remel -->
+<!-- cspell:words Remel yakshaver -->
 
 **Status:** draft.
 
@@ -51,8 +51,8 @@ spec, kept on the work item's brainstorm record.
 - Making biome-config public. That is its own work, and this spec only depends on its result.
 - Moving the owner's other projects off their `@dabay6` GitHub Packages `.npmrc` line. They live in
   other repositories (the session's call).
-- Rewriting dated specs that mention GitHub Packages or `UNLICENSED`. Dated specs are never
-  rewritten after approval.
+- Rewriting dated specs that mention GitHub Packages or `UNLICENSED`. Dated documents change only
+  to remove private names (DOC-1).
 - Changing what the configs or rules do.
 
 **Anti-goals,** failures even if it technically works:
@@ -120,17 +120,19 @@ spec, kept on the work item's brainstorm record.
 
 ### Docs
 
-- **DOC-1** No tracked file outside the dated documents (`docs/specs/`, `docs/plans/`,
-  `docs/research/`, which are never rewritten) names a project or organization that the owner marks
-  as private in SCAN-2's list, unless the owner chose to keep that hit. The known cases are
+- **DOC-1** No tracked file names a private project or organization: any of the owner's projects
+  other than eslint-config and biome-config (the owner's decision). Public third-party projects,
+  such as ESLint plugins or antfu's packages, aren't private (the session's call). This covers the
+  dated documents under `docs/specs/`, `docs/plans/` and `docs/research/` too. The owner allowed them
+  to be edited for this, since most were written outside yakshaver's never-rewritten rule. An edit
+  there removes or replaces the name and changes nothing else. The known cases are
   `site/guide/stock-rules.md` (`hsp-dev-os`), `site/guide/workspace.md` (`datastream`),
-  `.github/copilot-instructions.md`, `.gitignore` and `CHANGELOG.md` (which names "HSP" and the
-  old `hsp/` rule prefix). Each sentence that named one
-  says what it means without the name. The marked, do-not-edit blocks in `.gitignore` are written by
-  a tool configured outside this repository. If the owner wants a name gone from them, the owner
-  changes it there, and otherwise they are kept. Released `CHANGELOG.md` entries are kept unless the
-  owner says otherwise. Hits in the dated documents are listed by SCAN-2 like any other, and whether
-  they may be changed despite the non-goal is the owner's decision.
+  `.github/copilot-instructions.md`, `.gitignore`, `CHANGELOG.md` (which names "HSP" and the old
+  `hsp/` rule prefix) and many dated documents. Each sentence that named one says what it means
+  without the name. The marked, do-not-edit blocks in `.gitignore` are written by a tool configured
+  outside this repository, so the owner changes the name there and the block is regenerated.
+  Released `CHANGELOG.md` entries are edited the same way, keeping their links. Hits SCAN-2 reports
+  that the owner chooses to keep are the only exception.
 - **DOC-2** The ESLint 9 note in `site/guide/index.md` no longer tells readers to pin
   `@dabay6/eslint-config@^1`, because no 1.x is on npm. It says only that ESLint 9 isn't supported.
 - **DOC-3** The README and site install instructions stay a plain `npm i -D @dabay6/eslint-config
@@ -163,7 +165,8 @@ request or a history rewrite. (The session's call.)
   stay visible until GitHub Support purges them. So the choice put to the owner is a rewrite plus a
   GitHub Support request, or publishing a fresh repository without the old history (see
   Alternatives).
-- **SCAN-2** The owner gives a list of private names (projects and organizations). The history of the
+- **SCAN-2** The owner gives a list of private names: their projects and organizations other than
+  eslint-config and biome-config. The history of the
   same mirror (file contents and commit messages), every tracked file, and the titles, bodies and comments of the
   repository's pull requests and issues are searched for them. Each hit is listed for the owner, who
   decides for each whether it stays or is removed. A hit in a tracked file is removed by a commit on
