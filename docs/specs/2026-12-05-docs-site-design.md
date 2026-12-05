@@ -84,7 +84,8 @@ is built and checked on every pull request but not deployed.
   jobs don't install it. The folder name is the session's call. `docs/` stays the home of internal
   specs, plans and research and is not part of the site. Nothing the site builds goes into `dist/`.
 - **SITE-3** The top nav has **Guide** and **Rules**. Each section has its own sidebar. The site's
-  base path is `/eslint-config/`.
+  base path is `/eslint-config/`, and VitePress's `cleanUrls` is on, so page URLs have no `.html`
+  (`/rules/<rule>`, as LINK-1 needs); GitHub Pages serves `<page>.html` for such a URL.
 - **SITE-4** The home page says in a few lines what the package is, shows the minimal install and
   config, and links to the Guide's first page and to the Rules section.
 - **SITE-5** The brand's illustrations are optional: the hero illustration goes in the home page's
@@ -105,7 +106,9 @@ is built and checked on every pull request but not deployed.
   then the opt-in presets (Zod, JSX, HTML), then configuration (each per-consumer option), then
   architectural boundaries, then using Biome as the formatter, then reference (exports, appended
   blocks, using the rules without the presets, the config inspector, enforced stock rules, test-file
-  exemptions). Nothing is cut in the move, with one exception: the GitHub Packages install steps
+  exemptions). The pull request's description lists each README heading and the page it moved to,
+  and each in-page anchor link and its new target, as the checklist the reviewer works through.
+  Nothing is cut in the move, with one exception: the GitHub Packages install steps
   (`.npmrc`, token) are replaced by SITE-6's public install, since the site and the trimmed README go
   live with `go-public-npm` (the session's call, following the owner's). A section may be reworded only to make it stand on its own
   page. Three pages have fixed paths because tests or rule docs point at them:
@@ -132,7 +135,8 @@ is built and checked on every pull request but not deployed.
   copied into `site/` in git.
 - **RULES-1a** VitePress's source folder is `site/`, never the repository root, so `docs/` and the
   README are never published. The rule docs reach it by a copy step that runs before each build and
-  dev server: it copies each `src/rules/<rule>.md` to `site/rules/<rule>.md`. The copies are listed
+  dev server: it first removes every `site/rules/*.md` except `index.md`, so a renamed or removed
+  rule leaves no stale page, then copies each `src/rules/<rule>.md` to `site/rules/<rule>.md`. The copies are listed
   in the root `.gitignore` (`site/rules/*.md` with `!site/rules/index.md`). The rule docs' sibling
   links (`./<rule>.md`) then resolve on the site as they do on GitHub. Choosing a copy over VitePress
   `rewrites` or a plugin is the session's call: it is the least configuration and the easiest to
@@ -185,8 +189,10 @@ is built and checked on every pull request but not deployed.
   `## Per-consumer configuration` heading again, so README-2 holds.
 - **CHECK-2b** A test fails when `site/guide/import-paths.md` is missing, since a rule doc links to
   its page by absolute URL (RULES-1), which CHECK-4 doesn't check.
-- **CHECK-4** The site's build fails on a dead internal link, so a moved guide section or a renamed
-  rule can't leave a broken link (VitePress does this by default; it is not turned off).
+- **CHECK-4** The site's build fails on a link to a page that doesn't exist, so a moved guide page or
+  a renamed rule can't leave a broken link (VitePress does this by default; it is not turned off). It
+  does not check `#anchors` within a page: the README's in-page anchor links that become links between
+  guide pages are checked by the GUIDE-1 checklist instead.
 - **CHECK-5** The site's own build output and cache (`site/.vitepress/dist` and
   `site/.vitepress/cache`) are listed in the root `.gitignore` and ignored by ESLint (`eslint .`
   lints the whole tree apart from its ignores in `eslint.config.mjs`). The whole `site/` folder is
@@ -208,9 +214,11 @@ is built and checked on every pull request but not deployed.
   session's call to apply it to the whole site. A push to `main` made by merging a pull request starts
   workflows normally, unlike events made with the default `GITHUB_TOKEN`.
 - **CI-3** The deploy workflow sets `permissions` itself: `contents: read`, `pages: write` and
-  `id-token: write`, and nothing else. It has a concurrency group so two deploys never run at once,
-  the later one replacing the earlier.
-- **CI-4** The deploy runs only when the repository is public, read from the event payload's
+  `id-token: write`, and nothing else. It has a concurrency group with
+  `cancel-in-progress: false`, so two deploys never run at once and a deploy in progress is never cut
+  off.
+- **CI-4** The deploy runs only from `main` (`github.ref == 'refs/heads/main'`, so a dispatch on
+  another branch publishes nothing) and only when the repository is public, read from the event payload's
   `github.event.repository.private` being `false` (the builder confirms the field is present in both
   the push and the dispatch payloads). The guard applies to both triggers. While the repository is
   private the deploy is skipped, not failed, so pushes before `go-public-npm` stay green.
@@ -280,8 +288,10 @@ is built and checked on every pull request but not deployed.
 
 - How the copy step of RULES-1a is written (a script run before `vitepress build` and
   `vitepress dev`, or a VitePress build hook).
-- How the guide is split into pages within GUIDE-1's grouping, the page names other than its two fixed paths, and the wording of
+- How the guide is split into pages within GUIDE-1's grouping, the page names other than its three fixed paths, and the wording of
   section introductions.
 - The home page's wording and layout within SITE-4.
 - Whether the site's config is TypeScript or JavaScript.
+- Commit types: a change only to `site/` is committed as `docs:`, so it doesn't cut a package
+  release (`release-please-config.json` has no path exclusions).
 - The site's colors and logo, within the palette of `2026-11-05-brand-assets` where it exists.
