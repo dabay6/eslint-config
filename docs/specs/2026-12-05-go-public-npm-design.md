@@ -26,6 +26,11 @@ This work does everything eslint-config needs to go public. **Merging this branc
 (the owner's decision): after the merge, the release that follows is the first version on npm,
 following the launch steps in this spec.
 
+Throughout, **the owner's decision** marks a choice the owner made in the brainstorm, and **the
+session's call** marks a choice the agent that wrote this spec made, which the owner can overturn
+when approving it. Several of the session's calls came from fresh reviews of the idea and of this
+spec, kept on the work item's brainstorm record.
+
 ## Goals, non-goals and anti-goals
 
 **Goals:**
@@ -65,7 +70,7 @@ following the launch steps in this spec.
   "Remel Pugh", is at the repository root.
 - **PKG-2** `package.json` `publishConfig` is `{ "access": "public" }`. The `registry` key is
   removed, so publishing goes to npmjs and a scoped package publishes as public. (The session's
-  call, from the idea review: removing `publishConfig` entirely would make the first publish of a
+  call: removing `publishConfig` entirely would make the first publish of a
   scoped package restricted.)
 - **PKG-3** `package.json` has `homepage` set to `https://dabay6.github.io/eslint-config/` and
   `bugs` set to `https://github.com/dabay6/eslint-config/issues`, so the npm page links to the docs
@@ -77,7 +82,9 @@ following the launch steps in this spec.
   that is its only line, the file is removed.
 - **PKG-5** `package-lock.json` resolves `@dabay6/biome-config` from `https://registry.npmjs.org`,
   at a version published there, and no entry in it resolves from `npm.pkg.github.com`. This can
-  only be done once biome-config is on npm (see LAUNCH-1).
+  only be done once biome-config is on npm (see LAUNCH-1). `package.json` keeps pinning
+  `@dabay6/biome-config` to an exact version, and that version is changed to the one published on
+  npm if it isn't `1.1.0`.
 
 ### CI
 
@@ -105,10 +112,13 @@ following the launch steps in this spec.
 
 ### Docs
 
-- **DOC-1** No file a stranger reads (`README.md`, `site/`, `src/rules/*.md`) names a project or
-  organization that the owner marks as private in SCAN-2's list. Each sentence that did says what it
-  means without the name. `site/guide/stock-rules.md` (`hsp-dev-os`) and `site/guide/workspace.md`
-  (`datastream`) are the known cases.
+- **DOC-1** No tracked file names a project or organization that the owner marks as private in
+  SCAN-2's list, unless the owner chose to keep that hit. The known cases are
+  `site/guide/stock-rules.md` (`hsp-dev-os`), `site/guide/workspace.md` (`datastream`),
+  `.github/copilot-instructions.md`, `.gitignore` and `CHANGELOG.md`. Each sentence that named one
+  says what it means without the name. A block a tool generates (such as the marked, do-not-edit
+  blocks in `.gitignore`) is changed at the tool's own configuration, not by hand, or kept if the
+  owner says so. Released `CHANGELOG.md` entries are kept unless the owner says otherwise.
 - **DOC-2** The ESLint 9 note in `site/guide/index.md` no longer tells readers to pin
   `@dabay6/eslint-config@^1`, because no 1.x is on npm. It says only that ESLint 9 isn't supported.
 - **DOC-3** The README and site install instructions stay a plain `npm i -D @dabay6/eslint-config
@@ -117,7 +127,10 @@ following the launch steps in this spec.
 ### Release version
 
 - **VER-1** The branch carries at least one commit whose Conventional Commit type makes
-  release-please cut a new minor version after 9.4.0 (for example `feat: publish to npm`). That
+  release-please cut a new minor version after 9.4.0 (for example `feat: publish to npm`). The pull
+  request is merged with a merge commit, as this repository's pull requests are, so that commit
+  reaches `main` as written. If it is squash-merged instead, the pull request title carries the type.
+  That
   release is the first version on npm. No version already on GitHub Packages is published to npm.
   (The owner chose a fresh release. Minor rather than major is the session's call: nothing changes
   for code that uses the package, and the registry move is covered by LAUNCH-7.)
@@ -126,22 +139,26 @@ following the launch steps in this spec.
 
 The scans run before this branch merges, not just before the visibility flip, because merging
 leads straight to a public npm publish (LAUNCH-3), and anything found after that needs another pull
-request or a history rewrite. (The session's call, from the zoom-out review.)
+request or a history rewrite. (The session's call.)
 
-- **SCAN-1** The full git history of every branch is scanned for secrets with gitleaks, and every
-  finding is either shown to be a false positive or dealt with.
-- **SCAN-2** The owner gives a list of names that are private (projects and organizations). The
-  history (file contents and commit messages), every tracked file (including `docs/`, `.github/`
-  and `.claude/`), and the titles, bodies and comments of the repository's pull requests and issues are searched for
-  them. Each hit is listed for the owner, who decides whether it stays. The same pass lists every
-  committed file that came from a third party with its own license. (Nothing under `.claude/` is
-  tracked today, because the agent skills are in `.git/info/exclude`, so this is expected to come
-  up empty.)
-  For each one, the owner chooses: its upstream license is committed beside it, or it stops being
-  tracked. That way the root MIT `LICENSE` doesn't claim to cover it.
-- **SCAN-3** The results of SCAN-1 and SCAN-2 are written up for the owner, and this branch's pull
-  request does not merge (LAUNCH-2) until the owner has read them, every hit they chose to remove is
-  gone, and every third-party file has its license or is no longer tracked.
+- **SCAN-1** The full git history of every branch is scanned for secrets with gitleaks. Each finding
+  is either shown to be a false positive or treated as a real secret. A real secret is revoked or
+  rotated at its source before the merge, whatever else happens. Whether the history is also
+  rewritten to remove it is the owner's decision, made when the finding comes up.
+- **SCAN-2** The owner gives a list of private names (projects and organizations). The history (file
+  contents and commit messages), every tracked file, and the titles, bodies and comments of the
+  repository's pull requests and issues are searched for them. Each hit is listed for the owner, who
+  decides for each whether it stays or is removed.
+- **SCAN-2a** Every tracked file that was copied from another project, rather than written for this
+  one, and that carries its own license is listed. For each one, the owner chooses whether its
+  upstream license is committed beside it or the file stops being tracked, so the root MIT `LICENSE`
+  doesn't claim to cover it. (Nothing under `.claude/` is tracked today, because the agent skills
+  are listed in `.git/info/exclude`, so this list may well be empty.)
+- **SCAN-3** The results of SCAN-1, SCAN-2 and SCAN-2a are written up for the owner outside the
+  repository: in the work item's local report folder, never committed and never in a pull request,
+  since the write-up repeats the private names. This branch's pull request does not merge
+  (LAUNCH-2) until the owner has read the write-up, every real secret is revoked, every hit the
+  owner chose to remove is gone, and every SCAN-2a file has its license or is no longer tracked.
 
 ### Launch
 
@@ -153,22 +170,28 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   branch's pull request able to pass.
 - **LAUNCH-2** Once SCAN-3 is done, this branch's pull request is green and merged.
   release-please then opens a release pull request for the next minor version (VER-1).
-- **LAUNCH-3** The release pull request is merged with `NPM_PUBLISH` unset, so CI creates the tag and
-  GitHub release and skips the publish (REL-4). The owner then checks out that tag, runs `npm ci` and
-  `npm run build` there, confirms with `npm config get @dabay6:registry` that nothing in their own
-  user `.npmrc` maps `@dabay6` to GitHub Packages, logs in to npmjs, and runs `npm publish`.
-- **LAUNCH-4** The repository is made public. The owner turns on GitHub Pages
-  (source: GitHub Actions) and runs the `pages` workflow by hand for the first deploy.
-- **LAUNCH-5** The owner adds a trusted publisher for `@dabay6/eslint-config` on npmjs: repository
-  `dabay6/eslint-config`, workflow `release.yml`. The owner then sets the package to disallow token
-  publishing and sets the repository variable `NPM_PUBLISH` to `true`. The next release has to
-  publish successfully within two days of adding the trusted publisher, or npm expires that
-  configuration and it has to be added again.
-- **LAUNCH-6** The next release publishes through CI with provenance, and its npm page shows the
-  provenance badge.
-- **LAUNCH-7** If GitHub Packages supports deprecating npm package versions, the owner deprecates the
-  `@dabay6/eslint-config` versions there with a message pointing to npmjs. If it doesn't, this step
-  is skipped. Nothing on GitHub Packages is deleted (the owner's decision).
+- **LAUNCH-3** The release pull request is merged with `NPM_PUBLISH` unset, so CI creates the tag
+  (named `eslint-config-v<version>`, as the existing tags are) and the GitHub release, and skips the
+  publish (REL-4). The owner, who is a member of the `dabay6` organization on npmjs with publish
+  rights and two-factor authentication on, then checks out that tag, runs `npm ci`, and runs
+  `npm config get @dabay6:registry`. It must print `undefined` or `https://registry.npmjs.org/`.
+  If it prints `https://npm.pkg.github.com`, the owner removes that line from their user `.npmrc`
+  first. Then they log in to npmjs and run `npm publish`, which builds through `prepack` (PKG-3a).
+- **LAUNCH-4** The repository is made public. The owner turns on GitHub Pages (source: GitHub
+  Actions) and runs the `pages` workflow by hand for the first deploy.
+- **LAUNCH-5** When the next release pull request is open and ready to merge (release-please opens
+  one after the next `feat` or `fix` commit reaches `main`), the owner adds a trusted publisher for
+  `@dabay6/eslint-config` on npmjs (the package's Settings, trusted publisher: GitHub Actions,
+  repository `dabay6/eslint-config`, workflow `release.yml`). The owner sets the repository variable
+  `NPM_PUBLISH` to `true`, then merges that release pull request. This happens within two days of
+  adding the trusted publisher, because npm expires a new trusted-publisher configuration that hasn't
+  published in that time. If it expires, the owner adds it again.
+- **LAUNCH-6** That release publishes through CI with provenance, and its npm page shows the
+  provenance badge. The owner then sets the package's publishing access on npmjs to require
+  two-factor authentication and disallow tokens.
+- **LAUNCH-7** The builder finds out whether GitHub Packages supports `npm deprecate`, and writes the
+  answer into the checklist. If it does, the owner deprecates the `@dabay6/eslint-config` versions
+  there with a message pointing to npmjs. If it doesn't, this step says so and is skipped. Nothing on GitHub Packages is deleted (the owner's decision).
 
 ## Alternatives considered
 
@@ -179,7 +202,7 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - **First publish from CI with a temporary npm token secret.** It would have kept CI as the only
   publisher. Rejected by the owner: setting up a secret only to replace it straight away is
   pointless.
-- **Hand-publish the current version (9.1.0 or 9.4.0) from `main`.** Rejected: that number already
+- **Hand-publish the current version (9.4.0) from `main`.** Rejected: that number already
   names a different tarball on GitHub Packages (licensed `UNLICENSED`, without the newer commits), so
   one version would mean two things.
 - **Let CI's publish step fail on the first release instead of adding `NPM_PUBLISH`.** Rejected: a
@@ -196,15 +219,15 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   go green. Handled by LAUNCH-1. The two launches are ordered, and this pull request waits.
 - **The hand publish goes to the wrong registry or ships a stale build.** A user-level `.npmrc` that
   maps `@dabay6` would send it to GitHub Packages. With no `prepack` script, an old local `dist`
-  would ship. Handled by LAUNCH-3: the publish is from a clean checkout of the release tag, after
-  `npm ci` and `npm run build`, with the scope mapping checked first. The first version has no
+  would ship. Handled by LAUNCH-3 and PKG-3a: the publish is from a checkout of the release tag, the
+  scope mapping is checked first, and `prepack` builds before packing. The first version has no
   provenance. That is accepted, because every later release has it (REL-3).
 - **A release pull request merges before the trusted publisher exists.** With `NPM_PUBLISH` unset,
   the publish job is skipped (REL-4), so nothing fails. That version just isn't on npm until the owner
   publishes it by hand the same way.
 - **The trusted-publisher configuration expires.** npm expires a new configuration that hasn't
-  published within two days. Handled by LAUNCH-5's note: add it when a release is ready to merge, or
-  add it again.
+  published within two days. Handled by LAUNCH-5: it is added only when a release pull request is
+  ready to merge, and added again if it expires.
 - **Existing projects silently stop getting updates.** Any project with
   `@dabay6:registry=https://npm.pkg.github.com` keeps resolving from GitHub Packages and never sees
   the npm releases. Every active dabay6 TypeScript project uses this package (owner). Handled by
@@ -220,7 +243,7 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - How REL-2 gets npm 11.5.1 or later (upgrading npm in the job, or another Node version).
 - Where the launch checklist lives and how it's worded, as long as it has the steps and order of
   LAUNCH-1 to LAUNCH-7.
-- How the gitleaks scan runs (installed tool, container or action) and how SCAN-2's list of private
-  names is made. The list itself comes from the owner.
+- How the gitleaks scan runs (installed tool, container or action) and how the SCAN-2 search is
+  done. The list of private names comes from the owner.
 - The exact rewording of the DOC-1 and DOC-2 sentences.
 - Whether the `release.yml` comments are rewritten or removed.
