@@ -1342,122 +1342,122 @@ export interface RuleOptions {
   'curly'?: Linter.RuleEntry<Curly>
   /**
    * Type-parameter names must be descriptive PascalCase (conventionally `T`-prefixed, e.g. `TData`, `TContext`), not bare single letters
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/descriptive-generic-name.md
+   * @see https://dabay6.github.io/eslint-config/rules/descriptive-generic-name
    */
   'dabay6/descriptive-generic-name'?: Linter.RuleEntry<Dabay6DescriptiveGenericName>
   /**
    * Ambient `.d.ts` files must live in a `typings/` directory
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/dts-in-typings.md
+   * @see https://dabay6.github.io/eslint-config/rules/dts-in-typings
    */
   'dabay6/dts-in-typings'?: Linter.RuleEntry<[]>
   /**
    * A `*.hook.ts` filename must not start with the redundant `use` prefix, and exported hooks must be `use`-prefixed
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/hook-naming.md
+   * @see https://dabay6.github.io/eslint-config/rules/hook-naming
    */
   'dabay6/hook-naming'?: Linter.RuleEntry<[]>
   /**
    * The return type of a `useX` hook must be a named type, not an inline object literal
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/named-hook-return-type.md
+   * @see https://dabay6.github.io/eslint-config/rules/named-hook-return-type
    */
   'dabay6/named-hook-return-type'?: Linter.RuleEntry<[]>
   /**
    * Do not pass `children` as a JSX prop; nest children between the tags instead
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-children-prop.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-children-prop
    */
   'dabay6/no-children-prop'?: Linter.RuleEntry<[]>
   /**
    * Disallow importing from a local `dist` folder (`./dist`, `../dist/x`); import the source instead
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-import-dist.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-import-dist
    */
   'dabay6/no-import-dist'?: Linter.RuleEntry<[]>
   /**
    * Do not import a package by a path through `node_modules`; import it by its package name
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-import-node-modules-by-path.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-import-node-modules-by-path
    */
   'dabay6/no-import-node-modules-by-path'?: Linter.RuleEntry<[]>
   /**
    * An exported type inferred from a Zod schema (`z.infer<typeof xSchema>`) must come from an exported schema
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-inferred-type-from-private-schema.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-inferred-type-from-private-schema
    */
   'dabay6/no-inferred-type-from-private-schema'?: Linter.RuleEntry<[]>
   /**
    * No inline object type literals in casts, generic arguments, type annotations, or nested inside a type or interface body
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-inline-object-type.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-inline-object-type
    */
   'dabay6/no-inline-object-type'?: Linter.RuleEntry<[]>
   /**
    * No ternary whose branches are JSX; use a `renderX` function with `if` guards
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-jsx-ternary.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-jsx-ternary
    */
   'dabay6/no-jsx-ternary'?: Linter.RuleEntry<[]>
   /**
    * Forbid namespace imports (`import * as X`), except type-only `import type * as X`
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-namespace.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-namespace
    */
   'dabay6/no-namespace'?: Linter.RuleEntry<[]>
   /**
    * Disallow static `../` parent-relative imports; use a configured path alias instead
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-relative-parent-import.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-relative-parent-import
    */
   'dabay6/no-relative-parent-import'?: Linter.RuleEntry<[]>
   /**
    * A Zod `…Schema` const must live in its own `*.schema.ts` file
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-schema-outside-schema-file.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-schema-outside-schema-file
    */
   'dabay6/no-schema-outside-schema-file'?: Linter.RuleEntry<[]>
   /**
    * Any top-level named type or interface must live in a `*.type.ts` file
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-type-outside-type-file.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-type-outside-type-file
    */
   'dabay6/no-type-outside-type-file'?: Linter.RuleEntry<[]>
   /**
    * Type and interface names must not end with the redundant `Type` suffix
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-type-suffix-in-name.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-type-suffix-in-name
    */
   'dabay6/no-type-suffix-in-name'?: Linter.RuleEntry<Dabay6NoTypeSuffixInName>
   /**
    * No leading comment on an inline union or intersection member; use a named type or a trailing comment
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/no-union-member-comment.md
+   * @see https://dabay6.github.io/eslint-config/rules/no-union-member-comment
    */
   'dabay6/no-union-member-comment'?: Linter.RuleEntry<[]>
   /**
    * A `*.type.ts` file exports at most one type; non-exported helper types are unlimited
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/one-type-per-type-file.md
+   * @see https://dabay6.github.io/eslint-config/rules/one-type-per-type-file
    */
   'dabay6/one-type-per-type-file'?: Linter.RuleEntry<[]>
   /**
    * An alias, `baseUrl`-relative or root-relative import whose target sits at or below the directory of the importing file must be written as a relative `./` import
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/prefer-relative-import.md
+   * @see https://dabay6.github.io/eslint-config/rules/prefer-relative-import
    */
   'dabay6/prefer-relative-import'?: Linter.RuleEntry<Dabay6PreferRelativeImport>
   /**
    * In a `*.props.ts` file, exported type and interface names must end in `Props`
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/props-name-suffix.md
+   * @see https://dabay6.github.io/eslint-config/rules/props-name-suffix
    */
   'dabay6/props-name-suffix'?: Linter.RuleEntry<[]>
   /**
    * Non-exported functions and methods, non-exported types, interfaces and `…Schema` consts, and plain top-level consts and variables must have a JSDoc block comment
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/require-jsdoc-internal.md
+   * @see https://dabay6.github.io/eslint-config/rules/require-jsdoc-internal
    */
   'dabay6/require-jsdoc-internal'?: Linter.RuleEntry<[]>
   /**
    * Exported functions, public class methods, exported types and interfaces, and exported `…Schema` consts must have a JSDoc block comment
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/require-jsdoc-public.md
+   * @see https://dabay6.github.io/eslint-config/rules/require-jsdoc-public
    */
   'dabay6/require-jsdoc-public'?: Linter.RuleEntry<[]>
   /**
    * A `*.schema.ts` file must live under a `schemas/` folder (any depth)
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/schema-file-in-schemas-folder.md
+   * @see https://dabay6.github.io/eslint-config/rules/schema-file-in-schemas-folder
    */
   'dabay6/schema-file-in-schemas-folder'?: Linter.RuleEntry<[]>
   /**
    * A `*.schema.ts` file declares at most one `…Schema`
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/schema-one-per-file.md
+   * @see https://dabay6.github.io/eslint-config/rules/schema-one-per-file
    */
   'dabay6/schema-one-per-file'?: Linter.RuleEntry<[]>
   /**
    * A `*.type.ts` file must live under a `types/` folder (any depth)
-   * @see https://github.com/dabay6/eslint-config/blob/main/src/rules/type-file-in-types-folder.md
+   * @see https://dabay6.github.io/eslint-config/rules/type-file-in-types-folder
    */
   'dabay6/type-file-in-types-folder'?: Linter.RuleEntry<[]>
   /**

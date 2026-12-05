@@ -88,7 +88,7 @@ set them only when wiring the rule by hand.
 
 `withBase` wires the rule in its `dabay6/import-paths` block, which the `importPaths` option scopes to
 `**/src/**` by default. Test files are checked like any other file inside that scope, and not at all
-outside it. See the README, "`importPaths`: scope the import-shape rules".
+outside it. See [`importPaths`: scope the import-shape rules](https://dabay6.github.io/eslint-config/guide/import-paths).
 
 ## History
 

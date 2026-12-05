@@ -46,6 +46,7 @@
     "check:dist": "node scripts/check-dist.mjs",
     "typegen": "node scripts/typegen.mjs",
     "check:typegen": "node scripts/typegen.mjs --check",
+    "spell": "cspell --no-progress",
     "brand": "node scripts/brand.mjs",
     "check:brand": "node scripts/brand.mjs --check",
     "test": "vitest run --passWithNoTests",

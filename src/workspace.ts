@@ -124,8 +124,8 @@ const publicApiImportsBlock = (scope: string) => {
  * Enforce a one-way cross-package dependency graph for a monorepo, wrapping
  * eslint-plugin-boundaries. Packages are matched by their source directory
  * (`${packagesRoot}/${name}/**`, or a per-package `path`); a cross-package import
- * is governed once it resolves into the matched package (see the README resolver
- * note). Spread after a preset:
+ * is governed once it resolves into the matched package (see the resolver note at
+ * https://dabay6.github.io/eslint-config/guide/workspace). Spread after a preset:
  *
  *   export default [...withReact({ tsconfigRootDir: import.meta.dirname }),
  *                   ...withWorkspace({ rootDir: import.meta.dirname, scope: '@ent', graph: {…} })];

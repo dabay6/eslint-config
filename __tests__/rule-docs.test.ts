@@ -24,6 +24,12 @@ const NO_ALIAS_ROOT = fileURLToPath(new URL('./fixtures/alias-ts-nopaths', impor
 /** The README, read once. */
 const README = fs.readFileSync(path.join(PKG_ROOT, 'README.md'), 'utf8');
 
+/** The documentation site's guide pages (GUIDE-1). */
+const GUIDE_DIR = path.join(PKG_ROOT, 'site', 'guide');
+
+/** The site's Rules index, which holds the rules table (RULES-4), read once. */
+const RULES_INDEX = fs.readFileSync(path.join(PKG_ROOT, 'site', 'rules', 'index.md'), 'utf8');
+
 /** Every registered rule name, sorted. */
 const RULE_NAMES = Object.keys(dabay6Plugin.rules).sort();
 
@@ -167,14 +173,14 @@ const docFact = (doc: string, label: string): string => {
 };
 
 /**
- * The README "Custom rules" row for a rule, split into its cells.
+ * The Rules index's table row for a rule, split into its cells.
  *
  * @param rule - The rule's name
  * @returns The rule, wired-in, severity and description cells, or undefined when there is no row
  */
-const readmeRow = (rule: string): string[] | undefined => {
-  const line = README.split('\n').find((row) => {
-    return row.startsWith(`| [\`${rule}\`](src/rules/${rule}.md) |`);
+const indexRow = (rule: string): string[] | undefined => {
+  const line = RULES_INDEX.split('\n').find((row) => {
+    return row.startsWith(`| [\`${rule}\`](/rules/${rule}) |`);
   });
 
   return line?.slice(2, -2).split(' | ');
@@ -183,7 +189,7 @@ const readmeRow = (rule: string): string[] | undefined => {
 /**
  * The preset names in a Presets cell, without the bracketed text after them.
  *
- * @param cell - A README "Wired in" cell or a doc's Presets item
+ * @param cell - A rules-table "Wired in" cell or a doc's Presets item
  * @returns The preset names, in order
  */
 const presetList = (cell: string): string[] => {
@@ -203,6 +209,16 @@ const presetList = (cell: string): string[] => {
  */
 const readDoc = (rule: string): string => {
   return fs.readFileSync(path.join(RULES_DIR, `${rule}.md`), 'utf8');
+};
+
+/**
+ * Reads a guide page.
+ *
+ * @param page - The page's file name, without `.md`
+ * @returns The page's Markdown
+ */
+const readGuide = (page: string): string => {
+  return fs.readFileSync(path.join(GUIDE_DIR, `${page}.md`), 'utf8');
 };
 
 describe('rule docs', () => {
@@ -231,10 +247,10 @@ describe('rule docs', () => {
     expect(['off', 'on']).toContain(docFact(doc, 'Test files'));
   });
 
-  test.each(RULE_NAMES)('%s: the README row matches the doc and the rule (DOC-5, DOC-8, DOC-8a)', (rule) => {
+  test.each(RULE_NAMES)('%s: the rules index row matches the doc and the rule (DOC-5, DOC-8a, CHECK-1)', (rule) => {
     const doc = readDoc(rule);
     const description = (dabay6Plugin.rules[rule] as Rule.RuleModule).meta?.docs?.description ?? '';
-    const row = readmeRow(rule);
+    const row = indexRow(rule);
 
     expect(row).toHaveLength(4);
     expect(row?.[1]).toBe(docFact(doc, 'Presets'));
@@ -252,9 +268,9 @@ describe('rule docs', () => {
     expect(docFact(doc, 'Test files')).toBe(facts.testFiles);
   });
 
-  test('the README lists exactly the rules that are off in test files (DOC-4)', async () => {
-    const section = README.split('### Test-file exemptions')[1]?.split('\n### ')[0] ?? '';
-    const listed = [...(section.split('\n\n')[1] ?? '').matchAll(/\[`([a-z-]+)`\]\(src\/rules\/\1\.md\)/g)]
+  test('the exemptions page lists exactly the rules that are off in test files (DOC-4, CHECK-1)', async () => {
+    const page = readGuide('test-file-exemptions');
+    const listed = [...(page.split('\n\n')[1] ?? '').matchAll(/\[`([a-z-]+)`\]\(\/rules\/\1\)/g)]
       .map((match) => {
         return match[1];
       })
@@ -270,8 +286,32 @@ describe('rule docs', () => {
     expect(listed).toEqual(off);
   });
 
-  test('the README keeps no long-form rule notes, and shows the config inspector (DOC-3, DOC-9)', () => {
-    expect(README).not.toContain('### Rule notes');
-    expect(README).toContain('npx @eslint/config-inspector');
+  test('no guide page or README keeps long-form rule notes (DOC-3, CHECK-1)', () => {
+    const pages = fs
+      .readdirSync(GUIDE_DIR)
+      .filter((file) => {
+        return file.endsWith('.md');
+      })
+      .map((file) => {
+        return readGuide(file.slice(0, -'.md'.length));
+      });
+
+    for (const text of [README, ...pages]) {
+      expect(text).not.toContain('### Rule notes');
+    }
+  });
+
+  test('the config inspector page shows the command (DOC-9, CHECK-1)', () => {
+    expect(readGuide('config-inspector')).toContain('npx @eslint/config-inspector');
+  });
+
+  test('the README has none of the sections that moved to the site (README-2, CHECK-2a)', () => {
+    expect(README).not.toContain('\n## Custom rules\n');
+    expect(README).not.toContain('\n### Test-file exemptions\n');
+    expect(README).not.toContain('\n## Per-consumer configuration\n');
+  });
+
+  test('the importPaths guide page that a rule doc links to exists (CHECK-2b)', () => {
+    expect(fs.existsSync(path.join(GUIDE_DIR, 'import-paths.md'))).toBe(true);
   });
 });

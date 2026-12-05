@@ -1,0 +1,14 @@
+{
+  "name": "@dabay6/eslint-config-site",
+  "private": true,
+  "description": "The documentation site for @dabay6/eslint-config.",
+  "type": "module",
+  "scripts": {
+    "docs:build": "node scripts/copy-rule-docs.mjs && vitepress build",
+    "docs:dev": "node scripts/copy-rule-docs.mjs && vitepress dev",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  }
+}

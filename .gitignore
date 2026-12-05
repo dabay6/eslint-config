@@ -1,6 +1,11 @@
 node_modules
 dist
 *.log
+# The documentation site's build output and cache, and the rule pages its build copies from src/rules.
+site/.vitepress/cache
+site/.vitepress/dist
+site/rules/*.md
+!site/rules/index.md
 # Each Stitch run's prompt, response and images, and the promotion log (docs/brand/README.md).
 .stitch/out/
 # >>> hsp-dev-os managed block — do not edit; managed by hsp-dev-os apply

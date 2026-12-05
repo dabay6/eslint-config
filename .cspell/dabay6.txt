@@ -20,8 +20,10 @@ linejoin
 lockfile
 matrixed
 myscope
+neighbour
 Neue
 noEmit
+nopaths
 npmjs
 npmrc
 oxlintrc
@@ -39,6 +41,7 @@ tseslint
 tsup
 typegen
 vite
+vitepress
 vitest
 vtracer
 webawesome
