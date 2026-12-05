@@ -1,5 +1,17 @@
 # Changelog
 
+## [9.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.4.0...eslint-config-v9.5.0) (2026-12-05)
+
+
+### Features
+
+* **rules:** link each rule to its page on the documentation site ([818700c](https://github.com/dabay6/eslint-config/commit/818700c8c40b1ca3184c7381570a8326892b65da))
+
+
+### Bug Fixes
+
+* **site:** drop the stray dependency on the lint package ([8378504](https://github.com/dabay6/eslint-config/commit/83785048ccdc2fffb0616980de4934861906e386))
+
 ## [9.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.3.0...eslint-config-v9.4.0) (2026-12-05)
 
 
