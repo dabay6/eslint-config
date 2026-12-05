@@ -69,7 +69,10 @@ following the launch steps in this spec.
   scoped package restricted.)
 - **PKG-3** `package.json` has `homepage` set to `https://dabay6.github.io/eslint-config/` and
   `bugs` set to `https://github.com/dabay6/eslint-config/issues`, so the npm page links to the docs
-  and the issue tracker. (The session's call.)
+  and the issue tracker. Its `description` no longer says "for dabay6 Node projects", so a stranger
+  doesn't read it as not meant for them. (The session's call, wording left to the builder.)
+- **PKG-3a** `package.json` has a `prepack` script that runs `npm run build`, so every publish,
+  by hand or from CI, ships a fresh `dist`. (The session's call.)
 - **PKG-4** The committed `.npmrc` no longer maps `@dabay6` to `https://npm.pkg.github.com`. If
   that is its only line, the file is removed.
 - **PKG-5** `package-lock.json` resolves `@dabay6/biome-config` from `https://registry.npmjs.org`,
@@ -129,13 +132,16 @@ request or a history rewrite. (The session's call, from the zoom-out review.)
   finding is either shown to be a false positive or dealt with.
 - **SCAN-2** The owner gives a list of names that are private (projects and organizations). The
   history (file contents and commit messages), every tracked file (including `docs/`, `.github/`
-  and `.claude/`), and the titles and bodies of the repository's pull requests are searched for
+  and `.claude/`), and the titles, bodies and comments of the repository's pull requests and issues are searched for
   them. Each hit is listed for the owner, who decides whether it stays. The same pass lists every
-  committed file that came from a third party with its own license (for example vendored agent
-  skills under `.claude/skills/`), so the root MIT `LICENSE` isn't read as covering them.
+  committed file that came from a third party with its own license. (Nothing under `.claude/` is
+  tracked today, because the agent skills are in `.git/info/exclude`, so this is expected to come
+  up empty.)
+  For each one, the owner chooses: its upstream license is committed beside it, or it stops being
+  tracked. That way the root MIT `LICENSE` doesn't claim to cover it.
 - **SCAN-3** The results of SCAN-1 and SCAN-2 are written up for the owner, and this branch's pull
-  request does not merge (LAUNCH-2) until the owner has read them and every hit they chose to remove
-  is gone.
+  request does not merge (LAUNCH-2) until the owner has read them, every hit they chose to remove is
+  gone, and every third-party file has its license or is no longer tracked.
 
 ### Launch
 
