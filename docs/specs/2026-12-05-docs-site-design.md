@@ -57,7 +57,7 @@ is built and checked on every pull request but not deployed.
   (`dabay6/biome-config`, `2026-12-05-docs-site`), the owner's call.
 - Making the repository public, enabling GitHub Pages in its settings, or switching the publish
   registry. Those belong to `go-public-npm`.
-- Docs for each release version. The site shows the latest release only (the session's call).
+- Docs for each release version. The site shows `main` (CI-2).
 - New content beyond what the README and the rule docs say today, apart from the short home page,
   the section introductions that link the pages together, and the install steps of SITE-6.
 - Search, a blog, translations, or a playground.
@@ -113,7 +113,8 @@ is built and checked on every pull request but not deployed.
   `site/guide/import-paths.md`, the `importPaths` option (RULES-1).
 - **GUIDE-2** The test-file exemptions page carries what DOC-4 kept in the README: the test globs,
   the stock rules turned off there, the `.vue` note, and the list of rules that are off in test
-  files, each linked to its rule page as `` [`<rule>`](/rules/<rule>) `` (RULES-4). Replaces the README location in DOC-4; the rest of DOC-4
+  files, each linked to its rule page as `` [`<rule>`](/rules/<rule>) `` (RULES-4). Every other link
+  on a guide page that points at `src/rules/<rule>.md` today takes the same form. Replaces the README location in DOC-4; the rest of DOC-4
   stands.
 - **GUIDE-3** The config inspector section of DOC-9 moves to a guide page unchanged in substance.
   Replaces the README location in DOC-9.
@@ -128,14 +129,22 @@ is built and checked on every pull request but not deployed.
   the guide page instead, as the absolute site URL
   `https://dabay6.github.io/eslint-config/guide/import-paths`, which works the same from GitHub and
   from the site whatever mechanism publishes the rule docs. The rule docs stay where they are and stay the only copy: no rule doc is
-  copied into `site/` in git. If the build copies them, the copies are generated and ignored by git.
+  copied into `site/` in git.
+- **RULES-1a** VitePress's source folder is `site/`, never the repository root, so `docs/` and the
+  README are never published. The rule docs reach it by a copy step that runs before each build and
+  dev server: it copies each `src/rules/<rule>.md` to `site/rules/<rule>.md`. The copies are listed
+  in the root `.gitignore` (`site/rules/*.md` with `!site/rules/index.md`). The rule docs' sibling
+  links (`./<rule>.md`) then resolve on the site as they do on GitHub. Choosing a copy over VitePress
+  `rewrites` or a plugin is the session's call: it is the least configuration and the easiest to
+  test.
 - **RULES-2** The rule docs keep their DOC-2 format exactly: no front matter, line 1 stays
   `# dabay6/<rule>`. Anything the site needs per page (title, sidebar entry) comes from the file name
   and that title line.
 - **RULES-3** The links between rule docs stay relative `./<rule>.md` links, so they work when the
   file is read on GitHub, and work on the site as links to the rule's page.
 - **RULES-4** The Rules section's index page, `site/rules/index.md`, holds the README's Credits
-  paragraph (the eslint-plugin-antfu attribution) unchanged, and the rules table that DOC-5 kept in the README, with
+  paragraph (the eslint-plugin-antfu attribution) unchanged except that its rule links take the form
+  below, and the rules table that DOC-5 kept in the README, with
   the same columns (rule, wired in, severity, what it enforces) and the same rules about
   `meta.docs.description`. Each rule name links to its page as `` [`<rule>`](/rules/<rule>) ``, a
   site-root link that VitePress prefixes with the base path. The session's call: one link form for
@@ -174,6 +183,8 @@ is built and checked on every pull request but not deployed.
 - **CHECK-2** `__tests__/rule-docs-url.test.ts` expects the LINK-1 URL. Replaces the URL in DOC-8.
 - **CHECK-2a** A test fails when the README has a `## Custom rules`, `### Test-file exemptions` or
   `## Per-consumer configuration` heading again, so README-2 holds.
+- **CHECK-2b** A test fails when `site/guide/import-paths.md` is missing, since a rule doc links to
+  its page by absolute URL (RULES-1), which CHECK-4 doesn't check.
 - **CHECK-4** The site's build fails on a dead internal link, so a moved guide section or a renamed
   rule can't leave a broken link (VitePress does this by default; it is not turned off).
 - **CHECK-5** The site's own build output and cache (`site/.vitepress/dist` and
@@ -191,24 +202,18 @@ is built and checked on every pull request but not deployed.
   site on every pull request and push to `main`. It does not need the GitHub Packages token. It is
   added to the `needs` of the aggregate `ci` job, so a failed site build (including CHECK-4) blocks
   a merge.
-- **CI-2** A job in `.github/workflows/release.yml`, gated on release-please's `release_created`
-  output like the `publish` job, builds the site from the release's tag (release-please's `tag_name`
-  output) and publishes it to GitHub Pages. It is a job there,
-  not a separate workflow triggered `on: release`, because release-please creates releases with the
-  default `GITHUB_TOKEN`, and events made with that token don't start other workflows. The site can
-  also be deployed by manual dispatch (a `workflow_dispatch` trigger, with the deploy job's condition
-  `release_created == 'true' || github.event_name == 'workflow_dispatch'`), which builds from the
-  latest published GitHub release's tag, to redeploy the current release (the first deploy once
-  `go-public-npm` enables Pages, or after a failed deploy). Every deploy, by release or by dispatch,
-  builds the site from a release tag, never from `main`, so a docs-only change reaches the
-  site with the next release. Deploying on release rather than on every push to `main` is the
-  session's call: the site then matches the published package.
-- **CI-3** The deploy job alone has the `pages: write` and `id-token: write` permissions, and a
-  concurrency group so two deploys never run at once.
-- **CI-4** The deploy job runs only when the repository is public, read from the workflow event's
-  `github.event.repository.private` being `false`. The guard applies to every trigger, release and
-  manual dispatch alike. While the repository is private the deploy job is skipped, not failed, so
-  releases before `go-public-npm` stay green.
+- **CI-2** A workflow of its own, `.github/workflows/pages.yml`, builds the site from `main` and
+  publishes it to GitHub Pages on every push to `main`, and on manual dispatch. Deploying from `main`
+  follows the owner's call in DOC-6 that the rule links track `main`, not a release tag; it is the
+  session's call to apply it to the whole site. A push to `main` made by merging a pull request starts
+  workflows normally, unlike events made with the default `GITHUB_TOKEN`.
+- **CI-3** The deploy workflow sets `permissions` itself: `contents: read`, `pages: write` and
+  `id-token: write`, and nothing else. It has a concurrency group so two deploys never run at once,
+  the later one replacing the earlier.
+- **CI-4** The deploy runs only when the repository is public, read from the event payload's
+  `github.event.repository.private` being `false` (the builder confirms the field is present in both
+  the push and the dispatch payloads). The guard applies to both triggers. While the repository is
+  private the deploy is skipped, not failed, so pushes before `go-public-npm` stay green.
 
 ## Alternatives considered
 
@@ -225,8 +230,11 @@ is built and checked on every pull request but not deployed.
   the copy in `src/rules/`.
 - **Going live before the repository is public** (a custom domain or a separate public repository
   for Pages). Rejected by the owner: the site launches together with `go-public-npm`.
-- **Deploying on every push to `main`.** Rejected (the session's call): the site would describe
-  unreleased rules and options that the installed package doesn't have.
+- **Deploying only on release** (a job in `release.yml` gated on release-please's
+  `release_created`). Rejected (the session's call): it goes against DOC-6's owner call to track
+  `main`, a docs-only fix would wait for a release that `docs:` commits don't trigger, a held release
+  could leave the first deploy with a tag that has no `site/`, and a manual redeploy would rerun
+  release-please.
 - **A docs folder under `docs/`.** Rejected: `docs/` holds internal specs, plans and research that
   must not be published.
 - **VitePress as a root dev dependency.** Rejected: every CI job would install it, and it would sit
@@ -248,7 +256,8 @@ is built and checked on every pull request but not deployed.
   costs nothing outside. Handled the same way as the rule links: `go-public-npm` follows this work.
 - **GitHub Pages on a private repository.** It isn't available on every plan. Handled by CI-4: no
   deploy runs until the repository is public, and the first deploy follows from `go-public-npm`
-  enabling Pages and making the repository public.
+  enabling Pages and making the repository public, by a manual dispatch of CI-2 or the next push
+  to `main`.
 - **Content lost in the README move.** Handled by GUIDE-1 (nothing cut), by the checks moving with
   the content (CHECK-1), and by the dead-link check (CHECK-4). The reviewer of the change compares the
   old README's sections against the new pages.
@@ -262,11 +271,15 @@ is built and checked on every pull request but not deployed.
   site's own build checks its config.
 - **Brand illustrations not ready.** Handled by SITE-5: optional slots, text-only fallback.
 - **Two deploys at once.** Handled by CI-3's concurrency group.
+- **The site describing changes not yet released.** Deploying from `main` (CI-2) means a merged but
+  unreleased rule or option appears on the site before it is installable. The rule links have
+  tracked `main` since DOC-6, so this is the accepted trade-off; release-please cuts releases from
+  `main` often enough that the gap is short.
 
 ## Left to the builder
 
-- How VitePress picks up the rule docs from `src/rules/` (its `srcDir` and `rewrites`, a
-  generated copy at build time, or a small plugin), provided RULES-1 to RULES-3 hold.
+- How the copy step of RULES-1a is written (a script run before `vitepress build` and
+  `vitepress dev`, or a VitePress build hook).
 - How the guide is split into pages within GUIDE-1's grouping, the page names other than its two fixed paths, and the wording of
   section introductions.
 - The home page's wording and layout within SITE-4.
