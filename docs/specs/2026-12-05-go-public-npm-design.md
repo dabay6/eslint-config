@@ -69,8 +69,9 @@ spec, kept on the work item's brainstorm record.
 
 - **PKG-1** `package.json` `license` is `MIT`, and a `LICENSE` file with the MIT text, copyright
   "Remel Pugh", is at the repository root.
-- **PKG-2** `package.json` `publishConfig` is `{ "access": "public" }`. The `registry` key is
-  removed, so publishing goes to npmjs and a scoped package publishes as public. (The session's
+- **PKG-2** `package.json` `publishConfig` is
+  `{ "access": "public", "registry": "https://registry.npmjs.org/" }`, so publishing goes to npmjs
+  whatever a user-level `.npmrc` maps `@dabay6` to, and a scoped package publishes as public. (The session's
   call: removing `publishConfig` entirely would make the first publish of a
   scoped package restricted.)
 - **PKG-3** `package.json` has `homepage` set to `https://dabay6.github.io/eslint-config/` and
@@ -119,7 +120,8 @@ spec, kept on the work item's brainstorm record.
   `docs/research/`, which are never rewritten) names a project or organization that the owner marks
   as private in SCAN-2's list, unless the owner chose to keep that hit. The known cases are
   `site/guide/stock-rules.md` (`hsp-dev-os`), `site/guide/workspace.md` (`datastream`),
-  `.github/copilot-instructions.md`, `.gitignore` and `CHANGELOG.md`. Each sentence that named one
+  `.github/copilot-instructions.md`, `.gitignore` and `CHANGELOG.md` (which names "HSP" and the
+  old `hsp/` rule prefix). Each sentence that named one
   says what it means without the name. The marked, do-not-edit blocks in `.gitignore` are written by
   a tool configured outside this repository. If the owner wants a name gone from them, the owner
   changes it there, and otherwise they are kept. Released `CHANGELOG.md` entries are kept unless the
@@ -147,12 +149,14 @@ The scans run before this branch merges, not just before the visibility flip, be
 leads straight to a public npm publish (LAUNCH-3), and anything found after that needs another pull
 request or a history rewrite. (The session's call.)
 
-- **SCAN-1** The full git history of every branch is scanned for secrets with gitleaks. Each finding
+- **SCAN-1** A fresh `git clone --mirror` of the GitHub repository is scanned for secrets with
+  gitleaks. A mirror holds every ref GitHub will expose once the repository is public: every remote
+  branch and tag, and the pull request refs (`refs/pull/*`), not only the branches checked out here. Each finding
   is either shown to be a false positive or treated as a real secret. A real secret is revoked or
   rotated at its source before the merge, whatever else happens. Whether the history is also
   rewritten to remove it is the owner's decision, made when the finding comes up.
-- **SCAN-2** The owner gives a list of private names (projects and organizations). The history (file
-  contents and commit messages), every tracked file, and the titles, bodies and comments of the
+- **SCAN-2** The owner gives a list of private names (projects and organizations). The history of the
+  same mirror (file contents and commit messages), every tracked file, and the titles, bodies and comments of the
   repository's pull requests and issues are searched for them. Each hit is listed for the owner, who
   decides for each whether it stays or is removed. A hit in a tracked file is removed by a commit on
   this branch (DOC-1). A hit in pull request or issue text is removed by the owner editing it on
@@ -184,10 +188,9 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 - **LAUNCH-3** The release pull request is merged with `NPM_PUBLISH` unset, so CI creates the tag
   (named `eslint-config-v<version>`, as the existing tags are) and the GitHub release, and skips the
   publish (REL-4). The owner, who is a member of the `dabay6` organization on npmjs with publish
-  rights and two-factor authentication on, then checks out that tag, runs `npm ci`, and runs
-  `npm config get @dabay6:registry`. It must print `undefined` or `https://registry.npmjs.org/`.
-  If it prints `https://npm.pkg.github.com`, the owner removes that line from their user `.npmrc`
-  first. Then they log in to npmjs and run `npm publish`, which builds through `prepack` (PKG-3a).
+  rights and two-factor authentication on, then checks out that tag, runs `npm ci`, logs in to npmjs
+  and runs `npm publish`. It goes to npmjs because of PKG-2, even if the owner's user `.npmrc` still
+  maps `@dabay6` elsewhere, and builds through `prepack` (PKG-3a).
 - **LAUNCH-4** The repository is made public, straight after LAUNCH-3. Until then, the npm page's
   homepage, bugs and repository links don't open for strangers, and that short window is accepted. The owner turns on GitHub Pages (source: GitHub
   Actions) and runs the `pages` workflow by hand for the first deploy.
@@ -252,6 +255,25 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
   branch merges. Author emails and Actions logs aren't scanned, and that is accepted (the session's
   call). The emails are the committers' own, and GitHub masks secrets in Actions logs.
 - **The npm CLI on the runner is too old for trusted publishing.** Handled by REL-2.
+- **The first CI publish fails after the tag and GitHub release exist** (a trusted-publisher setting
+  that doesn't match, or an expired one). The version is tagged but not on npm. The checklist says to
+  fix the setting on npmjs and re-run the failed `publish` job from the Actions tab. If that can't be
+  done in time, the owner publishes that tag by hand as in LAUNCH-3.
+- **npm's behavior is not what this spec assumes.** The launch order rests on these points, taken
+  from npm's documentation and community write-ups on 2026-12-05, not tested here:
+  - a trusted publisher can only be added to a package that already exists on npm (community
+    sources; npm's own page implies it);
+  - trusted publishing needs npm CLI 11.5.1 or later;
+  - provenance is generated automatically, and only for public repositories;
+  - a new trusted-publisher configuration that hasn't published within two days expires;
+  - "require two-factor authentication and disallow tokens" leaves trusted publishing working.
+
+  Sources: <https://docs.npmjs.com/trusted-publishers>,
+  <https://docs.npmjs.com/cli/v11/commands/npm-trust>,
+  <https://docs.npmjs.com/generating-provenance-statements>. The builder checks each point against
+  npm's current documentation while planning, and the checklist follows what it finds. If the first
+  point turns out to be wrong, the hand publish (LAUNCH-3) and REL-4 can stay anyway: they still work,
+  and only become optional.
 
 ## Left to the builder
 
