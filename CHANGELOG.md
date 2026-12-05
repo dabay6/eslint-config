@@ -1,5 +1,26 @@
 # Changelog
 
+## [9.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.2.0...eslint-config-v9.3.0) (2026-12-05)
+
+
+### Features
+
+* **brand:** build both packages' logos and draft illustration parts ([76373d5](https://github.com/dabay6/eslint-config/commit/76373d550c6b86bd63c13e770303ee69ab0d5b28))
+* **brand:** build eslint-config's spots and the shared spot ([f527df7](https://github.com/dabay6/eslint-config/commit/f527df78dfcf3cf91c7a9ebe3e32acd283e54b40))
+* **brand:** build eslint-config's spots and the shared spot ([462b759](https://github.com/dabay6/eslint-config/commit/462b7592283baf0f90cdcec680cfce3a4b690326))
+* **brand:** check every color against the palette, and add copper and wood ([bbb4595](https://github.com/dabay6/eslint-config/commit/bbb4595961e7274533aca97d6815cafd8736f5cf))
+* **brand:** compose illustrations from parts, starting with the hero and social preview ([a4d5979](https://github.com/dabay6/eslint-config/commit/a4d597932230a8c30124a0d04e3ab362d33102d2))
+* **brand:** compose the hero and social preview from recipes ([c3556a5](https://github.com/dabay6/eslint-config/commit/c3556a5a385a3940c68bc07997297a416e286256))
+* **brand:** draft illustration parts in Stitch and retire the variant script ([b3d3196](https://github.com/dabay6/eslint-config/commit/b3d3196068e35521fdeb4e8d9930a8c3ffb01f74))
+
+
+### Bug Fixes
+
+* **brand:** refuse a master's attribute however it is quoted or named ([1c7b19e](https://github.com/dabay6/eslint-config/commit/1c7b19e6690afaecb5f910c70a19140040777cb5))
+* **brand:** refuse a master's path whose quotes never close ([1b89195](https://github.com/dabay6/eslint-config/commit/1b89195a86ce958b5e17ba86c5ace8dfdc88d352))
+* **brand:** refuse a part's stray stroke and unknown roles ([3e006af](https://github.com/dabay6/eslint-config/commit/3e006afcd72f14fd6a5de13f607a06813c7a7d49))
+* **brand:** refuse any text in a master's path the build cannot read as an attribute ([10b23f3](https://github.com/dabay6/eslint-config/commit/10b23f34a891bc62e415805c7870e7553f872340))
+
 ## [9.2.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.1.0...eslint-config-v9.2.0) (2026-11-10)
 
 
