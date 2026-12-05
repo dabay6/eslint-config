@@ -301,7 +301,7 @@ describe('paletteProblems', () => {
       })
     );
 
-    expect(parts.size).toBe(9);
+    expect(parts.size).toBe(12);
     expect(paletteProblems(PALETTE, PACKAGES, parts)).toEqual([]);
   });
 
