@@ -44,6 +44,10 @@ jobs:
       # The committed rule types must match a fresh generation from the built
       # package; a dependency update that changes a rule schema fails here.
       - run: npm run check:typegen
+      # The committed logo files and favicons must match what their SVG masters
+      # build; a hand edit to a built file, or a master changed without
+      # `npm run brand`, fails here. It is not part of `npm run lint`.
+      - run: npm run check:brand
 
   typecheck:
     runs-on: ubuntu-latest

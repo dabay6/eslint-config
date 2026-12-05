@@ -1,0 +1,1 @@
+THE MARK: the bonsai, on a plain Warm cream #F3ECDD ground. A gently curved trunk rising from a shallow Terracotta pot, three or four rounded foliage pads in Deep pine green and Moss, built from a few bold shapes. Seen straight from the front, centered.

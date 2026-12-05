@@ -1,6 +1,6 @@
 {
   "name": "@dabay6/eslint-config",
-  "version": "9.1.0",
+  "version": "9.4.0",
   "description": "Shared ESLint flat-config and custom type-hygiene rules for dabay6 Node projects.",
   "keywords": [
     "eslint",
@@ -20,6 +20,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dabay6/eslint-config.git"
+  },
+  "imports": {
+    "#scripts/*": "./scripts/*"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -44,6 +47,8 @@
     "typegen": "node scripts/typegen.mjs",
     "check:typegen": "node scripts/typegen.mjs --check",
     "spell": "cspell --no-progress",
+    "brand": "node scripts/brand.mjs",
+    "check:brand": "node scripts/brand.mjs --check",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix",
@@ -88,7 +93,7 @@
     "@types/node": "22.10.2",
     "@typescript-eslint/utils": "8.62.1",
     "commitlint-plugin-cspell": "0.9.3",
-    "cspell": "10.7.0",
+    "cspell": "10.0.1",
     "eslint": "10.6.0",
     "eslint-typegen": "2.3.2",
     "husky": "9.1.7",

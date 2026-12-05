@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="266 204 702 698">
+  <!-- The bonsai mark's master (brand-assets spec, BUILD-9): the approved light drawing, docs/brand/eslint-config/drawings/logo-light.svg, as paths with roles. -->
+  <path data-role="foot" d="M 474 870 H 514 A 4 4 0 0 1 518 874 V 890 A 4 4 0 0 1 514 894 H 474 A 4 4 0 0 1 470 890 V 874 A 4 4 0 0 1 474 870 Z"/>
+  <path data-role="foot" d="M 766 870 H 806 A 4 4 0 0 1 810 874 V 890 A 4 4 0 0 1 806 894 H 766 A 4 4 0 0 1 762 890 V 874 A 4 4 0 0 1 766 870 Z"/>
+  <path data-role="pot" d="M 400 780 L 880 780 L 850 870 L 430 870 Z"/>
+  <path data-role="rim" d="M 386 756 H 894 A 6 6 0 0 1 900 762 V 780 A 6 6 0 0 1 894 786 H 386 A 6 6 0 0 1 380 780 V 762 A 6 6 0 0 1 386 756 Z"/>
+  <path data-role="soil" d="M 414 756 C 414 740 500 726 640 726 C 780 726 866 740 866 756 Z"/>
+  <path data-role="trunk" d="M 606 734 C 606 734 594 656 560 590 C 530 532 532 470 574 416 C 604 378 626 348 638 316 C 644 330 650 366 626 414 C 596 474 598 522 628 584 C 654 636 672 688 686 734 Z"/>
+  <path data-role="branch" d="M 574 610 C 540 606 480 610 442 630 C 440 644 470 638 558 632 Z"/>
+  <path data-role="branch" d="M 618 524 C 660 508 730 514 784 544 C 784 558 730 536 610 554 Z"/>
+  <path data-role="branch" d="M 566 430 C 524 412 480 408 446 416 C 450 426 490 426 558 450 Z"/>
+  <path data-role="moss" d="M 274 624 A 146 68 0 1 0 566 624 A 146 68 0 1 0 274 624 Z"/>
+  <path data-role="moss" d="M 290 610 A 80 52 0 1 0 450 610 A 80 52 0 1 0 290 610 Z"/>
+  <path data-role="moss" d="M 366 606 A 94 56 0 1 0 554 606 A 94 56 0 1 0 366 606 Z"/>
+  <path data-role="pine" d="M 304 632 A 122 50 0 1 0 548 632 A 122 50 0 1 0 304 632 Z"/>
+  <path data-role="pine" d="M 318 622 A 66 38 0 1 0 450 622 A 66 38 0 1 0 318 622 Z"/>
+  <path data-role="pine" d="M 386 618 A 76 42 0 1 0 538 618 A 76 42 0 1 0 386 618 Z"/>
+  <path data-role="moss" d="M 640 528 A 160 76 0 1 0 960 528 A 160 76 0 1 0 640 528 Z"/>
+  <path data-role="moss" d="M 644 510 A 96 60 0 1 0 836 510 A 96 60 0 1 0 644 510 Z"/>
+  <path data-role="moss" d="M 764 514 A 90 56 0 1 0 944 514 A 90 56 0 1 0 764 514 Z"/>
+  <path data-role="pine" d="M 658 538 A 136 56 0 1 0 930 538 A 136 56 0 1 0 658 538 Z"/>
+  <path data-role="pine" d="M 666 522 A 78 44 0 1 0 822 522 A 78 44 0 1 0 666 522 Z"/>
+  <path data-role="pine" d="M 774 526 A 74 42 0 1 0 922 526 A 74 42 0 1 0 774 526 Z"/>
+  <path data-role="moss" d="M 320 406 A 120 60 0 1 0 560 406 A 120 60 0 1 0 320 406 Z"/>
+  <path data-role="moss" d="M 330 394 A 70 48 0 1 0 470 394 A 70 48 0 1 0 330 394 Z"/>
+  <path data-role="moss" d="M 404 392 A 74 48 0 1 0 552 392 A 74 48 0 1 0 404 392 Z"/>
+  <path data-role="pine" d="M 342 414 A 100 44 0 1 0 542 414 A 100 44 0 1 0 342 414 Z"/>
+  <path data-role="pine" d="M 352 404 A 58 36 0 1 0 468 404 A 58 36 0 1 0 352 404 Z"/>
+  <path data-role="pine" d="M 414 402 A 60 36 0 1 0 534 402 A 60 36 0 1 0 414 402 Z"/>
+  <path data-role="moss" d="M 496 286 A 150 74 0 1 0 796 286 A 150 74 0 1 0 496 286 Z"/>
+  <path data-role="moss" d="M 494 274 A 92 58 0 1 0 678 274 A 92 58 0 1 0 494 274 Z"/>
+  <path data-role="moss" d="M 620 270 A 84 54 0 1 0 788 270 A 84 54 0 1 0 620 270 Z"/>
+  <path data-role="pine" d="M 520 296 A 126 54 0 1 0 772 296 A 126 54 0 1 0 520 296 Z"/>
+  <path data-role="pine" d="M 520 286 A 74 42 0 1 0 668 286 A 74 42 0 1 0 520 286 Z"/>
+  <path data-role="pine" d="M 628 282 A 68 40 0 1 0 764 282 A 68 40 0 1 0 628 282 Z"/>
+</svg>

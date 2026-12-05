@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/eslint-config/logo/bonsai-mark-dark.svg">
+    <img src="docs/brand/eslint-config/logo/bonsai-mark-light.svg" alt="The @dabay6/eslint-config bonsai" width="160">
+  </picture>
+</p>
+
 # @dabay6/eslint-config
 
 Shared ESLint flat-config + custom rules for dabay6 Node projects.

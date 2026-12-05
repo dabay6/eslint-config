@@ -1,0 +1,40 @@
+<svg viewBox="0 0 1280 1280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- The terrarium mark: BIO LIGHT's jar, lid and glass (scaled to the bonsai's size), with
+       BIO LIGHT4's contents. Composed by hand; every highlight and content shape is kept inside
+       the glass. -->
+  <rect width="1280" height="1280" fill="#1F2421" />
+  <defs>
+    <clipPath id="jar-inside">
+      <path d="M 390 340 L 610 340 C 660 340 730 400 730 490 C 730 630 720 740 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 280 740 270 630 270 490 C 270 400 340 340 390 340 Z" />
+    </clipPath>
+  </defs>
+  <g transform="translate(640 640) scale(1.2) translate(-500 -525)">
+    <!-- The lid -->
+    <rect x="460" y="240" width="80" height="28" rx="14" fill="#F3ECDD" />
+    <path d="M 370 300 C 370 274 394 268 420 268 L 580 268 C 606 268 630 274 630 300 L 640 316 L 360 316 Z" fill="#F3ECDD" />
+    <!-- The neck -->
+    <rect x="375" y="316" width="250" height="24" rx="6" fill="#3B3F3A" />
+    <!-- The glass -->
+    <path d="M 390 340 L 610 340 C 660 340 730 400 730 490 C 730 630 720 740 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 280 740 270 630 270 490 C 270 400 340 340 390 340 Z" fill="#3B3F3A" />
+    <!-- The contents, clipped to the glass so the moss meets it -->
+    <g clip-path="url(#jar-inside)">
+      <path d="M 250 662 C 350 646 420 638 500 638 C 580 638 650 646 750 662 L 750 820 L 250 820 Z" fill="#2F4A3A" />
+      <g transform="translate(500 646) scale(1.15) translate(-640 -790)" fill="#7A9A5B">
+        <path d="M 640 710 C 648 732 654 756 648 786 C 632 786 632 732 640 710 Z" />
+        <path d="M 602 724 C 622 738 636 758 638 788 C 620 786 600 758 602 724 Z" />
+        <path d="M 678 724 C 680 758 660 786 642 788 C 644 758 658 738 678 724 Z" />
+        <path d="M 570 754 C 600 760 622 774 628 792 C 608 795 582 784 570 754 Z" />
+        <path d="M 710 754 C 698 784 672 795 652 792 C 658 774 680 760 710 754 Z" />
+        <path d="M 640 740 C 654 760 654 778 640 792 C 626 778 626 760 640 740 Z" />
+      </g>
+      <ellipse cx="410" cy="722" rx="34" ry="20" transform="rotate(-6 410 722)" fill="#B5603C" />
+      <ellipse cx="592" cy="726" rx="28" ry="18" transform="rotate(8 592 726)" fill="#F3ECDD" />
+    </g>
+    <!-- The rim line and the neck's edge -->
+    <path d="M 390 340 L 610 340 C 660 340 730 400 730 490 C 730 630 720 740 680 770 C 645 795 590 800 500 800 C 410 800 355 795 320 770 C 280 740 270 630 270 490 C 270 400 340 340 390 340 Z" stroke="#F3ECDD" stroke-width="20" stroke-linejoin="round" fill="none" />
+    <rect x="375" y="316" width="250" height="24" rx="6" stroke="#F3ECDD" stroke-width="16" fill="none" />
+    <!-- The highlights, well inside the glass -->
+    <path d="M 362 402 C 379 386 398 378 420 374" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" fill="none" />
+    <path d="M 326 452 C 314 506 314 570 323 620" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" fill="none" />
+  </g>
+</svg>
