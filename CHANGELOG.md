@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.3.0...eslint-config-v9.4.0) (2026-12-05)
+
+
+### Features
+
+* **brand:** build biome-config's hero, social preview and spots ([6f72915](https://github.com/dabay6/eslint-config/commit/6f72915f81c8579eb5d29c1a528804592a4800bf))
+
 ## [9.3.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.2.0...eslint-config-v9.3.0) (2026-12-05)
 
 
