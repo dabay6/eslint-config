@@ -210,9 +210,9 @@ be a breaking change for strangers.
   not found for a tsconfig cut off mid-file; and threw for one whose `extends` file is missing. This
   is the session's call.
 - **RES-5b** A missing tsconfig is an error only when the user named it. With no `tsconfigPath` and
-  neither default file, the block is built without a `project` (RES-2) and nothing throws. This is
-  the session's call, and it replaces an earlier draft that threw here. The reasons: the TypeScript
-  resolver without a tsconfig still resolves everything except `paths` aliases (spike row 12); a
+  neither default file, the block is built without a `project` (RES-2) and nothing throws. The
+  session proposed this in place of an earlier draft that threw here, and the owner chose it over
+  making the case an error. The reasons: the TypeScript resolver without a tsconfig still resolves everything except `paths` aliases (spike row 12); a
   project with no tsconfig or jsconfig at its root usually has no such aliases to lose; a monorepo
   that resolves its packages through workspace links and keeps no tsconfig at its root works with
   `withWorkspace` today and must keep working; and the package's alias discovery already treats a
@@ -226,8 +226,9 @@ be a breaking change for strangers.
   work today, because the TypeScript resolver accepts them and `withWorkspace` passes the value on
   unchecked: a `tsconfigPath` that names a folder holding a `tsconfig.json`, and one written as a
   glob pattern that matches one or more tsconfigs. Neither is documented: the option's comment and
-  the guide call it the path to the tsconfig. Such a config has to name one file. This is the
-  session's call: one file is what the check and the probe can vouch for, and a pattern that matches
+  the guide call it the path to the tsconfig. Such a config has to name one file. The session
+  proposed this and the owner kept it, believing that none of their configs passes a folder or a
+  pattern: one file is what the check and the probe can vouch for, and a pattern that matches
   nothing would otherwise be the quiet failure again.
 - **RES-6** No other factory starts writing `import/resolver`. `withTypescript` and `withVue` do not
   change.
