@@ -524,8 +524,11 @@ after two other designs were drafted in this entry and run:
 - **An error.** The fixer first made the case an error (commit 92b6885): the block asked the
   resolver which tsconfig it would follow and threw when that was not its own. It lost on who it
   stops: any project under such a folder that names a tsconfig other than the default, or that runs
-  ESLint from a folder below `rootDir`, with renaming a folder as the main way out. The IDs RES-8,
-  TST-11, DOC-4 and REL-5 named it in the first draft and are not used.
+  ESLint from a folder below `rootDir`, with renaming a folder as the main way out. For a project
+  that also uses a TypeScript preset and runs ESLint from below `rootDir`, lint already fails today
+  (see "What this entry does not reach"), so the error would have stopped less there than it
+  seems; the first group is enough to decide. The IDs RES-8, TST-11, DOC-4 and REL-5 named it in
+  the first draft and are not used.
 - **The other key for every tsconfig,** with a rule in the block to report a hand-written `project`
   at lint time. It lost because every config written before this fix that sets `project` by hand in
   another block, the setup the issue behind this work was filed from, would have had to delete that
@@ -561,6 +564,18 @@ What was run for the design chosen:
   entry leaves open, and it is the session's call to name it and not to throw for it: the block
   cannot tell whether the tsconfig's aliases matter to the project.
 
+**What this entry does not reach.** The presets `withTypescript` and `withVue` write a resolver
+setting of their own, for the import rules, under `import-x/resolver`, and they write the same
+absolute tsconfig path there under `project`. RES-6 keeps them out of this work, and this entry
+does not change that. So under a folder with one of the characters, with ESLint run from below
+`rootDir`, a config that has a preset before the factory still reports
+`import-x/no-unresolved` on every aliased import, as it does today. That was run, in `app (v2)`
+with `withTypescript` and `withArchitecture`: with `project` the forbidden aliased import gave that
+error and no boundaries error; with RES-9's shape it gave that error and the boundaries error.
+From `rootDir` itself the file gave the boundaries error alone. It is a loud failure, it is not new,
+and fixing it belongs to the presets, in work of its own. What this entry changes is the boundaries
+check, and DOC-5 and REL-6 say no more than that.
+
 **What the design leaves.** One kind of config fails where the block writes `tsconfig.configFile`:
 one that also sets `project` by hand, in a block of its own before or after the factory. ESLint
 merges the two blocks (Risks), so the resolver gets both keys, and it cannot use them together:
@@ -590,6 +605,11 @@ message; the fix there is one tsconfig that lists the others under `references`,
 
 An array `project` can also end in a third message, `The tsconfig path must be absolute`, when an
 entry is a relative path; that was run against the resolver.
+
+The same clash can come without a hand-written block, when two of the three factories are in one
+config and only one of their tsconfig paths has a character. Their blocks have no `files` key, so
+the later one already replaces the earlier one's `boundaries/*` settings and rule; two of them in
+one config is not a setup the package supports, and this entry does not make it one.
 
 Some configs with both lint correctly today and stop with this entry, and they are named here so
 that approving the entry is approving that. Today the hand-written `project` replaces the
@@ -626,7 +646,15 @@ This entry changes how four items of the Risks section read:
 - **The probe and the plugin could use different copies of the TypeScript resolver.** It gains a
   case: a project's own copy of the resolver at a version other than 4.4.5 may not know
   `tsconfig.configFile`, and would then follow the working directory's default tsconfig for such a
-  path, from every working directory. That is not checked, because only 4.4.5 is installed.
+  path, from every working directory. That is not checked, because only 4.4.5 is installed. It is
+  a second quiet path this entry leaves open, beside the one for `*`. The guide already tells a
+  project that installs the resolver itself to install major version 4.
+
+One more consequence of the backslash rewrite belongs to the approved RES-5, and was not named
+there. A `tsconfigPath` written with backslashes as separators, such as `config\tsconfig.json`,
+works with `withWorkspace` on Linux and macOS today, because the resolver turns them into slashes;
+that was run. Under RES-5 the factory looks for the file as written, finds none, and throws, naming
+the path. A path written with forward slashes works on every system, and REL-6 says so.
 
 The order of building matters for the proof TST-3 asks for. The code on the branch throws for a
 path such as the fixture's when the working directory is inside it, because of the check commit
@@ -689,15 +717,19 @@ written and seen to fail because no boundaries error is reported, while the bloc
   know when its tsconfig's path has one of RES-9's characters, which in practice means a folder
   above it has: under "Resolving imports" on `site/guide/boundaries.md` and
   `site/guide/modularity.md`, and in the resolver note on `site/guide/workspace.md`. They name the
-  five characters, and the backslash as one more on Linux and macOS, say that such a project is
-  checked like any other, and say that a hand-written `import/resolver` block there must not set
-  `project`. They quote the error a `project` string gives,
+  five characters, and the backslash as one more on Linux and macOS, and say that the boundaries
+  check follows the tsconfig for such a project from any working directory. They say that a
+  hand-written `import/resolver` block beside one of these factories should not set `project` at
+  all, since whether it works depends on where each checkout sits, which the config's author
+  cannot know. They quote the error a `project` string gives,
   `Resolve error: TypeError: projects.map is not a function`, say that an array can give other
   `Resolve error` messages, and give the fix in both its forms, for one tsconfig and for several,
   as set out above. They also name the limit for a folder with `*` in its name.
-- **REL-6** The pull request's description says, beside what REL-2 has it say, that a project whose
-  tsconfig's path has one of RES-9's characters, which it lists, now has its aliased imports checked
-  from any working directory, `withWorkspace` included, and that a hand-written `project` in such a project has to
+- **REL-6** The pull request's description says, beside what REL-2 has it say, that for a project whose
+  tsconfig's path has one of RES-9's characters, which it lists, the boundaries check now follows
+  the tsconfig from any working directory, `withWorkspace` included, that the presets' own
+  import rules are not changed by this, and that a hand-written `project` in such a project has to
   go, with the error it gives until then and the fix in both its forms. It names the limit for a
-  folder with `*` in its name. The commits that change `src/` for this entry are `fix:`
+  folder with `*` in its name, and says that a `tsconfigPath` is written with forward slashes. The
+  commits that change `src/` for this entry are `fix:`
   commits (REL-1).
