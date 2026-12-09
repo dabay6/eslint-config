@@ -987,9 +987,20 @@ export const boundariesBlock = ({
 };
 ```
 
-`withWorkspace` passes its option through and no longer works the path out itself (RES-4, RES-5c). Its option comment gets the new default (DOC-3).
+`withWorkspace` passes its option through and no longer works the path out itself (RES-4, RES-5c). Its doc comment names the errors it can now throw, and its option comment gets the new default (DOC-3).
 
 ```ts edit path=src/workspace.ts
+<<<<<<< find
+ * @param options - Root dir, packages root, graph, optional cross-cutting layer(s), scope, public-API toggle, ignores.
+ * @returns A typescript-eslint flat-config array.
+ */
+=======
+ * @param options - Root dir, packages root, graph, optional cross-cutting layer(s), scope, public-API toggle, ignores.
+ * @returns A typescript-eslint flat-config array.
+ * @throws {Error} When the graph or `scope` is misconfigured, `tsconfigPath` names no file, or the resolver
+ * cannot load the tsconfig.
+ */
+>>>>>>> replace
 <<<<<<< find
 import path from 'node:path';
 import tseslint, { type ConfigArray } from 'typescript-eslint';
@@ -1123,15 +1134,47 @@ Expected: one commit, and the commit hooks pass.
 
 **Files:**
 
-- Modify: `__tests__/architecture.test.ts`, `__tests__/modularity.test.ts`
+- Modify: `__tests__/test-utils.ts`, `__tests__/architecture.test.ts`, `__tests__/modularity.test.ts`
 - Modify: `src/types/with-architecture-options.type.ts`, `src/types/with-modularity-options.type.ts`, `src/architecture.ts`, `src/modularity.ts`
 
 **Interfaces:**
 
 - Consumes: `boundariesBlock`'s `tsconfigPath` and `factory` options from Task 1, and the `arch-alias-references` fixture from Task 1, whose `tsconfig.app.json` is a real second tsconfig.
-- Produces: `tsconfigPath?: string` on `WithArchitectureOptions` and `WithModularityOptions`, with the same name and meaning as `withWorkspace`'s. Each factory passes it to `boundariesBlock`.
+- Produces: `tsconfigPath?: string` on `WithArchitectureOptions` and `WithModularityOptions`, with the same name and meaning as `withWorkspace`'s. Each factory passes it to `boundariesBlock`. `resolverProjectOf(cfg, name)` in `__tests__/test-utils.ts`, which reads a named block's resolver tsconfig.
 
 - [ ] **Step 1: Write the failing tests**
+
+Both test files read the block's resolver tsconfig through one helper, so the shape of the setting is written once for them.
+
+```ts edit path=__tests__/test-utils.ts
+<<<<<<< find
+type ConfigBlock = { files?: unknown; name?: string; rules?: Record<string, unknown> };
+type RuleTuple = ['error', Record<string, unknown>];
+=======
+type ConfigBlock = {
+  files?: unknown;
+  name?: string;
+  rules?: Record<string, unknown>;
+  settings?: Record<string, unknown>;
+};
+type ImportResolverSettings = { typescript: { project?: string } };
+type RuleTuple = ['error', Record<string, unknown>];
+>>>>>>> replace
+<<<<<<< find
+/** Return the options object (element `[1]`) of the first block that defines `ruleName`. */
+=======
+/** The tsconfig the `import/resolver` setting of the block named `name` points the TypeScript resolver at. */
+export const resolverProjectOf = (cfg: ConfigBlock[], name: string) => {
+  const block = cfg.find((c) => {
+    return c.name === name;
+  });
+
+  return (block!.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
+};
+
+/** Return the options object (element `[1]`) of the first block that defines `ruleName`. */
+>>>>>>> replace
+```
 
 Each factory gets a test that its `tsconfigPath` reaches the block, and a test that the error for a missing file starts with that factory's name (TST-6).
 
@@ -1149,8 +1192,9 @@ import { describe, expect, test } from 'vitest';
 
 import { DABAY6_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
 
+import { resolverProjectOf } from './test-utils.ts';
+
 type Element = { capture?: string[]; mode?: string; pattern: string[]; type: string };
-type ImportResolverSettings = { typescript: { project: string } };
 >>>>>>> replace
 <<<<<<< find
     }).toThrow(/exactly one/);
@@ -1166,10 +1210,8 @@ describe('withArchitecture tsconfigPath', () => {
 
   test('tsconfigPath reaches the block: the resolver project is the file named', () => {
     const cfg = withArchitecture({ rootDir: root, tsconfigPath: 'tsconfig.app.json' });
-    const block = cfg.find((c) => { return c.name === 'dabay6/architecture' })!;
-    const resolver = block.settings!['import/resolver'] as ImportResolverSettings;
 
-    expect(resolver.typescript.project).toBe(path.join(root, 'tsconfig.app.json'));
+    expect(resolverProjectOf(cfg, 'dabay6/architecture')).toBe(path.join(root, 'tsconfig.app.json'));
   });
 
   test('a tsconfigPath that names no file throws an error that starts with the factory name', () => {
@@ -1193,11 +1235,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 >>>>>>> replace
 <<<<<<< find
-const ROOT = fileURLToPath(new URL('./fixtures/mod-pkg', import.meta.url));
+import { lintBoundaries } from './test-utils.ts';
 =======
-type ImportResolverSettings = { typescript: { project: string } };
-
-const ROOT = fileURLToPath(new URL('./fixtures/mod-pkg', import.meta.url));
+import { lintBoundaries, resolverProjectOf } from './test-utils.ts';
 >>>>>>> replace
 <<<<<<< find
 const boundaryErrors = async (relPath: string) => {
@@ -1207,10 +1247,8 @@ describe('withModularity tsconfigPath', () => {
 
   test('tsconfigPath reaches the block: the resolver project is the file named', () => {
     const cfg = withModularity({ rootDir: root, tsconfigPath: 'tsconfig.app.json' });
-    const block = cfg.find((c) => { return c.name === 'dabay6/modularity' })!;
-    const resolver = block.settings!['import/resolver'] as ImportResolverSettings;
 
-    expect(resolver.typescript.project).toBe(path.join(root, 'tsconfig.app.json'));
+    expect(resolverProjectOf(cfg, 'dabay6/modularity')).toBe(path.join(root, 'tsconfig.app.json'));
   });
 
   test('a tsconfigPath that names no file throws an error that starts with the factory name', () => {
