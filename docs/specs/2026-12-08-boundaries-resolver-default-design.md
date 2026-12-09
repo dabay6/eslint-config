@@ -99,8 +99,13 @@ files, and nothing from it is kept. A "forbidden import" below is one the factor
 | 13 | Rows 1 to 3, the setting names a tsconfig cut off mid-file | as rows 1 to 3 | none reported, row 1 included |
 | 14 | Rows 1 to 3, the setting names a tsconfig whose `extends` file is missing | as rows 1 to 3 | every file reports `Resolve error: Tsconfig not found` |
 
-A tsconfig with comments and trailing commas, a root folder with brackets in its name, and a setting
-that names the folder holding the tsconfig all resolved like row 3. What the rows mean for this work:
+A tsconfig with comments and trailing commas, and a setting that names the folder holding the
+tsconfig, both resolved like row 3. So did a root folder with glob characters in its name: the
+resolver was called directly for an aliased import, with a tsconfig under folders named with `[ ]`,
+`( )`, `{ }`, `!`, `+`, `@` and a space, from the folder above, from an unrelated folder and from
+inside, and it resolved every time, while the same call with a missing tsconfig or none did not. A
+real pattern that matches two tsconfigs (`arch?x?/tsconfig.json`) resolved as well, with a warning
+from the resolver about multiple projects. What the rows mean for this work:
 
 - Rows 2 to 7 and 9 to 11 are the fix: everything the factories should check is checked, in the
   common tsconfig layouts, Vite's `references` layout included.
@@ -189,7 +194,8 @@ be a breaking change for strangers.
   out itself. For the same options and a tsconfig that exists and loads, the config it returns is
   the same as today's.
 - **RES-5** When a `tsconfigPath` was given and is not a file on disk, `boundariesBlock` throws while
-  the config is being built. A folder does not count as a file. The error starts with the factory's
+  the config is being built. `tsconfigPath` names one file: a folder does not count, and a glob
+  pattern is not expanded, so a pattern throws unless a file has that exact name. The error starts with the factory's
   name, as the package's existing errors do (`withArchitecture: ...`), and names the path it looked
   at and the `tsconfigPath` option. The reason: `eslint-import-resolver-typescript` 4.4.5 drops a
   `project` path that is not on disk, with no message (its `lib/normalize-options.js`), so a mistyped
@@ -216,9 +222,13 @@ be a breaking change for strangers.
   block has no `project`. Today it names a `tsconfig.json` that is not on disk in both cases, which
   the TypeScript resolver drops, so what it resolves does not change. With a `tsconfigPath` that is
   not a file on disk (RES-5), or a tsconfig the resolver cannot load (RES-5a), it throws, where today
-  it returns a config that quietly resolves without that tsconfig. One of those throws narrows
-  something that works today: a `tsconfigPath` that names a folder holding a `tsconfig.json`, which
-  the resolver accepts. Such a config has to name the file.
+  it returns a config that quietly resolves without that tsconfig. RES-5 also narrows two things that
+  work today, because the TypeScript resolver accepts them and `withWorkspace` passes the value on
+  unchecked: a `tsconfigPath` that names a folder holding a `tsconfig.json`, and one written as a
+  glob pattern that matches one or more tsconfigs. Neither is documented: the option's comment and
+  the guide call it the path to the tsconfig. Such a config has to name one file. This is the
+  session's call: one file is what the check and the probe can vouch for, and a pattern that matches
+  nothing would otherwise be the quiet failure again.
 - **RES-6** No other factory starts writing `import/resolver`. `withTypescript` and `withVue` do not
   change.
 - **RES-7** `boundariesBlock` and its options type stay internal: `src/index.ts` exports neither
@@ -260,8 +270,8 @@ be a breaking change for strangers.
 - **TST-5** The rule is tested once, against `boundariesBlock`. The returned block's resolver setting
   is checked for `tsconfigPath` relative and absolute, and left out with a `tsconfig.json`, with only
   a `jsconfig.json`, with both, and with neither, where it has no `project` (RES-1, RES-1a, RES-2).
-  Every throw is checked, each message containing the path: a named file that is missing and a named
-  folder (RES-5), a tsconfig cut off mid-file and one whose `extends` file is missing (RES-5a). A
+  Every throw is checked, each message containing the path: a named file that is missing, a named
+  folder and a named glob pattern (RES-5), a tsconfig cut off mid-file and one whose `extends` file is missing (RES-5a). A
   tsconfig with comments and trailing commas does not throw. The existing `alias-broken` and
   `ts-jsonc` fixtures hold a tsconfig of each of those two kinds.
 - **TST-6** Each of the three factories has a test that its `tsconfigPath` reaches the block (the
@@ -314,7 +324,7 @@ be a breaking change for strangers.
 - **DOC-2** `site/guide/workspace.md` is corrected where RES-5c changes what it says: the
   `tsconfigPath` row of its options table and its resolver note both give the default as
   `<rootDir>/tsconfig.json`, and now give the RES-1a default, say that a `tsconfigPath` has to name
-  a file, and say that a missing named file, or a tsconfig that cannot be loaded, is an error. Nothing else on
+  one file, not a folder or a pattern, and say that a missing named file, or a tsconfig that cannot be loaded, is an error. Nothing else on
   that page changes.
 - **DOC-3** The new option has a doc comment on `WithArchitectureOptions` and `WithModularityOptions`
   that says what it does for that factory: it names the tsconfig whose aliases the boundaries plugin
@@ -335,8 +345,8 @@ be a breaking change for strangers.
   and `withModularity`, because a patch release's changelog lists no new options. It says that lint
   may now report `boundaries/dependencies` errors on imports it could not resolve before (aliased
   imports, and relative imports written without an extension), and that these are real violations.
-  It says that a config may now throw, when `tsconfigPath` names no file or the tsconfig cannot be
-  loaded. And it says what to do with a hand-written `import/resolver` block: if it named a tsconfig
+  It says that a config may now throw: when `tsconfigPath` names no file, names a folder or is a
+  glob pattern, or when the tsconfig cannot be loaded. And it says what to do with a hand-written `import/resolver` block: if it named a tsconfig
   other than the default, pass that path as `tsconfigPath`; then delete from it the `project` and
   `alwaysTryTypes` keys the factory now sets, and the block itself if nothing is left. It closes
   issue #11.
@@ -406,6 +416,11 @@ be a breaking change for strangers.
   `tsconfigPath` and drop the keys the factory now sets. A block that sets other keys stays, and
   stays supported. No test pins the `project` case, because no setup needs a hand-written `project`
   any more.
+- **The probe cannot tell that a tsconfig was dropped.** RES-5a's probe fails when the tsconfig makes
+  the TypeScript resolver unusable. If the resolver instead dropped the `project` it was given, the
+  probe would still find its file, because a relative lookup works without a tsconfig. The only way
+  found to make the resolver drop a `project` is a path that is not on disk, which RES-5 catches
+  first; folder names with glob characters were tried and do not do it (Intent).
 - **`withTypescript`'s `tsconfigRootDir` and the factory's `rootDir` can name different folders,** so
   the two plugins can resolve with different tsconfigs. This is already true of `withWorkspace`.
   DOC-1 says which option decides for boundaries.
