@@ -734,3 +734,15 @@ written and seen to fail because no boundaries error is reported, while the bloc
   folder with `*` in its name, and says that a `tsconfigPath` is written with forward slashes. The
   commits that change `src/` for this entry are `fix:`
   commits (REL-1).
+- **REL-7** Narrows REL-1's choice of merge: this pull request is merged as a squash, with a title
+  that is a `fix:`, and not with a merge commit. The reason is the branch's history. It holds the
+  commit that added the error, `fix: refuse a tsconfig the resolver would quietly drop` (92b6885),
+  and will hold the commit that removes it for RES-10. With a merge commit release-please counts
+  every commit, so the patch release's changelog would list a fix the release does not have, and
+  then its removal. Rewriting the branch to drop the commit is not the way: the reviews and the
+  records on the work item name its commits. A squash gives the changelog the one title.
+  Release-please also reads a line at the bottom of a commit message that is itself a commit
+  subject as one more entry, so the squash's message keeps no such line from the list of commits
+  GitHub offers. This repository's pull requests have been merged with merge commits until now, so
+  the merge is a step the owner takes differently for this one; it is the session's call, and the
+  plan's last task, the owner's check of the pull request, takes it in.
