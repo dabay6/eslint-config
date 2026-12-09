@@ -1,4 +1,3 @@
-import path from 'node:path';
 import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { PackageSpec } from './types/package-spec.type.ts';
@@ -132,6 +131,8 @@ const publicApiImportsBlock = (scope: string) => {
  *
  * @param options - Root dir, packages root, graph, optional cross-cutting layer(s), scope, public-API toggle, ignores.
  * @returns A typescript-eslint flat-config array.
+ * @throws {Error} When the graph or `scope` is misconfigured, `tsconfigPath` names no file, or the resolver
+ * cannot load the tsconfig.
  */
 export const withWorkspace = ({
   crossCutting = [],
@@ -149,15 +150,16 @@ export const withWorkspace = ({
     throw new Error('withWorkspace: `publicApiImports` requires `scope` to be set.');
   }
 
-  const resolverProject =
-    tsconfigPath == null
-      ? path.join(rootDir, 'tsconfig.json')
-      : path.isAbsolute(tsconfigPath)
-        ? tsconfigPath
-        : path.join(rootDir, tsconfigPath);
-
   const { elements, rules } = buildGraph(graph, packagesRoot, crossCutting);
-  const blocks = boundariesBlock({ elements, ignore, name: 'dabay6/workspace', resolverProject, rootDir, rules });
+  const blocks = boundariesBlock({
+    elements,
+    factory: 'withWorkspace',
+    ignore,
+    name: 'dabay6/workspace',
+    rootDir,
+    rules,
+    tsconfigPath,
+  });
 
   if (emitPublicApi && scope != null) {
     return [...blocks, ...publicApiImportsBlock(scope)];

@@ -1,4 +1,4 @@
-import { ESLint } from 'eslint';
+import { ESLint, type Linter } from 'eslint';
 import { expect } from 'vitest';
 
 type ConfigBlock = { files?: unknown; name?: string; rules?: Record<string, unknown> };
@@ -42,6 +42,20 @@ export const lintBoundaries = async (
   return messages.filter((m) => {
     return String(m.ruleId).startsWith('boundaries/');
   });
+};
+
+/**
+ * Assert `messages` holds a real `boundaries/dependencies` violation: at least
+ * one message, every one from that rule, and none a resolver failure, which the
+ * plugin reports under the same rule id as a message starting `Resolve error`.
+ */
+export const expectDependencyViolation = (messages: Linter.LintMessage[]) => {
+  expect(messages.length).toBeGreaterThan(0);
+
+  for (const message of messages) {
+    expect(message.ruleId).toBe('boundaries/dependencies');
+    expect(message.message).not.toMatch(/^Resolve error/);
+  }
 };
 
 /** Return the options object (element `[1]`) of the first block that defines `ruleName`. */

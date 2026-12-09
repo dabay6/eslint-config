@@ -9,11 +9,10 @@ import type { PackageJsonShape } from './types/package-json-shape.type.ts';
 import type { TsconfigShape } from './types/tsconfig-shape.type.ts';
 import type { TypescriptConfigApi } from './types/typescript-config-api.type.ts';
 
+import { CONFIG_FILES } from './config-files.ts';
+
 /** Conditional-`imports` keys probed, in order, when a target is an object. */
 const IMPORT_CONDITIONS = ['default', 'import', 'module', 'require', 'node'];
-
-/** Config file names probed, in order, for `baseUrl`/`paths`. */
-const CONFIG_FILES = ['tsconfig.json', 'jsconfig.json'];
 
 /** Config files already warned about, so repeated config builds do not spam the console. */
 const warnedFiles = new Set<string>();

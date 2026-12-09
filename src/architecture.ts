@@ -130,5 +130,12 @@ export const withArchitecture = ({
 }: WithArchitectureOptions): ConfigArray => {
   const { elements, rules } = buildGraph(layers, src);
 
-  return boundariesBlock({ elements, ignore, name: 'dabay6/architecture', rootDir, rules });
+  return boundariesBlock({
+    elements,
+    factory: 'withArchitecture',
+    ignore,
+    name: 'dabay6/architecture',
+    rootDir,
+    rules,
+  });
 };
