@@ -20,8 +20,9 @@
 - **The idea review and the spec review:** independent readers reviewed the idea before this spec
   was written (three "idea readers") and the spec once it was drafted. Where the spec says a choice
   changed after one of them, that is what it means.
-- **The presets:** the factories a config starts with: `withBase` and the ones built on it, such as
-  `withTypescript`, `withReact` and `withVue` (`site/guide/presets.md`).
+- **The presets:** the factories a config starts with: `withBase` (src/base.ts) and the ones built on
+  it, such as `withTypescript` (src/typescript.ts), `withReact` (src/react.ts) and `withVue`
+  (src/vue.ts).
 - **The boundary factories:** `withArchitecture`, `withModularity` and `withWorkspace`. A config
   spreads one after a preset. Each returns one config block that turns on
   `eslint-plugin-boundaries`, the plugin that checks which folder may import which, through its rule
@@ -29,7 +30,10 @@
   "public root" and "internals" for `withModularity`) are defined in `site/guide/boundaries.md` and
   `site/guide/modularity.md`.
 - **The boundaries block:** that config block. All three factories build it with the internal
-  function `boundariesBlock` (src/boundaries-block.ts).
+  function `boundariesBlock` (src/boundaries-block.ts), and each gives it a `name`:
+  `dabay6/architecture`, `dabay6/modularity` or `dabay6/workspace`.
+- **`rootDir`:** the option every boundary factory requires: the absolute path of the project's root
+  folder, usually `import.meta.dirname` in the project's ESLint config.
 - **An aliased import:** an import written through an alias in place of a relative path such as
   `../store/app.store.ts`. The package knows two kinds (`site/guide/import-paths.md`): a tsconfig or
   jsconfig `paths` alias, such as `@/store/app.store.ts`, and a package.json `imports` alias, such as
@@ -38,8 +42,10 @@
   check an import once it knows that file.
 - **The TypeScript resolver:** the package `eslint-import-resolver-typescript`, already a dependency
   of this package, so a project needs to install nothing. The `typescript` key in an
-  `import/resolver` setting selects it, and its `project` option names the tsconfig whose aliases it
-  follows.
+  `import/resolver` setting selects it, and its `project` option names the tsconfig whose `paths`
+  aliases it follows. It follows package.json `imports` aliases too, from the package.json nearest
+  the importing file, whatever `project` names. `alwaysTryTypes` is another of its options, which
+  `withWorkspace` sets to `true` today; this work keeps it as it is.
 
 ## Intent
 
@@ -69,8 +75,8 @@ behavior tests pass only because their fixtures use relative imports.
 What a spike showed. Before this spec was approved, a throwaway script linted small scratch fixtures
 with today's `withArchitecture` and `withModularity`, first as they are and then with a hand-written
 `import/resolver` block after them that names the fixture's config file, which is the setting RES-2
-writes. It used bare parser blocks in place of the presets, and nothing from it is kept. A
-"forbidden import" below is one the factory's rules forbid.
+writes. In place of the presets it used config blocks that set only the parser for `.ts` and `.vue`
+files, and nothing from it is kept. A "forbidden import" below is one the factory's rules forbid.
 
 | Forbidden import | Today | With the setting |
 |---|---|---|
@@ -158,8 +164,9 @@ be a breaking change for strangers.
   today's.
 - **RES-5** `boundariesBlock` throws while the config is being built when a `tsconfigPath` was given
   and that file does not exist, and when none was given and neither default file exists. The error
-  names the factory, the path or paths it looked for, and the `tsconfigPath` option as the way to name
-  another file. The check is only that the file exists, not that it parses. It applies to all three
+  names the block (its `name`, such as `dabay6/architecture`, which tells the user which factory
+  threw), the path or paths it looked for, and the `tsconfigPath` option as the way to name another
+  file. The check is only that the file exists, not that it parses. It applies to all three
   factories. This is the session's call. The reason is what the TypeScript resolver does with a
   missing file:
   `eslint-import-resolver-typescript` 4.4.5 drops a `project` path that is not on disk and falls back,
@@ -187,12 +194,12 @@ be a breaking change for strangers.
   `withTypescript` and `withModularity({ rootDir })` and nothing else.
 - **TST-2a** The TST-2 fixture also holds a forbidden import written with a package.json `imports`
   alias (`#...`), and it reports a `boundaries/dependencies` error too, so the goal holds for both
-  kinds of alias.
+  kinds of alias. The fixture has a package.json of its own that declares the alias.
 - **TST-3** The forbidden-import assertions of TST-1 and TST-2 are run once against the code before
   the change, and fail there because no boundaries error is reported, not because of a crash or a
-  parse error. In practice the tests are written and run before any file under `src/` changes. The
-  plan records the command and its failing output. It is the proof that resolving the alias is what
-  makes the tests pass.
+  parse error. The builder writes these tests and runs them before changing any file under `src/`,
+  and records the command and the output it saw fail, in the pull request description at the least.
+  That observed run is the proof that resolving the alias is what makes the tests pass.
 - **TST-4** A factory works without `withTypescript`, in a JavaScript project: a fixture with no
   `tsconfig.json`, whose alias is in a `jsconfig.json`, holds a JavaScript file with a forbidden
   aliased import. The factory's output is the whole config, with no preset before it and no
@@ -203,7 +210,8 @@ be a breaking change for strangers.
   `jsconfig.json`, and with both (RES-1, RES-1a); and both throws of RES-5, each message containing
   the path it looked for.
 - **TST-6** Each of the three factories has a test that its `tsconfigPath` reaches the block (the
-  returned block's `project` is the file named) and a test that the RES-5 error names that factory.
+  returned block's `project` is the file named) and a test that the RES-5 error names that factory's
+  block.
   `withWorkspace`'s existing tests of the three path cases stay, changed only as TST-8 says.
 - **TST-7** The existing behavior tests keep their assertions unchanged:
   `architecture-behavior.test.ts`, the behavior part of `modularity.test.ts`,
@@ -215,7 +223,7 @@ be a breaking change for strangers.
 - **TST-8** Tests that pass a made-up root folder (`/r`, `/abs/root`) or name a tsconfig that is not
   on disk (the relative and absolute cases in `workspace.test.ts`) change only as far as RES-5
   forces: they point at a real folder or file, and the path each expects changes with it. What they
-  check, the elements, the rules and how a path is worked out, stays.
+  check stays: the `boundaries/elements` setting, the rule's options, and how a path is worked out.
 - **TST-9** Vue files are covered. A fixture linted with `withVue` and `withArchitecture` or
   `withModularity` holds three forbidden imports, and each reports a `boundaries/dependencies` error:
   a relative import of a `.vue` file, an aliased import of a `.vue` file, both with the extension
@@ -242,8 +250,8 @@ be a breaking change for strangers.
 
 ### Release
 
-- **REL-1** The commits that change `src/` are `fix:` commits with no breaking-change marker (the
-  owner's call). Releases here are made by release-please (`.github/workflows/release.yml`): after a
+- **REL-1** The commits that change `src/` are `fix:` commits, and no commit on the branch is a
+  `feat:` or carries a breaking-change marker (the owner's call). Releases here are made by release-please (`.github/workflows/release.yml`): after a
   merge to `main` it opens a release pull request, and merging that one publishes. From `fix:`
   commits alone it makes a patch release.
 - **REL-2** The pull request's description names the new `tsconfigPath` option on `withArchitecture`
@@ -255,7 +263,8 @@ be a breaking change for strangers.
   left. It closes issue #11.
 - **REL-3** Two merges happen before the branch `feat/go-public-npm` merges: this work's pull
   request, and the release pull request release-please opens for it (the owner's call).
-- **REL-4** Every check CI runs passes on the branch.
+- **REL-4** Every job in `.github/workflows/ci.yml` passes on the branch. Besides the build, type
+  checks, lint and tests, that includes the docs site build and the commit message check.
 
 ## Alternatives considered
 
@@ -291,8 +300,9 @@ be a breaking change for strangers.
   hand-written block after the factory keeps deciding `project`, as today, and any other key it
   sets, such as an `extensions` list or a second resolver, still applies wherever the block sits. A
   block before the factory loses only its `project` to the factory's, which matters only when it
-  named a different tsconfig; if neither default file exists either, the config throws (RES-5).
-  REL-2 gives the fix: move the path to `tsconfigPath` and drop the keys the factory now sets. A
+  named a different tsconfig. Wherever the block sits, the factory still looks for its own file
+  first: if neither default file exists and no `tsconfigPath` is given, the config throws (RES-5),
+  even though the hand-written block names a file that is there. REL-2 gives the fix: move the path to `tsconfigPath` and drop the keys the factory now sets. A
   block that sets other keys stays, and stays supported. No test pins the `project` case, because no
   setup needs a hand-written `project` any more.
 - **A project has neither `tsconfig.json` nor `jsconfig.json` at `rootDir`.** Its config now throws
@@ -313,10 +323,13 @@ be a breaking change for strangers.
   the config the same tsconfig may be loaded once for each. The cost has not been measured. It is
   accepted because `withWorkspace` has worked this way since it shipped.
 - **One kind of Vue import stays unchecked:** an aliased import of a `.vue` file with the extension
-  left off (a non-goal). A project that writes imports that way can add an `extensions` list with
-  `.vue` in a block of its own after the factory (see the hand-written block risk above); the spike
-  showed that this resolves them.
-- **The spike used bare parser blocks, not the presets.** TST-1, TST-2, TST-2a, TST-4 and TST-9 run
+  left off (a non-goal). A project that writes imports that way can add an `extensions` list in a
+  block of its own after the factory (see the hand-written block risk above). A list given there
+  replaces the TypeScript resolver's defaults, so it has to be the full list with `.vue` added. The
+  spike used the one `withVue` already sets for the other plugin (src/vue.ts):
+  `['.ts', '.tsx', '.d.ts', '.js', '.jsx', '.json', '.vue']`, and it resolved them. DOC-1's sentence
+  on this limit gives that list.
+- **The spike used parser-only config blocks, not the presets.** TST-1, TST-2, TST-2a, TST-4 and TST-9 run
   the same cases with the real presets in the config. No preset writes `import/resolver` (RES-6), so
   the results should hold. If one of those tests fails for a reason the builder cannot fix inside
   this spec, the builder stops and raises it with the owner, and does not weaken or drop the test.
@@ -326,11 +339,9 @@ be a breaking change for strangers.
 
 ## Left to the builder
 
-- The fixtures for TST-1, TST-2, TST-4 and TST-9: new folders, or the existing `arch-app`, `mod-pkg`
-  and `alias-js` fixtures extended, as long as TST-7 holds.
+- The fixtures for every test requirement: new folders, or the existing `arch-app`, `mod-pkg`,
+  `alias-js` and `vue-app` fixtures under `__tests__/fixtures/` extended, as long as TST-7 holds.
 - Where the two default file names live so that alias discovery and `boundariesBlock` share them
   (RES-1a): today they are the unexported `CONFIG_FILES` constant in src/alias-map.ts.
 - The wording of the RES-5 error, within what RES-5 says it names.
-- How `boundariesBlock` learns the factory's name for the error (its `name` option already carries
-  `dabay6/architecture` and the like).
 - The layout of the new text on the guide pages: an options table, a note, or both.
