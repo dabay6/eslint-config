@@ -476,8 +476,8 @@ be a breaking change for strangers.
 
 Once the plan was built, its code was reviewed: a fresh reader read the change, and a second
 session, the fixer, settled what the reader found. The reader found a case the Risks section says
-does not exist, and the fixer reproduced it by running it. The TypeScript resolver reads a `project` path as a glob pattern when the path has `(`,
-a closed `[ ]`, `*` or `?` in it. When ESLint's working directory is the folder whose name has those
+does not exist, and the fixer reproduced it by running it. The TypeScript resolver reads a `project` path as a glob pattern when the path has
+characters such as `(`, a closed `[ ]`, `*`, `?`, or braces that hold a `,` or `..`. When ESLint's working directory is the folder whose name has those
 characters, or a folder below it, the pattern matches nothing. The resolver then drops the tsconfig
 with no message and follows the `tsconfig.json` or `jsconfig.json` of the working directory, or
 none. RES-5 does not catch this, because the file is on disk, and RES-5a's probe does not either,
@@ -504,17 +504,29 @@ another key, `tsconfig.configFile`, which it never reads as a pattern, and a sin
 as that key inside the resolver anyway. Run in the same reproduction, a block that writes
 `{ alwaysTryTypes: true, tsconfig: { configFile: <path> } }` found the aliased import from all four
 working directories, the two inside `app (v2)` included. So the block could stop causing the
-failure, with no check, no error, and nothing that depends on the working directory. It lost for
-three reasons. First, it changes what all three factories write (RES-2, RES-4), and with it every
-test that reads the block, the `withWorkspace` tests that TST-6 holds fixed among them. Second, it breaks a promise in the Risks
-section without a message: a hand-written `import/resolver` block after the factory decides
-`project` today, and would stop deciding anything, because the resolver reads `configFile` first and
-then ignores `project`. A config whose hand-written block names another tsconfig would quietly
-resolve with the default one, and the issue behind this work was filed from a project that has such
-a block. Third, the resolver's README documents `project` and not `tsconfig.configFile`; the key is
-in its options type and is passed through to the library underneath. The error's cost is that a
-project under such a folder that names a tsconfig other than the default cannot build its config
-until a folder is renamed, and that folder may sit above the repository.
+failure, with no check, no error, and nothing that depends on the working directory.
+
+It lost on what it does to a config that already has a hand-written `import/resolver` block after
+the factory, which is the setup the issue behind this work was filed from. ESLint merges the two
+blocks, so the resolver would get the factory's `tsconfig.configFile` and the hand-written
+`project` together. This was run, with a default tsconfig that has no `paths` and a second one
+that has them. With `project` written as a string, which is how the resolver's README and this
+package's guide write it, the resolver throws `projects.map is not a function` on every import,
+relative ones included, so lint fails on every file with a message that does not say what to
+change. With `project` written as an array, the hand-written block still decides. Today, and with
+RES-8, such a block keeps working untouched, and REL-2's advice to delete its `project` key stays
+advice. With the alternative, deleting it becomes a must, in a release that ships as a fix. The
+alternative also changes what all three factories write (RES-2, RES-4), and with it every test that
+reads the block, the `withWorkspace` tests that TST-6 holds fixed among them. Neither way has the
+better footing in the resolver's README, which documents `project` only: the alternative writes a
+key it does not name, and RES-8 calls a function it does not name.
+
+The error's cost is who it stops. A project anywhere under a folder with such a name cannot build
+its config when it names a tsconfig other than the default, or when ESLint runs from a folder below
+`rootDir`, as a lint script of one package in a monorepo does; in the second case the default
+tsconfig is refused too, because the resolver's fallback looks in the working directory. Such a
+project has two ways out that need no code: rename the folder, which may sit above the repository,
+or keep the tsconfig as the default file at `rootDir` and run ESLint from `rootDir`.
 
 - **RES-8** When there is a tsconfig, from `tsconfigPath` or from the default, `boundariesBlock`
   checks while the config is being built, before RES-5a's probe, that the TypeScript resolver will
@@ -534,7 +546,9 @@ until a folder is renamed, and that folder may sit above the repository.
   the resolver's entry through a blanket export and its README does not name it, and it keeps the
   default tsconfig it finds for the life of the process. So RES-8 shares the Risks item on
   different copies of the resolver with RES-5a's probe, and TST-11 is the test that has to pass
-  again when the resolver is upgraded from 4.4.5.
+  again when the resolver is upgraded from 4.4.5. One quiet path is left: the check reads the
+  working directory once, while the config is built, and the resolver reads it again on every call,
+  so a process that changes its working directory between the two is judged by the wrong folder.
 - **TST-11** Two tests of `boundariesBlock`, with a fixture folder that has `(` and `)` in its name
   and holds a tsconfig that is not the default file. With the working directory inside that folder,
   the block throws an error that starts with the factory's name and names the tsconfig path; this
@@ -543,6 +557,6 @@ until a folder is renamed, and that folder may sit above the repository.
 - **DOC-4** The three guide pages name this error where they name the others: `tsconfigPath`'s
   entry and the resolver note on `site/guide/workspace.md`, and the errors item under "Resolving
   imports" on `site/guide/boundaries.md` and `site/guide/modularity.md`. Each says when it happens
-  and the two ways out.
+  and the two ways out named above.
 - **REL-5** The pull request's description names this error beside the ones REL-2 has it name
   (RES-5 and RES-5a), as one more way a config may now throw while it is built.
