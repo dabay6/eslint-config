@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.5.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.0...eslint-config-v9.5.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **zod:** allow strict and loose object factories in the v4 layer ([1728365](https://github.com/dabay6/eslint-config/commit/17283658c67811251797ed7202e20f34dbba3ca2))
+* **zod:** allow strict and loose object factories in the v4 layer ([f076cc1](https://github.com/dabay6/eslint-config/commit/f076cc136ef858991f1280df0f1b84128bb739ac)), closes [#25](https://github.com/dabay6/eslint-config/issues/25)
+
 ## [9.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.4.0...eslint-config-v9.5.0) (2026-12-05)
 
 
