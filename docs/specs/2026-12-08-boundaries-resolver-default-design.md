@@ -492,7 +492,13 @@ that maps `@/*`. With that file as `project`, the resolver found an aliased impo
 above and from an unrelated folder, and did not find it from `app (v2)` or below, while RES-5a's
 probe found its file every time.
 
-The resolver reads only the `project` key as a pattern. It also takes the tsconfig under another
+The review of this entry found a second way the resolver loses a `project` that is on disk, also
+run since. Before it looks for the file, the resolver turns every backslash in a `project` path into
+a slash. On Linux and macOS a backslash can be part of a folder's name, and the path then names
+another place. With a tsconfig under a folder named `back\slash`, the resolver did not find an
+aliased import from any working directory but that folder itself.
+
+The resolver reads only the `project` key as a pattern, and rewrites only that key. It also takes the tsconfig under another
 key, `tsconfig.configFile`, which it never reads as a pattern, and a single `project` ends as that
 key inside the resolver anyway. The key is in the resolver's options type, which it takes from the
 resolving library it is built on; the resolver's README names only `project`. So the block
@@ -531,14 +537,24 @@ What was run for the design chosen:
 - The glob library the resolver uses (`tinyglobby` 0.2.17) was asked about folder names one
   character at a time. It reads a path as a pattern for `(`, `*` and `?` alone, and for `[ ]` and
   `{ }` in the closed forms above. No other character on a keyboard did it, a space included.
+- With the tsconfig under the folder named `back\slash`, the resolver found the aliased import
+  under `tsconfig.configFile` from every working directory tried.
 
-What the design leaves: a project under such a folder that also sets `project` by hand in another
-block gets the resolver's own errors, quoted above, until that key is deleted. That is the owner's
-choice, without a rule to say it more clearly, because it takes both things at once; DOC-5 and
-REL-6 name the case. A project in a folder with none of these characters is untouched by this
-entry.
+What the design leaves is a config that sets `project` by hand in another block, in a project
+whose path has one of the characters. It gets the resolver's own errors, quoted above, until that
+key is deleted. One such setup lints correctly today and stops with this entry: the default
+`tsconfig.json`, ESLint run from `rootDir`, and a hand-written `project`, since the resolver's
+fallback and the hand-written value both land on a tsconfig that works. It stops loudly, on every
+file. For `withWorkspace` this is one more change than RES-5c lists. The trigger is the absolute
+path of each checkout, so the same config can lint on one machine and report the resolver's error
+on another whose checkout sits under such a folder. This is the owner's choice, made without a
+rule to say it more clearly, because it takes both things at once; DOC-5 and REL-6 name the case. A
+project in a folder with none of these characters is untouched by this entry.
 
-This entry changes three items of the Risks section. Folder names with glob characters do make the
+This entry changes four items of the Risks section. The item on a hand-written `import/resolver`
+block holds as written only for a path with none of the characters; for a path with one, a
+hand-written `project` is the error just described, and any other key such a block sets still
+applies. Folder names with glob characters do make the
 resolver drop a `project`, from a working directory inside such a folder, and RES-9 is what handles
 it. The item "The probe cannot tell that a tsconfig was dropped" holds as written only for a path
 with none of the characters; for a path with one, the block writes no `project` to drop. And the
@@ -549,7 +565,9 @@ and it is no worse than what `project` does there today.
 
 - **RES-9** Adds to RES-2. When there is a tsconfig and its path, as the block would write it, has
   none of the characters `*`, `?`, `(`, `)`, `[`, `]`, `{` and `}`, the block writes what RES-2
-  says, with `project`. When the path has one or more of them, the block writes
+  says, with `project`. A backslash counts as one of the characters where it is not the path
+  separator, so on Linux and macOS and not on Windows, where every path has them and the resolver
+  reads them as it should. When the path has one or more of them, the block writes
   `{ typescript: { alwaysTryTypes: true, tsconfig: { configFile: <that path> } } }`, with no
   `project` key. The test is on the characters alone. That is wider than what the resolver reads as
   a pattern, on purpose: it needs no call into the resolver and no working directory, and the other
@@ -566,12 +584,16 @@ and it is no worse than what `project` does there today.
   commit 92b6885 added with a tsconfig that is not the default file, gains layers, an alias in that
   tsconfig, and a file with a forbidden aliased import. Linted with a factory that names that
   tsconfig, with the working directory inside the folder, the file reports a
-  `boundaries/dependencies` error that is not a resolve error (TST-10). The builder sees this test
+  `boundaries/dependencies` error that is not a resolve error (TST-10). The working directory meant
+  is the process's own, which is what the resolver reads under the boundaries plugin; ESLint's `cwd`
+  option alone does not reach it, and a test that sets only that would pass with `project` too. The
+  builder sees this test
   fail while the block writes `project` for that path, as TST-3 has it for the first tests.
 - **TST-13** The choice between the two keys is tested against `boundariesBlock`. For a tsconfig
   under `glob-(v2)`, the returned block's setting is RES-9's second shape and has no `project` key.
-  The choice is also checked for each of the eight characters and for a path with none, in whatever
-  way needs no folder that a file system refuses. Every existing test that reads `project` for a
+  The choice is also checked for each of the eight characters, for a backslash on a system where
+  it is not the separator, and for a path with none, in whatever way needs no folder that a file
+  system refuses. Every existing test that reads `project` for a
   path with none of the characters stays as it is (TST-5, TST-6, TST-8).
 - **DOC-5** The three guide pages say, where they speak of the resolver, what a project under such
   a folder needs to know: under "Resolving imports" on `site/guide/boundaries.md` and
