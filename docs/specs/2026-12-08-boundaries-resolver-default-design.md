@@ -744,5 +744,9 @@ written and seen to fail because no boundaries error is reported, while the bloc
   Release-please also reads a line at the bottom of a commit message that is itself a commit
   subject as one more entry, so the squash's message keeps no such line from the list of commits
   GitHub offers. This repository's pull requests have been merged with merge commits until now, so
-  the merge is a step the owner takes differently for this one; it is the session's call, and the
-  plan's last task, the owner's check of the pull request, takes it in.
+  the merge is a step the owner takes differently for this one; it is the session's call. The owner
+  is told in two places. The pull request's description opens with the instruction to squash and
+  the reason. And once this entry is approved, the plan's last task, the owner's check of the pull
+  request, has its check line and its list of what the description says brought up to date with
+  REL-6 and this requirement: its check line stops allowing a merge commit. That is a change to the
+  plan's wording and to no code.
