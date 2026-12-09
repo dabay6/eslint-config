@@ -66,6 +66,28 @@ climbs a folder, and almost every import from one layer or module to another cli
 nearly every import the factories exist to check goes unchecked, and lint passes. The existing
 behavior tests pass only because their fixtures use relative imports.
 
+What a spike showed. Before this spec was approved, a throwaway script linted small scratch fixtures
+with today's `withArchitecture` and `withModularity`, first as they are and then with a hand-written
+`import/resolver` block after them that names the fixture's config file, which is the setting RES-2
+writes. It used bare parser blocks in place of the presets, and nothing from it is kept. A
+"forbidden import" below is one the factory's rules forbid.
+
+| Forbidden import | Today | With the setting |
+|---|---|---|
+| Relative, to a `.ts` file | reported | reported |
+| `@/` alias, to a `.ts` file | not reported | reported |
+| `#` alias from package.json `imports`, to a `.ts` file | not reported | reported |
+| `@/` alias written inside a `.vue` file, to a `.ts` file | not reported | reported |
+| Relative, to a `.vue` file, extension written | reported | reported |
+| `@/` alias, to a `.vue` file, extension written | not reported | reported |
+| `@/` alias, to a `.vue` file, extension left off | not reported | not reported |
+| `@/` alias in a JavaScript file, aliases in `jsconfig.json`, setting names that file | not reported | reported |
+| The same, setting names a file that is not on disk | not reported | not reported |
+
+The last row is the quiet failure RES-5 turns into an error. The seventh is the one case this work
+leaves unresolved: it is reported only when the resolver object also lists `.vue` among its
+`extensions`.
+
 Why now: the package is published today, at version 9.5.0, to GitHub Packages, where only the owner's
 own projects can install it. Work item `2026-11-10-go-public-npm` is about to move it to the public
 npm registry. Fixing this bug turns a passing lint red in any project with a hidden violation. While
@@ -90,12 +112,12 @@ be a breaking change for strangers.
 - Any change to `eslint-plugin-boundaries` itself.
 - `withTypescript` or `withVue` writing `import/resolver`. The owner dropped this after the idea
   review (see Alternatives considered).
-- Aliased imports whose target is a `.vue` file, such as `@/components/card.vue`. The resolver object
-  the boundaries block writes lists no `.vue` extension, so those stay unresolved, whatever kind of
-  file the import is written in. An aliased import written inside a `.vue` file whose target is a
-  `.ts` or `.js` file is in scope like any other: RES-2's setting applies to every file. This is a
-  known limit (the session's call): DOC-1 documents it, the Risks section says what it costs, and
-  TST-9 makes sure the change does not make imports of `.vue` files worse than they are today.
+- An aliased import of a `.vue` file written without its extension, such as `@/components/card` for
+  `card.vue`. It is not resolved today and stays unresolved, because the resolver object the
+  boundaries block writes lists no `.vue` extension. Every other import that involves a `.vue` file
+  is in scope and resolves (the spike table in Intent; TST-9). This is a known limit and the
+  session's call: Vue's own tooling expects the extension to be written, so the case is rare, and
+  listing `.vue` would add an `extensions` key to what `withWorkspace` emits. DOC-1 documents it.
 - A way to turn the resolver off. A project whose aliases live in a file the default does not find
   names it with `tsconfigPath`.
 - A note under `docs/migrations/`. The package has no outside users to migrate (the session's call).
@@ -194,12 +216,11 @@ be a breaking change for strangers.
   on disk (the relative and absolute cases in `workspace.test.ts`) change only as far as RES-5
   forces: they point at a real folder or file, and the path each expects changes with it. What they
   check, the elements, the rules and how a path is worked out, stays.
-- **TST-9** The change loses no coverage of imports of `.vue` files. A fixture linted with `withVue`
-  and `withArchitecture` or `withModularity` holds a forbidden import whose target is a `.vue` file,
-  written as a relative path, in a layout where that factory forbids it. The builder runs it against
-  the code before the change. If it is reported there, a test keeps it reported after the change. If
-  it is not reported there either, there is nothing to lose: the plan records the command and its
-  output, and no test is kept.
+- **TST-9** Vue files are covered. A fixture linted with `withVue` and `withArchitecture` or
+  `withModularity` holds three forbidden imports, and each reports a `boundaries/dependencies` error:
+  a relative import of a `.vue` file, an aliased import of a `.vue` file, both with the extension
+  written, and an aliased import of a `.ts` file written inside a `.vue` file. The first is reported
+  today, so it is the check that the change loses nothing.
 
 ### Docs
 
@@ -208,7 +229,7 @@ be a breaking change for strangers.
   aliased imports are checked with no resolver settings of the user's own, that a missing tsconfig is
   an error, that a `jsconfig.json` is found when there is no `tsconfig.json`, that this option and
   not `withTypescript`'s `tsconfigRootDir` decides which file the boundaries plugin resolves with,
-  and that an aliased import whose target is a `.vue` file is not resolved yet.
+  and that an aliased import of a `.vue` file is checked only when its extension is written.
 - **DOC-2** `site/guide/workspace.md` is corrected where RES-5a changes what it says: the
   `tsconfigPath` row of its options table and its resolver note both give the default as
   `<rootDir>/tsconfig.json`, and now give the RES-1a default and say that a missing file is an
@@ -291,22 +312,17 @@ be a breaking change for strangers.
   `import-x/resolver` and the boundaries plugin reads `import/resolver`, so with `withTypescript` in
   the config the same tsconfig may be loaded once for each. The cost has not been measured. It is
   accepted because `withWorkspace` has worked this way since it shipped.
-- **Vue projects stay partly unchecked.** In a Vue app the components are `.vue` files, so aliased
-  imports of them from other layers are among the ones the factories exist to check, and they stay
-  unresolved (a non-goal). The fix would add an `extensions` list with `.vue` to the shared resolver
-  object, as `withVue` does for the other plugin (src/vue.ts), which changes what `withWorkspace`
-  emits. It is left for later; until then a project can add that list in a block of its own after
-  the factory (see the hand-written block risk above). The change must not make things worse in the
-  meantime: the TypeScript resolver's default extensions have no `.vue`, and whether a relative
-  import of a `.vue` file still resolves once this resolver handles it has not been checked. TST-9
-  is the check; if it shows a loss, the builder stops and raises it.
-- **Three things are assumed, not checked,** because nothing was run while this spec was written:
-  that the TypeScript resolver resolves aliases from a `jsconfig.json` named as `project` (TST-4; its
-  source takes any existing file as the config file), that it resolves a
-  package.json `imports` alias (TST-2a; src/typescript.ts records one case where it does not, for
-  workspace packages under TypeScript 6), and the `.vue` point above (TST-9). Each has its test. If
-  one fails for a reason the builder cannot fix inside this spec, the builder stops and raises it
-  with the owner, and does not weaken or drop the test.
+- **One kind of Vue import stays unchecked:** an aliased import of a `.vue` file with the extension
+  left off (a non-goal). A project that writes imports that way can add an `extensions` list with
+  `.vue` in a block of its own after the factory (see the hand-written block risk above); the spike
+  showed that this resolves them.
+- **The spike used bare parser blocks, not the presets.** TST-1, TST-2, TST-2a, TST-4 and TST-9 run
+  the same cases with the real presets in the config. No preset writes `import/resolver` (RES-6), so
+  the results should hold. If one of those tests fails for a reason the builder cannot fix inside
+  this spec, the builder stops and raises it with the owner, and does not weaken or drop the test.
+  One known difference between setups: src/typescript.ts records a case where the TypeScript
+  resolver does not resolve a `#` import, for workspace packages under TypeScript 6. The spike's `#`
+  alias pointed inside the same package.
 
 ## Left to the builder
 
