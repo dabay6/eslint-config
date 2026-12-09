@@ -469,3 +469,55 @@ be a breaking change for strangers.
   `boundariesBlock` learns the factory's name for them.
 - How `boundariesBlock` imports the resolver's `resolve` function for the probe.
 - The layout of the new text on the guide pages: an options table, a note, or both.
+
+## Amendments
+
+### 2026-12-09: A tsconfig the resolver would drop is an error
+
+The code review of the plan found a case the Risks section says does not exist, and reproduced it by
+running it. The TypeScript resolver reads a `project` path as a glob pattern when the path has `(`,
+a closed `[ ]`, `*` or `?` in it. When ESLint's working directory is the folder whose name has those
+characters, or a folder below it, the pattern matches nothing. The resolver then drops the tsconfig
+with no message and follows the `tsconfig.json` or `jsconfig.json` of the working directory, or
+none. RES-5 does not catch this, because the file is on disk, and RES-5a's probe does not either,
+because a relative lookup works without a tsconfig. The project's `paths` aliases are lost and lint
+passes, which is the quiet failure the anti-goals rule out.
+
+The spike's round with such folder names did not show it. From outside the folder the path matches
+itself, and from inside the spike used the folder's own `tsconfig.json`, which is also where the
+resolver's fallback lands. In the reproduction, a folder named `app (v2)` held a `tsconfig.app.json`
+that maps `@/*`. With that file as `project`, the resolver found an aliased import from the folder
+above and from an unrelated folder, and did not find it from `app (v2)` or below, while RES-5a's
+probe found its file every time.
+
+The review's fix makes this case an error, and the owner settled the review's question about it by
+asking for it to be recorded here. It adds a third way a config throws to the two RES-5c lists for
+`withWorkspace`, so where RES-5c says "in these ways and no others", this entry adds one. It also
+corrects the Risks section's sentence that folder names with glob characters do not make the
+resolver drop a `project`: they do, from a working directory inside such a folder. What a config
+writes does not change (RES-2, RES-4).
+
+- **RES-8** When there is a tsconfig, from `tsconfigPath` or from the default, `boundariesBlock`
+  checks while the config is being built, before RES-5a's probe, that the TypeScript resolver will
+  follow that file. It asks the resolver itself: it calls the resolver's exported `normalizeOptions`
+  function with the options RES-2 is about to write, and compares the tsconfig file the answer names
+  with the block's own. When the resolver would follow another file, or none, `boundariesBlock`
+  throws. The error starts with the factory's name, names the tsconfig path and the working
+  directory, and says to rename the folder or to run ESLint from outside it. Three cases follow from
+  asking the resolver, and all are meant. When the resolver's fallback lands on the block's own
+  tsconfig, as with the default `tsconfig.json` of the working directory, nothing throws, because
+  lint follows that file. A path the resolver expands to more than one tsconfig throws, in line with
+  RES-5's one file. And the check judges by the working directory of the process that builds the
+  config, which is the one the resolver uses when the boundaries plugin calls it. The wording of the
+  error is the fixer's call.
+- **TST-11** Two tests of `boundariesBlock`, with a fixture folder that has `(` and `)` in its name
+  and holds a tsconfig that is not the default file. With the working directory inside that folder,
+  the block throws an error that starts with the factory's name and names the tsconfig path; this
+  test fails without RES-8. From the repository's root, the same folder and file build a block that
+  names the file, so the check does not refuse every folder with such a name.
+- **DOC-4** The three guide pages name this error where they name the others: `tsconfigPath`'s
+  entry and the resolver note on `site/guide/workspace.md`, and the errors item under "Resolving
+  imports" on `site/guide/boundaries.md` and `site/guide/modularity.md`. Each says when it happens
+  and the two ways out.
+- **REL-5** The pull request's description names this error with the two REL-2 names, as a third
+  way a config may now throw while it is built.
