@@ -72,8 +72,8 @@ launch it would be a breaking change for strangers.
   extension, so those stay unresolved. This is a known limit (the session's call): DOC-1 documents
   it, the Risks section says what it costs, and TST-9 makes sure the change does not make `.vue`
   imports worse than they are today.
-- A way to turn the resolver off, or an automatic fallback to `jsconfig.json`. A project whose
-  aliases live in another file, `jsconfig.json` included, names it with `tsconfigPath` (TST-4).
+- A way to turn the resolver off. A project whose aliases live in a file the default does not find
+  names it with `tsconfigPath`.
 - A note under `docs/migrations/`. The package has no outside users to migrate (the session's call).
 
 **Anti-goals,** failures even if it technically works:
@@ -89,9 +89,15 @@ launch it would be a breaking change for strangers.
 ### The resolver rule
 
 - **RES-1** `boundariesBlock` takes an optional `tsconfigPath` in place of `resolverProject`, and works
-  out the resolver's tsconfig itself: with no `tsconfigPath`, `<rootDir>/tsconfig.json`; with a
-  relative one, that path under `rootDir`; with an absolute one, that path unchanged. This is the rule
+  out the resolver's tsconfig itself: with a relative `tsconfigPath`, that path under `rootDir`; with
+  an absolute one, that path unchanged; with none, the default in RES-1a. This is the rule
   `withWorkspace` applies today, moved (the owner's call).
+- **RES-1a** The default is the first of `<rootDir>/tsconfig.json` and `<rootDir>/jsconfig.json` that
+  exists. When `tsconfig.json` exists, that is what `withWorkspace` uses today. The `jsconfig.json`
+  step is new, and the session's call: it is the order the package already uses to find a project's
+  aliases (`CONFIG_FILES` in src/alias-map.ts, which decides whether `withBase` turns on
+  `dabay6/no-relative-parent-import`), and the order the resolver uses itself. The two file names
+  and their order are written in one place that both uses share.
 - **RES-2** `boundariesBlock` always writes `settings['import/resolver']`, as
   `{ typescript: { alwaysTryTypes: true, project: <the path from RES-1> } }`. That is the object
   `withWorkspace`'s block carries today. The block keeps having no `files` key, so the setting applies
@@ -102,9 +108,10 @@ launch it would be a breaking change for strangers.
 - **RES-4** `withWorkspace` passes its `tsconfigPath` to `boundariesBlock` and no longer works the path
   out itself. For the same options and a tsconfig that exists, the config it returns is the same as
   today's.
-- **RES-5** When the file RES-1 arrives at does not exist, `boundariesBlock` throws while the config
-  is being built. The error names the factory, the path it looked for, and the `tsconfigPath` option
-  as the way to name another file. The check is only that the file exists, not that it parses. It
+- **RES-5** `boundariesBlock` throws while the config is being built when a `tsconfigPath` was given
+  and that file does not exist, and when none was given and neither default file exists. The error
+  names the factory, the path or paths it looked for, and the `tsconfigPath` option as the way to name
+  another file. The check is only that the file exists, not that it parses. It
   applies to all three factories, so it is the one change to `withWorkspace`'s behavior. This is the
   session's call. The reason is what the resolver does with a missing file:
   `eslint-import-resolver-typescript` 4.4.5 drops a `project` path that is not on disk and falls back,
@@ -118,14 +125,14 @@ launch it would be a breaking change for strangers.
 
 ### Tests
 
-- **TST-1** A new fixture folder under `__tests__/fixtures/` for `withArchitecture`, whose
-  `tsconfig.json` maps `@/*` to its `src` folder. It holds at least one allowed import between layers
-  and one forbidden one, both written with the alias. Linted with `withTypescript` and
-  `withArchitecture({ rootDir })` and nothing else, the forbidden file reports at least one
-  `boundaries/dependencies` error and the allowed file reports none.
-- **TST-2** The same for `withModularity`: a new alias fixture where a module imports another
-  module's internals through the alias (forbidden) and another module's public root through the alias
-  (allowed), linted with `withTypescript` and `withModularity({ rootDir })` and nothing else.
+- **TST-1** A fixture for `withArchitecture` whose `tsconfig.json` maps `@/*` to its `src` folder
+  holds at least one allowed import between layers and one forbidden one, both written with the
+  alias. Linted with `withTypescript` and `withArchitecture({ rootDir })` and nothing else, the
+  forbidden file reports at least one `boundaries/dependencies` error and the allowed file reports
+  none.
+- **TST-2** The same for `withModularity`: a module imports another module's internals through the
+  alias (forbidden) and another module's public root through the alias (allowed), linted with
+  `withTypescript` and `withModularity({ rootDir })` and nothing else.
 - **TST-2a** The TST-2 fixture also holds a forbidden import written with a package.json `imports`
   alias (`#...`), and it reports a `boundaries/dependencies` error too, so the goal holds for both
   kinds of alias.
@@ -135,18 +142,20 @@ launch it would be a breaking change for strangers.
   tests pass.
 - **TST-4** A factory works without `withTypescript`, in a JavaScript project: a fixture with no
   `tsconfig.json`, whose alias is in a `jsconfig.json`, holds a JavaScript file with a forbidden
-  aliased import. Linted with the boundaries block alone and `tsconfigPath: 'jsconfig.json'`, it
-  reports a `boundaries/dependencies` error. One of the two factories is enough. This is also the one
-  test where a `tsconfigPath` other than the default decides what resolves.
+  aliased import. Linted with the boundaries block alone and no `tsconfigPath`, it reports a
+  `boundaries/dependencies` error. One of the two factories is enough.
 - **TST-5** For `withArchitecture` and for `withModularity`, tests show the `project` in the returned
-  block for `tsconfigPath` left out, relative, and absolute, as RES-1 says. `withWorkspace`'s existing
+  block for `tsconfigPath` left out, relative, and absolute, as RES-1 and RES-1a say. `withWorkspace`'s existing
   tests of the same three cases keep their assertions.
-- **TST-6** For each of the three factories, a test shows that a tsconfig that does not exist throws,
-  and that the message contains the path.
+- **TST-6** For each of the three factories, tests show both throws of RES-5: a `tsconfigPath` that
+  is not on disk, and a root folder with neither default file. Each message contains the path.
 - **TST-7** The existing behavior tests keep their assertions unchanged:
   `architecture-behavior.test.ts`, the behavior part of `modularity.test.ts`,
   `workspace-behavior.test.ts`, `boundaries-characterization.test.ts` and
-  `workspace-mechanism.test.ts`. They prove that relative imports are still checked as before.
+  `workspace-mechanism.test.ts`. They prove that relative imports are still checked as before. One
+  setup changes: `workspace-mechanism.test.ts` appends a hand-written `import/resolver` block after
+  `boundariesBlock`. That block is removed and the assertions kept, so the test exercises the
+  resolver `boundariesBlock` now writes.
 - **TST-8** Tests that pass a made-up root folder (`/r`, `/abs/root`) or name a tsconfig that is not
   on disk change only as far as RES-5 forces: they point at a real folder or file. What they assert
   about elements, rules and paths stays.
@@ -161,9 +170,9 @@ launch it would be a breaking change for strangers.
 - **DOC-1** `site/guide/boundaries.md` and `site/guide/modularity.md` document `tsconfigPath`: what it
   is for, how a relative and an absolute path are read, and the default. Each page also says that
   aliased imports are checked with no resolver settings of the user's own, that a missing tsconfig is
-  an error, that a JavaScript project names its `jsconfig.json` with `tsconfigPath`, that this option
-  and not `withTypescript`'s `tsconfigRootDir` decides which file the boundaries plugin resolves
-  with, and that aliased imports of `.vue` files are not resolved yet.
+  an error, that a `jsconfig.json` is found when there is no `tsconfig.json`, that this option and
+  not `withTypescript`'s `tsconfigRootDir` decides which file the boundaries plugin resolves with,
+  and that aliased imports of `.vue` files are not resolved yet.
 - **DOC-2** The resolver note in `site/guide/workspace.md` says that a missing tsconfig is now an
   error. Nothing else on that page changes.
 - **DOC-3** The new option has a doc comment on `WithArchitectureOptions` and `WithModularityOptions`,
@@ -174,8 +183,10 @@ launch it would be a breaking change for strangers.
 
 - **REL-1** The commits that change `src/` are `fix:` commits with no breaking-change marker, so
   release-please cuts a patch release (the owner's call).
-- **REL-2** The pull request's description says that lint may now report `boundaries/dependencies`
-  errors on aliased imports it did not check before, and that these are real violations. It says what
+- **REL-2** The pull request's description names the new `tsconfigPath` option on `withArchitecture`
+  and `withModularity`, because a patch release's changelog lists no new options. It says that lint
+  may now report `boundaries/dependencies` errors on aliased imports it did not check before, and
+  that these are real violations. It says what
   to do with a hand-written `import/resolver` block: delete it, and if it named a tsconfig other than
   `<rootDir>/tsconfig.json`, pass that path as `tsconfigPath`. It closes issue #11.
 - **REL-3** The pull request merges, and the release that follows it is cut, before the branch of
@@ -197,6 +208,9 @@ launch it would be a breaking change for strangers.
   change without the others.
 - **An option named `resolverProject` on `withArchitecture`,** as issue #11 proposed. Rejected:
   `withWorkspace` already calls the same thing `tsconfigPath`, and one name is easier to learn.
+- **A default that looks for `tsconfig.json` only.** This was the first draft. Rejected after the spec
+  review: the package's alias discovery already accepts `jsconfig.json`, so a JavaScript project would
+  be told to use aliases by one part of the package and get an error from another.
 - **Writing `import/resolver` only when the tsconfig exists.** Rejected: a project with a mistyped
   path, or with no `tsconfig.json` at its root, would get the old bug back with no message.
 - **Fixing the plugin upstream, or writing a plugin of the project's own.** Either is far larger than
@@ -213,9 +227,13 @@ launch it would be a breaking change for strangers.
   different tsconfig; if `<rootDir>/tsconfig.json` is missing as well, the config throws (RES-5).
   Either way the fix is the one REL-2 gives: move the path to `tsconfigPath` and delete the block. No
   test pins this, because no supported setup needs the hand-written block any more.
-- **A project has no `tsconfig.json` at `rootDir`.** Its config now throws (RES-5). The error names
-  the path and the option, and `tsconfigPath` fixes it. A project with no tsconfig or jsconfig at all
-  has to add one; there is no way to turn the resolver off (a non-goal).
+- **A project has neither `tsconfig.json` nor `jsconfig.json` at `rootDir`.** Its config now throws
+  (RES-5). When its config file is elsewhere, the error names the option that fixes it. When it has
+  no such file at all, it has to add one: there is no way to turn the resolver off (a non-goal). That
+  breaks one setup that works today, a JavaScript project with only relative imports, which the
+  plugin checks without a resolver. Accepted as the session's call: every example in the guide pairs
+  a boundary factory with a TypeScript preset, which already needs a `tsconfig.json`, and an error is
+  the only outcome that cannot hide an unchecked import.
 - **`withTypescript`'s `tsconfigRootDir` and the factory's `rootDir` can name different folders,** so
   the two plugins can resolve with different tsconfigs. This is already true of `withWorkspace`.
   DOC-1 says which option decides for boundaries.
@@ -232,7 +250,8 @@ launch it would be a breaking change for strangers.
   once this resolver handles it has not been checked. TST-9 is the check; if it shows a loss, the
   builder stops and raises it.
 - **Three things are assumed, not checked,** because nothing was run while this spec was written:
-  that the resolver follows a `jsconfig.json` named as `project` (TST-4), that it resolves a
+  that the resolver resolves aliases from a `jsconfig.json` named as `project` (TST-4; its source
+  takes any existing file as the config file), that it resolves a
   package.json `imports` alias (TST-2a; src/typescript.ts records one case where it does not, for
   workspace packages under TypeScript 6), and the `.vue` point above (TST-9). Each has its test. If
   one fails for a reason the builder cannot fix inside this spec, the builder stops and raises it
@@ -240,7 +259,8 @@ launch it would be a breaking change for strangers.
 
 ## Left to the builder
 
-- The names and contents of the fixtures for TST-1, TST-2, TST-4 and TST-9.
+- The fixtures for TST-1, TST-2, TST-4 and TST-9: new folders, or the existing `arch-app`, `mod-pkg`
+  and `alias-js` fixtures extended, as long as TST-7 holds.
 - Where each test goes: the path rule and the missing-file error can be tested once against
   `boundariesBlock` plus a pass-through test per factory, or per factory.
 - The wording of the RES-5 error, within what RES-5 says it names.
