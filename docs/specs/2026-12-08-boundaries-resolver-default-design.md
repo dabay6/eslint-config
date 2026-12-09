@@ -482,8 +482,8 @@ repository uses lists each changed file on the work item as an amendment of the 
 builder gives each one its reason there, which the owner reads beside the diff when checking the
 work.
 
-**RES-9's characters,** or "the characters", are the nine RES-9 lists: the eight `*`, `?`, `(`,
-`)`, `[`, `]`, `{` and `}` on every system, and the backslash on Linux and macOS only.
+**RES-9's characters,** or "the characters", are the six RES-9 lists: the five `*`, `?`, `(`, `[`
+and `{` on every system, and the backslash on Linux and macOS only.
 
 **The working directory** in this entry is the one of the process that runs ESLint, the folder
 Node's `process.cwd()` returns. That is what the TypeScript resolver reads when the boundaries
@@ -549,6 +549,17 @@ What was run for the design chosen:
   `{ }` in the closed forms above. No other character on a keyboard did it, a space included.
 - With the tsconfig under the folder named `back\slash`, the resolver found the aliased import
   under `tsconfig.configFile` from every working directory tried.
+- Folders named with `?`, `(`, `[ ]` and `{ , }` were each run under both keys from four working
+  directories: inside the folder, below it, above it and an unrelated one. With `project` the
+  aliased import was lost from inside and below; with `tsconfig.configFile` it was found from all
+  four. Folders named with an unclosed `[` or `{` resolved under both keys from all four.
+- A folder with `*` in its name is the exception, and stays a limit. Under `tsconfig.configFile`
+  relative imports resolve there and aliased ones do not, from any working directory, because a
+  `paths` mapping itself uses the asterisk. Under `project` the path is a pattern that can also
+  match the tsconfigs of neighboring folders. So aliased imports in a project under such a folder
+  stay unchecked, with no message. No such folder can exist on Windows. This is the quiet path this
+  entry leaves open, and it is the session's call to name it and not to throw for it: the block
+  cannot tell whether the tsconfig's aliases matter to the project.
 
 **What the design leaves.** One kind of config fails where the block writes `tsconfig.configFile`:
 one that also sets `project` by hand, in a block of its own before or after the factory. ESLint
@@ -570,7 +581,15 @@ The failure needs two things at once: a tsconfig whose path has one of RES-9's c
 `project` set by hand. Without the first, the block writes `project` as approved and the
 hand-written block works as it does today. Without the second, there is nothing to clash. The
 owner chose this design without a rule that would say the error more clearly, because it takes
-both; DOC-5 and REL-6 name the case and the fix, which is to delete the hand-written `project`.
+both; DOC-5 and REL-6 name the case and the fix. The fix is to delete the hand-written `project`
+and let the factory name the tsconfig. When the hand-written `project` named one tsconfig other
+than the default, that path goes into `tsconfigPath`. When it named several, `tsconfigPath` cannot
+hold them, and deleting the key alone would leave the aliases of all but one unresolved, with no
+message; the fix there is one tsconfig that lists the others under `references`, named as
+`tsconfigPath`. The resolver follows `references` under either key, as the runs above showed.
+
+An array `project` can also end in a third message, `The tsconfig path must be absolute`, when an
+entry is a relative path; that was run against the resolver.
 
 Some configs with both lint correctly today and stop with this entry, and they are named here so
 that approving the entry is approving that. Today the hand-written `project` replaces the
@@ -605,9 +624,9 @@ This entry changes how four items of the Risks section read:
   item is about a block that names no tsconfig at all (RES-5b). RES-9's second shape has no
   `project` key but does name its tsconfig, so the item does not apply to it.
 - **The probe and the plugin could use different copies of the TypeScript resolver.** It gains a
-  case: a project's own copy at another major version may not know `tsconfig.configFile`, and would
-  then follow the working directory's default tsconfig. That is not checked, because only 4.4.5 is
-  installed, and it is no worse than what `project` does for such a path today.
+  case: a project's own copy of the resolver at a version other than 4.4.5 may not know
+  `tsconfig.configFile`, and would then follow the working directory's default tsconfig for such a
+  path, from every working directory. That is not checked, because only 4.4.5 is installed.
 
 The order of building matters for the proof TST-3 asks for. The code on the branch throws for a
 path such as the fixture's when the working directory is inside it, because of the check commit
@@ -616,16 +635,19 @@ written and seen to fail because no boundaries error is reported, while the bloc
 `project` for every path. Then RES-9 is built, and the test passes.
 
 - **RES-9** Adds to RES-2. When there is a tsconfig, the block chooses the key by the tsconfig's
-  path as it would write it, which is absolute when `rootDir` is. When that path has none of the
-  characters `*`, `?`, `(`, `)`, `[`, `]`, `{` and `}`, the block writes what RES-2 says, with
-  `project`. When it has one or more, the block writes
+  path as it would write it, which is absolute when `rootDir` is, as every guide has it. When that
+  path has none of the characters `*`, `?`, `(`, `[` and `{`, the block writes what RES-2 says,
+  with `project`. When it has one or more, the block writes
   `{ typescript: { alwaysTryTypes: true, tsconfig: { configFile: <that path> } } }`, with no
   `project` key. A backslash counts as one of the characters where it is not the path separator,
   which the block reads from Node's `path.sep`: it counts on Linux and macOS, and not on Windows,
   where every path has backslashes and the resolver reads them as it should. The test is on the
-  characters alone. That is wider than what the resolver reads as a pattern, on purpose: it needs no
-  call into the resolver and no working directory, and the other key costs nothing where `project`
-  would have worked. The choice is made by one function of the path and the separator, so that it
+  characters alone. That is wider than what the resolver reads as a pattern, since `[` and `{` make
+  one only when closed, and on purpose: it needs no call into the resolver and no working
+  directory. The list is no wider than that, because the other key has one cost, the clash with a
+  hand-written `project` described above: the closing characters `)`, `]` and `}` are left out,
+  since none makes a pattern without its opening one. A relative `rootDir` is not covered: a path
+  that starts with `!` is read as a pattern too, and no absolute path starts with one. The choice is made by one function of the path and the separator, so that it
   can be tested on strings (TST-13). Its name and its file are left to the builder; its module
   exports it for the test, and `src/index.ts` does not (RES-7). RES-5a's probe is called with the options the block is about
   to write, whichever they are. RES-4 holds for a path with none of the characters. For a path with
@@ -651,9 +673,9 @@ written and seen to fail because no boundaries error is reported, while the bloc
   only ESLint's `cwd` option is not enough, and such a test would pass with `project` too. The
   builder sees this test fail for the reason TST-3 gives, in the order set out above.
 - **TST-13** The choice between the two keys is tested in two ways. The function RES-9 asks for is
-  tested on strings: a path with each of the eight characters that count everywhere, a path with a backslash and `/` as
+  tested on strings: a path with each of the five characters that count everywhere, a path with a backslash and `/` as
   the separator, a path with a backslash and `\` as the separator, and a path with none. The first
-  nine choose `tsconfig.configFile`; the last two choose `project`. That covers the Windows half of
+  six choose `tsconfig.configFile`; the last two choose `project`. That covers the Windows half of
   RES-9 on the Linux machines CI runs on. And against `boundariesBlock`, for the tsconfig under
   `glob-(v2)`, the returned block's setting is RES-9's second shape and has no `project` key; this
   is the existing test "a tsconfig under a folder with glob characters in its name is followed from
@@ -661,19 +683,21 @@ written and seen to fail because no boundaries error is reported, while the bloc
   that reads `project` stays as it is (TST-5, TST-6, TST-8). Those tests build their paths under
   the checkout, so they hold where the checkout's own path has none of the characters, as it does
   in CI; in a checkout under such a folder they would expect the wrong key, and this entry does not
-  change that.
+  change that. Such a checkout already fails the behavior tests today, where the resolver drops the
+  tsconfig, so it is not a setup that works and is lost.
 - **DOC-5** The three guide pages say, where they speak of the resolver, what a project needs to
   know when its tsconfig's path has one of RES-9's characters, which in practice means a folder
   above it has: under "Resolving imports" on `site/guide/boundaries.md` and
   `site/guide/modularity.md`, and in the resolver note on `site/guide/workspace.md`. They name the
-  eight characters, and the backslash as one more on Linux and macOS, say that such a project is
+  five characters, and the backslash as one more on Linux and macOS, say that such a project is
   checked like any other, and say that a hand-written `import/resolver` block there must not set
   `project`. They quote the error a `project` string gives,
-  `Resolve error: TypeError: projects.map is not a function`, say that an array can also give
-  `Resolve error: Cannot resolve tsconfig at path`, and give the fix: pass the path as `tsconfigPath` when it is
-  not the default, and delete the key.
+  `Resolve error: TypeError: projects.map is not a function`, say that an array can give other
+  `Resolve error` messages, and give the fix in both its forms, for one tsconfig and for several,
+  as set out above. They also name the limit for a folder with `*` in its name.
 - **REL-6** The pull request's description says, beside what REL-2 has it say, that a project whose
   tsconfig's path has one of RES-9's characters, which it lists, now has its aliased imports checked
   from any working directory, `withWorkspace` included, and that a hand-written `project` in such a project has to
-  go, with the error it gives until then. The commits that change `src/` for this entry are `fix:`
+  go, with the error it gives until then and the fix in both its forms. It names the limit for a
+  folder with `*` in its name. The commits that change `src/` for this entry are `fix:`
   commits (REL-1).
