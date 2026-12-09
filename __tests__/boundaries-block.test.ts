@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { boundariesBlock } from '@/boundaries-block.ts';
 
@@ -107,6 +107,12 @@ describe('boundariesBlock resolver: which tsconfig it follows', () => {
       typescript: { alwaysTryTypes: true, project: at('ts-jsonc', 'tsconfig.json') },
     });
   });
+
+  test('a tsconfig under a folder with glob characters in its name is followed from another working directory', () => {
+    expect(resolverOf(at('glob-(v2)'), 'tsconfig.app.json')).toEqual({
+      typescript: { alwaysTryTypes: true, project: at('glob-(v2)', 'tsconfig.app.json') },
+    });
+  });
 });
 
 describe('boundariesBlock resolver: what it refuses', () => {
@@ -150,5 +156,17 @@ describe('boundariesBlock resolver: what it refuses', () => {
     expect(message).toMatch(/^withTest: /);
     expect(message).toContain(at('tsconfig-extends-missing', 'tsconfig.json'));
     expect(message).toContain('Tsconfig not found');
+  });
+
+  test('a tsconfig the resolver drops throws, naming the factory and the path', () => {
+    // From inside a folder with glob characters in its name, the resolver reads the path as a
+    // pattern that matches nothing, and quietly follows the working directory's default instead.
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(at('glob-(v2)'));
+    const message = errorOf(at('glob-(v2)'), 'tsconfig.app.json');
+
+    cwd.mockRestore();
+
+    expect(message).toMatch(/^withTest: /);
+    expect(message).toContain(at('glob-(v2)', 'tsconfig.app.json'));
   });
 });
