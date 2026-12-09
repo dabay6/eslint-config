@@ -578,7 +578,7 @@ factory's, so such a config works whenever the resolver ends on a tsconfig that 
 project needs. Three ways it does:
 
 - The hand-written `project` is written without any of the characters, as a relative path such as
-  `./tsconfig.app.json` is. The resolver does not misread it, from any working directory.
+  `./tsconfig.app.json` is. The resolver does not misread it.
 - ESLint runs from outside the folder whose name has the characters. The resolver keeps a
   `project` that has them, as the reproduction showed.
 - The tsconfig is the default `tsconfig.json` at `rootDir` and ESLint runs from `rootDir`. If the
