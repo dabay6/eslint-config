@@ -572,7 +572,8 @@ does not change that. So under a folder with one of the characters, with ESLint 
 `import-x/no-unresolved` on every aliased import, as it does today. That was run, in `app (v2)`
 with `withTypescript` and `withArchitecture`: with `project` the forbidden aliased import gave that
 error and no boundaries error; with RES-9's shape it gave that error and the boundaries error.
-From `rootDir` itself the file gave the boundaries error alone. It is a loud failure, it is not new,
+From `rootDir` itself the file gave the boundaries error and no `import-x/no-unresolved`, under
+either shape. It is a loud failure, it is not new,
 and fixing it belongs to the presets, in work of its own. What this entry changes is the boundaries
 check, and DOC-5 and REL-6 say no more than that.
 
