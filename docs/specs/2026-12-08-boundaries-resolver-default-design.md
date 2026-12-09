@@ -474,8 +474,9 @@ be a breaking change for strangers.
 
 ### 2026-12-09: A tsconfig the resolver would drop is an error
 
-The code review of the plan found a case the Risks section says does not exist, and reproduced it by
-running it. The TypeScript resolver reads a `project` path as a glob pattern when the path has `(`,
+Once the plan was built, its code was reviewed: a fresh reader read the change, and a second
+session, the fixer, settled what the reader found. The reader found a case the Risks section says
+does not exist, and the fixer reproduced it by running it. The TypeScript resolver reads a `project` path as a glob pattern when the path has `(`,
 a closed `[ ]`, `*` or `?` in it. When ESLint's working directory is the folder whose name has those
 characters, or a folder below it, the pattern matches nothing. The resolver then drops the tsconfig
 with no message and follows the `tsconfig.json` or `jsconfig.json` of the working directory, or
@@ -490,12 +491,30 @@ that maps `@/*`. With that file as `project`, the resolver found an aliased impo
 above and from an unrelated folder, and did not find it from `app (v2)` or below, while RES-5a's
 probe found its file every time.
 
-The review's fix makes this case an error, and the owner settled the review's question about it by
-asking for it to be recorded here. It adds a third way a config throws to the two RES-5c lists for
+The fixer made this case an error (RES-8). A second reader then asked whether an error the spec
+does not list should stay, and the owner answered that it stays and is recorded here. It adds a third way a config throws to the two RES-5c lists for
 `withWorkspace`, so where RES-5c says "in these ways and no others", this entry adds one. It also
 corrects the Risks section's sentence that folder names with glob characters do not make the
 resolver drop a `project`: they do, from a working directory inside such a folder. What a config
 writes does not change (RES-2, RES-4).
+
+One alternative was weighed, and it lost; this is the session's call, put to the owner with this
+entry. The resolver reads only the `project` key as a pattern. It also takes the tsconfig under
+another key, `tsconfig.configFile`, which it never reads as a pattern, and a single `project` ends
+as that key inside the resolver anyway. Run in the same reproduction, a block that writes
+`{ alwaysTryTypes: true, tsconfig: { configFile: <path> } }` found the aliased import from all four
+working directories, the two inside `app (v2)` included. So the block could stop causing the
+failure, with no check, no error, and nothing that depends on the working directory. It lost for
+three reasons. First, it changes what all three factories write (RES-2, RES-4), and with it every
+test that reads the block, the `withWorkspace` tests that TST-6 holds fixed among them. Second, it breaks a promise in the Risks
+section without a message: a hand-written `import/resolver` block after the factory decides
+`project` today, and would stop deciding anything, because the resolver reads `configFile` first and
+then ignores `project`. A config whose hand-written block names another tsconfig would quietly
+resolve with the default one, and the issue behind this work was filed from a project that has such
+a block. Third, the resolver's README documents `project` and not `tsconfig.configFile`; the key is
+in its options type and is passed through to the library underneath. The error's cost is that a
+project under such a folder that names a tsconfig other than the default cannot build its config
+until a folder is renamed, and that folder may sit above the repository.
 
 - **RES-8** When there is a tsconfig, from `tsconfigPath` or from the default, `boundariesBlock`
   checks while the config is being built, before RES-5a's probe, that the TypeScript resolver will
@@ -508,8 +527,14 @@ writes does not change (RES-2, RES-4).
   tsconfig, as with the default `tsconfig.json` of the working directory, nothing throws, because
   lint follows that file. A path the resolver expands to more than one tsconfig throws, in line with
   RES-5's one file. And the check judges by the working directory of the process that builds the
-  config, which is the one the resolver uses when the boundaries plugin calls it. The wording of the
-  error is the fixer's call.
+  config, which is the one the resolver uses when the boundaries plugin calls it. The error gives
+  one cause, the path read as a pattern, because that is the only way the resolver's answer can
+  differ for a file that is on disk: a path without those characters is not read as a pattern, and
+  comes back as it went in. The wording of the error is the fixer's call. `normalizeOptions` reaches
+  the resolver's entry through a blanket export and its README does not name it, and it keeps the
+  default tsconfig it finds for the life of the process. So RES-8 shares the Risks item on
+  different copies of the resolver with RES-5a's probe, and TST-11 is the test that has to pass
+  again when the resolver is upgraded from 4.4.5.
 - **TST-11** Two tests of `boundariesBlock`, with a fixture folder that has `(` and `)` in its name
   and holds a tsconfig that is not the default file. With the working directory inside that folder,
   the block throws an error that starts with the factory's name and names the tsconfig path; this
@@ -519,5 +544,5 @@ writes does not change (RES-2, RES-4).
   entry and the resolver note on `site/guide/workspace.md`, and the errors item under "Resolving
   imports" on `site/guide/boundaries.md` and `site/guide/modularity.md`. Each says when it happens
   and the two ways out.
-- **REL-5** The pull request's description names this error with the two REL-2 names, as a third
-  way a config may now throw while it is built.
+- **REL-5** The pull request's description names this error beside the ones REL-2 has it name
+  (RES-5 and RES-5a), as one more way a config may now throw while it is built.
