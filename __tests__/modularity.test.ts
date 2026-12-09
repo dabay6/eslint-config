@@ -1,11 +1,12 @@
 import type { ESLint } from 'eslint';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { withModularity } from '@/modularity.ts';
 import { withTypescript } from '@/typescript.ts';
 
-import { lintBoundaries } from './test-utils.ts';
+import { lintBoundaries, resolverProjectOf } from './test-utils.ts';
 
 const ROOT = fileURLToPath(new URL('./fixtures/mod-pkg', import.meta.url));
 
@@ -19,6 +20,22 @@ describe('withModularity structure', () => {
     expect(order.indexOf('typings')).toBeLessThan(order.indexOf('module'));
     expect(order.indexOf('types')).toBeLessThan(order.indexOf('module'));
     expect(order.indexOf('types-internal')).toBeLessThan(order.indexOf('module'));
+  });
+});
+
+describe('withModularity tsconfigPath', () => {
+  const root = fileURLToPath(new URL('./fixtures/arch-alias-references', import.meta.url));
+
+  test('tsconfigPath reaches the block: the resolver project is the file named', () => {
+    const cfg = withModularity({ rootDir: root, tsconfigPath: 'tsconfig.app.json' });
+
+    expect(resolverProjectOf(cfg, 'dabay6/modularity')).toBe(path.join(root, 'tsconfig.app.json'));
+  });
+
+  test('a tsconfigPath that names no file throws an error that starts with the factory name', () => {
+    expect(() => {
+      return withModularity({ rootDir: root, tsconfigPath: 'tsconfig.missing.json' });
+    }).toThrow(/^withModularity: .*tsconfig\.missing\.json/);
   });
 });
 

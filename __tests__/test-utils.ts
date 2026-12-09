@@ -1,7 +1,13 @@
 import { ESLint, type Linter } from 'eslint';
 import { expect } from 'vitest';
 
-type ConfigBlock = { files?: unknown; name?: string; rules?: Record<string, unknown> };
+type ConfigBlock = {
+  files?: unknown;
+  name?: string;
+  rules?: Record<string, unknown>;
+  settings?: Record<string, unknown>;
+};
+type ImportResolverSettings = { typescript: { project?: string } };
 type RuleTuple = ['error', Record<string, unknown>];
 
 /** The `customGroups` group names from a config's `perfectionist/sort-imports` block (import-hoisting assertions). */
@@ -56,6 +62,15 @@ export const expectDependencyViolation = (messages: Linter.LintMessage[]) => {
     expect(message.ruleId).toBe('boundaries/dependencies');
     expect(message.message).not.toMatch(/^Resolve error/);
   }
+};
+
+/** The tsconfig the `import/resolver` setting of the block named `name` points the TypeScript resolver at. */
+export const resolverProjectOf = (cfg: ConfigBlock[], name: string) => {
+  const block = cfg.find((c) => {
+    return c.name === name;
+  });
+
+  return (block!.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 };
 
 /** Return the options object (element `[1]`) of the first block that defines `ruleName`. */
