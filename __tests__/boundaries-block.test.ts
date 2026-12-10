@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
-import { boundariesBlock, isMisreadAsPattern } from '@/boundaries-block.ts';
+import { boundariesBlock, isMisreadAsProject } from '@/boundaries-block.ts';
 
 const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
 
@@ -162,21 +162,21 @@ describe('boundariesBlock resolver: what it refuses', () => {
   });
 });
 
-describe('isMisreadAsPattern: which key the block names its tsconfig under', () => {
+describe('isMisreadAsProject: which key the block names its tsconfig under', () => {
   test.each(['*', '?', '(', '[', '{'])('a path with %s is misread, on every system', (character) => {
-    expect(isMisreadAsPattern(`/home/u/app ${character}v2/tsconfig.json`, '/')).toBe(true);
-    expect(isMisreadAsPattern(String.raw`C:\u\app ${character}v2\tsconfig.json`, '\\')).toBe(true);
+    expect(isMisreadAsProject(`/home/u/app ${character}v2/tsconfig.json`, '/')).toBe(true);
+    expect(isMisreadAsProject(String.raw`C:\u\app ${character}v2\tsconfig.json`, '\\')).toBe(true);
   });
 
   test('a backslash is misread where it is not the separator', () => {
-    expect(isMisreadAsPattern(String.raw`/home/u/back\slash/tsconfig.json`, '/')).toBe(true);
+    expect(isMisreadAsProject(String.raw`/home/u/back\slash/tsconfig.json`, '/')).toBe(true);
   });
 
   test('a backslash is not misread where it is the separator', () => {
-    expect(isMisreadAsPattern(String.raw`C:\u\app\tsconfig.json`, '\\')).toBe(false);
+    expect(isMisreadAsProject(String.raw`C:\u\app\tsconfig.json`, '\\')).toBe(false);
   });
 
   test('a path with none of the characters is not misread', () => {
-    expect(isMisreadAsPattern('/home/u/app v2/tsconfig.json', '/')).toBe(false);
+    expect(isMisreadAsProject('/home/u/app v2/tsconfig.json', '/')).toBe(false);
   });
 });

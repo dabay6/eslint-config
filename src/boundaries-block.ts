@@ -36,7 +36,7 @@ const PATTERN_CHARACTERS = ['*', '?', '(', '[', '{'];
  * @param separator - The platform's path separator; a backslash counts only where it is not one.
  * @returns `true` when the path has a character the resolver could misread.
  */
-export const isMisreadAsPattern = (file: string, separator: string = path.sep) => {
+export const isMisreadAsProject = (file: string, separator: string = path.sep) => {
   return (
     PATTERN_CHARACTERS.some((character) => {
       return file.includes(character);
@@ -48,7 +48,7 @@ export const isMisreadAsPattern = (file: string, separator: string = path.sep) =
 /**
  * The `import/resolver` options for the TypeScript resolver: the tsconfig under
  * `project`, or under `tsconfig.configFile` when the resolver could misread its
- * path as `project` ({@link isMisreadAsPattern}), or no tsconfig at all.
+ * path as `project` ({@link isMisreadAsProject}), or no tsconfig at all.
  *
  * @param project - The tsconfig's path, or `undefined` when there is none.
  * @returns The options the block writes.
@@ -58,7 +58,7 @@ const resolverOptions = (project: string | undefined): TypeScriptResolverOptions
     return { alwaysTryTypes: true };
   }
 
-  return isMisreadAsPattern(project)
+  return isMisreadAsProject(project)
     ? { alwaysTryTypes: true, tsconfig: { configFile: project } }
     : { alwaysTryTypes: true, project };
 };
