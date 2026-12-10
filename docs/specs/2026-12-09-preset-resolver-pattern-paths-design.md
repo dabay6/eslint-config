@@ -17,41 +17,51 @@
 - **A consumer:** a project whose ESLint config uses this package.
 - **The resolver:** the package `eslint-import-resolver-typescript` (pinned at 4.4.5), which turns an
   import's text into a file. `eslint-plugin-import-x` calls it as the ESLint setting
-  `import-x/resolver` says. Its option `project` names a tsconfig, or a pattern that matches several;
-  its option `tsconfig.configFile` names one tsconfig and is never read as a pattern.
+  `import-x/resolver` says. Its option `project` names a tsconfig, or a glob pattern that matches
+  several; its option `tsconfig.configFile` names one tsconfig and is never read as a pattern.
 - **The tsconfig:** the file the presets name, always `<tsconfigRootDir>/tsconfig.json`.
-- **A misread path:** a tsconfig path for which `isMisreadAsProject` (`src/boundaries-block.ts`)
-  returns `true`: it contains `*`, `?`, `(`, `[` or `{`, or, on Linux and macOS, a backslash. The
-  check is deliberately broad: it also flags an unclosed `[` or `{`, which the resolver reads
-  correctly. Every other path is **a plain path**.
+- **The working directory:** what `process.cwd()` returns.
+- **A misread path:** a path for which `isMisreadAsProject` (`src/boundaries-block.ts`) returns
+  `true`: it contains `*`, `?`, `(`, `[` or `{`, or, on Linux and macOS, a backslash. Every other path
+  is **a plain path**.
 
 ## Intent
 
-The presets give the resolver the tsconfig as `project`. The resolver takes a misread path for a glob
-pattern. When ESLint's working directory is below the tsconfig's folder, that pattern matches nothing,
-the resolver loses the tsconfig, and `import-x/no-unresolved` reports every import written through a
-tsconfig `paths` alias. A folder named `app-(v2)` is enough.
+The presets give the resolver the tsconfig as `project`, an absolute path when `tsconfigRootDir` is
+one. The resolver takes a misread path for a glob pattern. When the working directory is below the
+tsconfig's folder, that pattern matches nothing, the resolver loses the tsconfig, and
+`import-x/no-unresolved` reports every import written through a tsconfig `paths` alias. A project
+folder named `app-(v2)` is enough.
 
-ESLint runs from such a directory when someone runs it inside a package, or an editor sets its working
-directory there. From the tsconfig's own folder the bug is hidden: the resolver falls back to the
+The working directory is below that folder when someone runs ESLint inside a package, or an editor
+starts it there. From the tsconfig's own folder the bug is hidden: the resolver falls back to the
 `tsconfig.json` in the working directory, which is the same file.
 
 The boundary factories got a fix for misread paths in pull request #36, which names the tsconfig under
 `tsconfig.configFile`. The presets were out of its scope. The owner wants them fixed before the
 package's public release (work item `2026-11-10-go-public-npm`), as a `fix:`.
 
+The fix here is to give `project` as a path relative to the working directory. From
+`app-(v2)/packages/web` that is `../../tsconfig.json`. The folder's name is gone from the path, so
+nothing is left to misread.
+
 ## Goals, non-goals and anti-goals
 
 **Goals:**
 
-- With a misread path, the presets resolve aliased imports from any working directory, except where
-  the folder name has a literal `*`.
-- A consumer who sets `project` in their own `import-x/resolver` block gets no crash.
+- With a misread path, the presets resolve aliased imports when the working directory is the
+  tsconfig's folder or below it, unless a folder's name has a literal `*`.
 
 **Non-goals:**
 
-- Folders with a literal `*` in their name. Aliases there fail with `project` and with `configFile`.
-- The boundary factories' setting, and its documented clash with a hand-written `project`.
+- Folders with a literal `*` in their name. Aliases there fail whatever the setting says.
+- Two rarer cases that fail today and still will: linting from a folder beside the tsconfig's, and
+  linting from above the tsconfig's folder but inside an outer folder whose name also has a pattern
+  character.
+- The boundary factories' setting.
+- The resolver's crash, `projects.map is not a function`, when a consumer sets `configFile` in their
+  own resolver block and it merges with the preset's `project`. It happens today with any path. This
+  work neither causes it nor makes it more common.
 - A check at config build that the resolver can load the tsconfig, as the boundary factories have. A
   lost tsconfig is silent there, but in the presets it shows up as `no-unresolved` errors.
 - New options.
@@ -59,83 +69,64 @@ package's public release (work item `2026-11-10-go-public-npm`), as a `fix:`.
 **Anti-goals,** failures even if it technically works:
 
 - Any change to what a consumer with a plain path gets.
-- A forbidden import that boundary checks stop reporting.
+- A consumer's own `import-x/resolver` block that works today and stops working.
 
 ## Requirements
 
 ### The presets' resolver setting
 
-- **PRP-1** With a plain path, each preset writes `import-x/resolver` exactly as it does today: an
-  object whose `typescript` entry has `project`.
-- **PRP-2** With a misread path, each preset writes `import-x/resolver` as an array holding that one
-  object, whose `typescript` entry has `tsconfig: { configFile: <the tsconfig> }` and no `project`.
-- **PRP-3** Both forms keep the entry's other options: `alwaysTryTypes: true` in both presets, and
-  `withVue`'s `extensions` list.
-- **PRP-4** With a misread path, a consumer's later block that sets `import-x/resolver` replaces the
-  preset's setting whole. With `project` in that block, no file reports
-  `projects.map is not a function`.
-
-The array is what makes PRP-4 work. ESLint merges two `settings` values key by key only when both are
-plain objects; otherwise the later one replaces the earlier (`deepMerge` in
-`node_modules/eslint/lib/config/flat-config-schema.js`). Two objects would leave `project` and
-`configFile` side by side, and the resolver crashes on that pair: it skips turning `project` into a
-list, then calls `.map` on it.
-
-### Shared code
-
-- **PRP-5** The presets and the boundary factories share one definition of a misread path and of the
-  `project`-or-`configFile` choice. It lives in a module that does not import
-  `eslint-plugin-boundaries`, so loading a preset does not load that plugin. The session's call.
-- **PRP-6** The boundary factories write the same setting as today.
+- **PRP-1** With a plain path, each preset writes `import-x/resolver` exactly as it does today.
+- **PRP-2** With a misread path, each preset works out the tsconfig's path relative to the working
+  directory at the time the preset is called. When that relative path is plain, the preset writes it
+  as `project`. When it is misread too, the preset writes `project` as it does today.
+- **PRP-3** Nothing else in the setting changes: it stays an object, `alwaysTryTypes` and `withVue`'s
+  `extensions` stay, and no `tsconfig.configFile` is written. A consumer's own block therefore merges
+  with it as today.
+- **PRP-4** Both presets get this choice from one shared function, which uses the boundary factories'
+  own `isMisreadAsProject`. The session's call.
 
 ### Tests
 
-- **PRP-7** For each preset, a test shows the setting for a plain path (PRP-1) and for a misread one
-  (PRP-2, PRP-3).
-- **PRP-8** A test lints with real ESLint and the real resolver, from a working directory below the
+- **PRP-5** For each preset, a test shows the `project` it writes for a plain path, for a misread path
+  from below the tsconfig's folder, and for a misread path whose relative path is misread too.
+- **PRP-6** A test lints with real ESLint and the real resolver, from a working directory below the
   tsconfig's folder, in a folder with a closed pair such as `(v2)` in its name. It shows that
   `withTypescript` resolves an aliased import, and it fails without the fix.
-- **PRP-9** In the same setup, a test adds a consumer block with `project` and shows PRP-4: no
-  `Resolve error`, and the consumer's block is the one in force.
 
 ### Documentation
 
-- **PRP-10** `site/guide/tsconfig-root-dir.md` says which folder names are handled, that `*` is not,
-  and that in those folders a consumer's own `import-x/resolver` block replaces the preset's, so it
-  must name the tsconfig itself, under `tsconfig.configFile`. The session's call.
+- **PRP-7** `site/guide/tsconfig-root-dir.md` says that aliases resolve in a project whose folder name
+  has `?`, `(`, `[` or `{` when ESLint runs from that folder or below it, and that `*` is not
+  supported. The session's call.
 
 ## Alternatives considered
 
-- **The object form with `configFile`,** as the boundary factories have. Rejected: a consumer's own
-  `project` then crashes the resolver on every file. The owner asked for that to be fixed.
-- **Escaping the characters inside `project`.** Tried: from a subfolder the pattern still matches
-  nothing.
+- **`tsconfig.configFile`, in an object,** as the boundary factories have. Rejected: ESLint merges it
+  with a consumer's own `project`, and the resolver crashes on every file when it gets both.
+- **`tsconfig.configFile`, in an array,** which ESLint doesn't merge. The owner first chose this. It
+  was dropped when a test showed that a consumer's block naming only `extensions` or another resolver
+  would replace the preset's setting, and lose aliases that resolve today.
+- **Escaping the characters inside `project`.** Tried: from below, the pattern still matches nothing.
 - **Fixing the crash in the resolver.** Version 4.4.6, the newest, still has it. Rejected: the release
   would wait on someone else's project.
 - **The setting `import-x/resolver-next`.** Rejected: `eslint-plugin-import-x` then ignores a
   consumer's `import-x/resolver` block without saying so.
 - **Our own import plugin.** The owner raised it. Set aside: the crash is in the resolver, so the
-  plugin would have to replace that too, which is far more work than the array.
-- **The array form in the boundary factories too.** The owner first wanted it, then decided against
-  it. Their guide tells `.vue` users to add a block that sets only `extensions`. That block would drop
-  the factory's tsconfig, and boundary checks would silently pass forbidden imports.
+  plugin would have to replace that too, which is far more work.
 
 ## Risks
 
-- **A consumer's partial resolver block loses the preset's tsconfig.** This affects only misread
-  paths. A block that sets only `extensions`, or only another resolver such as `node`, merges with the
-  preset's setting today and would replace it. Some setups that work today would then report
-  `no-unresolved`: with only `node`, from any working directory; with only `extensions`, from a
-  directory above the tsconfig's folder. The failure is loud, and PRP-10 documents the remedy.
+- **A tool that changes its working directory after loading the config.** The relative path would then
+  point somewhere else: usually at nothing, so `no-unresolved` reports the aliased imports, but at
+  another project's tsconfig if one happens to be there. Accepted: it needs a misread path and such a
+  tool, and a misread path already fails below the tsconfig's folder today. Not tested.
 - **A test that passes without the fix.** From the tsconfig's own folder the bug does not show, and
-  the resolver remembers its fallback tsconfig for the life of the process. PRP-8 requires the test to
+  the resolver remembers its fallback tsconfig for the life of the process. PRP-6 requires the test to
   be seen failing first.
-- **The shared code changes the boundary factories by accident.** Their existing tests cover the
-  setting they write (PRP-6).
 
 ## Left to the builder
 
-- The shared module's name, and the shape of what it exports.
+- Where the shared function lives, and its name.
 - The fixture. The existing `__tests__/fixtures/glob-(v2)` must not gain a `tsconfig.json`: its
   boundary tests rely on there being none. This repository's own `tsconfig.json` must not be what
   resolves the test's alias.
