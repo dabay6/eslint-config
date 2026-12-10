@@ -160,7 +160,6 @@ describe('boundariesBlock resolver: what it refuses', () => {
     expect(message).toContain(at('tsconfig-extends-missing', 'tsconfig.json'));
     expect(message).toContain('Tsconfig not found');
   });
-
 });
 
 describe('isMisreadAsPattern: which key the block names its tsconfig under', () => {
