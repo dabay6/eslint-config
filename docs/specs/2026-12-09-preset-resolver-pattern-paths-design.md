@@ -141,13 +141,13 @@ which is kept outside this repository: `yak work brainstorm-show` prints it.
   stays the one worked out first. From another directory it names another file. If nothing is there,
   the resolver falls back to the new directory's own tsconfig, so aliases that resolve today from a
   folder above the project are lost. If another project's tsconfig is there, the resolver uses
-  that one, even when linting from the tsconfig's own folder, which works today. Accepted, as the
-  session's call: it needs a misread path, a changed directory, and a tsconfig at just that place,
+  that one, even when linting from the tsconfig's own folder, which works today. Accepted by the
+  owner: it needs a misread path, a changed directory, and a tsconfig at just that place,
   usually above the project. Not tested, and whether common editors change directory was not checked.
 - **A package with its own `tsconfig.json`.** In a project with a misread path, someone linting from
   inside such a package gets the package's tsconfig today, through the resolver's fallback. After the
   fix they get the one `tsconfigRootDir` names, as projects with a plain path already do. An alias
-  that only the package's tsconfig defines would then be reported. Accepted, as the session's call:
+  that only the package's tsconfig defines would then be reported. Accepted by the owner:
   the fallback was never meant, and the consumer named the other tsconfig.
 - **A test that passes without the fix.** From the tsconfig's own folder the bug does not show, and
   the resolver remembers its fallback tsconfig for the life of the process. PRP-6 requires the test to
