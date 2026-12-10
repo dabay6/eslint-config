@@ -19,6 +19,7 @@ linecap
 linejoin
 lockfile
 matrixed
+metacharacter
 myscope
 neighbour
 Neue
@@ -38,6 +39,7 @@ rollup
 Segoe
 tsconfig
 tseslint
+tsproject
 tsup
 typegen
 unrs

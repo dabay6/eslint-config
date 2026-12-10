@@ -1,6 +1,5 @@
 import type { FlatConfig } from '@typescript-eslint/utils/ts-eslint';
 import vue from 'eslint-plugin-vue';
-import path from 'node:path';
 import tseslint, { parser as tsParser } from 'typescript-eslint';
 import vueParser from 'vue-eslint-parser';
 
@@ -8,6 +7,7 @@ import type { NamedImportGroup } from './types/named-import-group.type.ts';
 import type { WithVueOptions } from './types/with-vue-options.type.ts';
 
 import { dabay6Plugin } from './plugin.ts';
+import { resolverProject } from './preset-resolver.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 import { withTypescript } from './typescript.ts';
 
@@ -81,7 +81,7 @@ export const withVue = ({
           typescript: {
             alwaysTryTypes: true,
             extensions: ['.ts', '.tsx', '.d.ts', '.js', '.jsx', '.json', '.vue'],
-            project: path.join(tsconfigRootDir, 'tsconfig.json'),
+            project: resolverProject(tsconfigRootDir),
           },
         },
       },
