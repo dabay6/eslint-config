@@ -23,7 +23,10 @@
   `tsconfigRootDir` is the presets' option for the project's folder. It defaults to the working
   directory, and `withTypescript` throws when there is no tsconfig there. So linting from below the
   tsconfig's folder works only for a consumer who sets it, usually to `import.meta.dirname`.
-- **The working directory:** what `process.cwd()` returns.
+- **The working directory:** what `process.cwd()` returns. ESLint's own `cwd` option is the same unless
+  a tool sets it. The resolver expands a pattern against ESLint's, and reads a relative path against
+  `process.cwd()`. When a tool starts ESLint's below the tsconfig's folder and the process above it,
+  the bug stays.
 - **A misread path:** a path for which `isMisreadAsProject` (`src/boundaries-block.ts`) returns
   `true`: it contains `*`, `?`, `(`, `[` or `{`, or, on Linux and macOS, a backslash. Every other path
   is **a plain path**. Not every misread path really is misread: the resolver reads `[` and `{` as a
@@ -38,8 +41,9 @@ tsconfig's folder, that pattern matches nothing, the resolver loses the tsconfig
 folder named `app-(v2)` is enough.
 
 The working directory is below that folder when someone runs ESLint inside a package, or an editor
-starts it there, in a project that sets `tsconfigRootDir`. From the tsconfig's own folder the bug is hidden: the resolver falls back to the
-`tsconfig.json` in the working directory, which is the same file.
+starts it there, in a project that sets `tsconfigRootDir`. From the
+tsconfig's own folder the bug is hidden: the resolver falls back to the `tsconfig.json` in the working
+directory, which is the same file.
 
 The boundary factories got a fix for misread paths in pull request #36, which names the tsconfig under
 `tsconfig.configFile`. The presets were out of its scope. The owner wants them fixed before the
@@ -96,7 +100,8 @@ it finds the same file.
 ### Tests
 
 - **PRP-5** For each preset, a test shows the `project` it writes for a plain path, for a misread path
-  from below the tsconfig's folder, and for a misread path whose relative path is misread too.
+  from below the tsconfig's folder, and for a misread path whose relative path is misread too. Each
+  compares the whole `import-x/resolver` value, so it covers PRP-3.
 - **PRP-6** A test lints with real ESLint and the real resolver, from a working directory below the
   tsconfig's folder, in a project folder named with brackets that open and close, such as
   `app-(v2)`. It shows that `withTypescript`, given `tsconfigRootDir`, resolves an aliased import, and
@@ -107,9 +112,14 @@ it finds the same file.
 
 - **PRP-7** `site/guide/tsconfig-root-dir.md` says that aliases resolve in a project whose folder name
   has `?`, `(`, `[`, `{` or a backslash when ESLint runs from that folder, or from below it with
-  `tsconfigRootDir` set, and that `*` is not supported. The session's call.
+  `tsconfigRootDir` set, and that `*` is not supported. It also says that the aliases come from that
+  folder's `tsconfig.json`, not from one in a package below it. The session's call.
 
 ## Alternatives considered
+
+What was "tried" or "tested" here and above ran real ESLint 10 or the resolver alone (4.4.5) on
+throwaway projects, since deleted. The results are in the work item's brainstorm record,
+which is kept outside this repository: `yak work brainstorm-show` prints it.
 
 - **`tsconfig.configFile`, in an object,** as the boundary factories have. Rejected: ESLint merges it
   with a consumer's own `project`, and the resolver crashes on every file when it gets both.
@@ -126,10 +136,14 @@ it finds the same file.
 
 ## Risks
 
-- **A tool that changes its working directory after loading the config.** The relative path would then
-  point somewhere else: usually at nothing, so `no-unresolved` reports the aliased imports, but at
-  another project's tsconfig if one happens to be there. Accepted: it needs a misread path and such a
-  tool, and a misread path already fails below the tsconfig's folder today. Not tested.
+- **A process that changes its working directory after loading the config.** ESLint imports an
+  unchanged config once per process, so in a long-lived process, such as an editor's, the relative path
+  stays the one worked out first. From another directory it names another file. If nothing is there,
+  the resolver falls back to the new directory's own tsconfig, so aliases that resolve today from a
+  folder above the project are lost. If another project's tsconfig is there, the resolver uses
+  that one, even when linting from the tsconfig's own folder, which works today. Accepted, as the
+  session's call: it needs a misread path, a changed directory, and a tsconfig at just that place,
+  usually above the project. Not tested, and whether common editors change directory was not checked.
 - **A package with its own `tsconfig.json`.** In a project with a misread path, someone linting from
   inside such a package gets the package's tsconfig today, through the resolver's fallback. After the
   fix they get the one `tsconfigRootDir` names, as projects with a plain path already do. An alias
