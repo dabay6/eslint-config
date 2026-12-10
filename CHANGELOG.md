@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.5.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.1...eslint-config-v9.5.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* resolve aliased imports in boundary checks ([8c56a74](https://github.com/dabay6/eslint-config/commit/8c56a74c9e3da7fcbb0fcd5b5f3a088eb8227dc8)), closes [#11](https://github.com/dabay6/eslint-config/issues/11)
+
 ## [9.5.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.0...eslint-config-v9.5.1) (2026-12-09)
 
 
