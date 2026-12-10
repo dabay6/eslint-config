@@ -1673,3 +1673,10 @@ What the pull request description says (REL-2, TST-3):
 - That for a project whose tsconfig's path has `*`, `?`, `(`, `[` or `{`, or a backslash in a folder's name on Linux and macOS, the boundaries check now follows the tsconfig from any working directory, `withWorkspace` included; that the presets' own import rules are not changed by this; that a hand-written `project` in such a project has to go, with the error it gives until then, and the fix for one tsconfig and for several; the limit for a folder with a literal `*` in its name; and that `tsconfigPath` is written with forward slashes (REL-6).
 - The command and failing output of the glob-named folder test, seen before the fix (TST-12, as TST-3 has it).
 - `Closes #11`.
+
+### Task 5: The spec amendment's changes
+
+**Implements:** RES-9, RES-10, TST-12, TST-13, DOC-5
+
+**Check:** The owner reads, at validation, the changes this task stands for. They were built after Tasks 1 to 3, once the spec's amendment "2026-12-09: The block names its tsconfig under a key the resolver does not read as a pattern" was approved, as changes to the files those tasks wrote, each listed on the work item as an amendment of this plan with its reason. RES-10 came first: the check that commit 92b6885 added and its test were removed. Then the glob-named folder test (TST-12) was written and seen to fail because no boundaries error was reported; its output goes in the pull request description (Task 4). Then RES-9 was built, with the tests TST-13 names, and the guide pages were updated for DOC-5. This task has no code of its own in this plan.
+
