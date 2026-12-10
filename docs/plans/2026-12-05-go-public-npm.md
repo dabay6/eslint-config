@@ -72,7 +72,7 @@ The plan ships as one pull request from `feat/go-public-npm`, which also carries
 - **The spelling dictionary loses the two spellings of one private project's name and gains `Remel`
   (DOC-1, PKG-1).** Once the dated documents are scrubbed, nothing uses that name. Task 5 rewrites
   the dictionary whole, so this plan doesn't spell the name out. For the same reason, this plan's
-  patterns write private names with one letter in brackets (`brick[l]og`), which `grep -E` and Perl
+  patterns write private names with one letter in brackets (`project-f`), which `grep -E` and Perl
   read as the name itself.
 - **The README's tagline drops "for dabay6 Node projects" too (my call).** It is the same sentence as
   the npm description (PKG-3), and a stranger reads both.
@@ -550,7 +550,7 @@ Expected: one commit.
 
 **Implements:** DOC-1, DOC-2, DOC-3
 
-**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','hsp|datastream|eslint-config@.1','--','site','CHANGELOG.md','README.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
+**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','proj-a|project-b|eslint-config@.1','--','site','CHANGELOG.md','README.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
 
 **Files:**
 - Modify: `site/guide/stock-rules.md`, `site/guide/workspace.md`, `site/guide/index.md`,
@@ -564,15 +564,15 @@ Expected: one commit.
 - [ ] **Step 1: Run the test and see it fail**
 
 Run the Test line.
-Expected: exit 1, listing the `hsp-dev-os` line in `stock-rules.md`, the `datastream-style` line in
-`workspace.md`, the `@dabay6/eslint-config@^1` line in `index.md` and the seven `HSP` / `hsp` lines in
+Expected: exit 1, listing the `project-a` line in `stock-rules.md`, the `project-b-style` line in
+`workspace.md`, the `@dabay6/eslint-config@^1` line in `index.md` and the seven `PROJ-A` / `proj-a` lines in
 `CHANGELOG.md`.
 
 - [ ] **Step 2: Edit the pages and the changelog**
 
 ```markdown edit path=site/guide/stock-rules.md
 <<<<<<< find
-the presets turn on these stock rules to enforce hsp-dev-os conventions
+the presets turn on these stock rules to enforce project-a conventions
 =======
 the presets turn on these stock rules to enforce dabay6 conventions
 >>>>>>> replace
@@ -580,7 +580,7 @@ the presets turn on these stock rules to enforce dabay6 conventions
 
 ```markdown edit path=site/guide/workspace.md
 <<<<<<< find
-packages of a monorepo — the datastream-style `withPackages`/`boundaries`
+packages of a monorepo — the project-b-style `withPackages`/`boundaries`
 =======
 packages of a monorepo — the hand-rolled `withPackages`/`boundaries`
 >>>>>>> replace
@@ -597,39 +597,39 @@ packages of a monorepo — the hand-rolled `withPackages`/`boundaries`
 
 ```markdown edit path=CHANGELOG.md
 <<<<<<< find
-* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23))
+* PROJ-A-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23))
 * peer bumped
 =======
 * dabay6-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23))
 * peer bumped
 >>>>>>> replace
 <<<<<<< find
-* **config:** the hsp/jest-dom-tests-only config block is removed
+* **config:** the proj-a/jest-dom-tests-only config block is removed
 =======
 * **config:** the jest-dom-tests-only config block is removed
 >>>>>>> replace
 <<<<<<< find
-eslint-plugin-jest-dom removed; hsp/jest-dom-tests-only config block dropped.
+eslint-plugin-jest-dom removed; proj-a/jest-dom-tests-only config block dropped.
 =======
 eslint-plugin-jest-dom removed; jest-dom-tests-only config block dropped.
 >>>>>>> replace
 <<<<<<< find
-* add hsp/no-namespace and tsconfig project overrides
+* add proj-a/no-namespace and tsconfig project overrides
 =======
 * add the no-namespace rule and tsconfig project overrides
 >>>>>>> replace
 <<<<<<< find
-* **config:** withTypescript wires the hsp rules at error
+* **config:** withTypescript wires the proj-a rules at error
 =======
 * **config:** withTypescript wires the convention rules at error
 >>>>>>> replace
 <<<<<<< find
-* HSP-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23)) ([95f4e15]
+* PROJ-A-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23)) ([95f4e15]
 =======
 * dabay6-convention eslint rules v3 (inline-object-type, type-outside-file, no-relative-parent-import, tiered require-jsdoc) ([#23](https://github.com/dabay6/eslint-config/issues/23)) ([95f4e15]
 >>>>>>> replace
 <<<<<<< find
-* **rules:** port the three HSP type-hygiene rules to TypeScript
+* **rules:** port the three PROJ-A type-hygiene rules to TypeScript
 =======
 * **rules:** port the three type-hygiene rules to TypeScript
 >>>>>>> replace
@@ -660,7 +660,7 @@ Expected: one commit.
 
 **Implements:** DOC-1
 
-**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','hsp|hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct','--','docs','.cspell',':!docs/specs/2026-12-05-go-public-npm-design.md',':!docs/plans/2026-12-05-go-public-npm.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
+**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','proj-a|project-a|project-b|project-e|project-f|project-d|org-c','--','docs','.cspell',':!docs/specs/2026-12-05-go-public-npm-design.md',':!docs/plans/2026-12-05-go-public-npm.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
 
 **Files:**
 - Modify: every file under `docs/specs/`, `docs/plans/` and `docs/research/` that names a private
@@ -683,27 +683,27 @@ Expected: exit 1, listing about 70 lines across the dated documents and the two 
 R="$(git rev-parse --path-format=absolute --git-common-dir)/yak-reports/2026-11-10-go-public-npm"
 mkdir -p "$R"
 cat > "$R/scrub.pl" <<'EOF'
-s{\[hsp-dev-os#410\]\(https://github\.com/dabay6/hsp-dev-os/issues/410\)}{a consumer project's issue}g;
-s{hsp-dev-os#410}{a consumer project's issue}g;
-s{hsp-dev-os #426}{a consumer project's issue}g;
-s{hsp-dev-os gh pr create \.\.\. --yes}{gh pr create}g;
-s{F:\\dabay6direct\\datastream\\clients\\apps\\datastream\\eslint\.config\.mjs}{<consumer-app>/eslint.config.mjs}g;
-s{datastream/clients/packages/core/src/types}{<consumer>/packages/core/src/types}g;
-s{hsp-dev-os/cli}{consumer A (CLI)}g;
-s{datastream/clients}{consumer B}g;
-s{clients/dabay6-tasks/hsp-dev-os}{the consumer projects}g;
-s{ \(clients/dabay6-tasks\)}{}g;
-s{clients/dabay6-tasks}{another consumer}g;
+s{\[project-a#410\]\(https://github\.com/dabay6/project-a/issues/410\)}{a consumer project's issue}g;
+s{project-a#410}{a consumer project's issue}g;
+s{project-a #426}{a consumer project's issue}g;
+s{project-a gh pr create \.\.\. --yes}{gh pr create}g;
+s{F:\\org-c\\project-b\\clients\\apps\\project-b\\eslint\.config\.mjs}{<consumer-app>/eslint.config.mjs}g;
+s{project-b/clients/packages/core/src/types}{<consumer>/packages/core/src/types}g;
+s{project-a/cli}{consumer A (CLI)}g;
+s{project-b/clients}{consumer B}g;
+s{clients/project-d/project-a}{the consumer projects}g;
+s{ \(clients/project-d\)}{}g;
+s{clients/project-d}{another consumer}g;
 s{\@enterprise/ui}{\@acme/ui}g;
-s{yak[s]haver (?:and|or) brick[l]og}{the owner's other projects}g;
-s{datastream-style}{hand-rolled}g;
-s{Datastream's}{The consumer monorepo's}g;
-s{datastream's}{the consumer monorepo's}g;
-s{the datastream}{the consumer monorepo}g;
-s{datastream}{the consumer monorepo}g;
-s{The hsp-dev-os project}{The consumer project}g;
-s{the hsp-dev-os}{the consumer project}g;
-s{hsp-dev-os}{the consumer project}g;
+s{project-e (?:and|or) project-f}{the owner's other projects}g;
+s{project-b-style}{hand-rolled}g;
+s{Project-b's}{The consumer monorepo's}g;
+s{project-b's}{the consumer monorepo's}g;
+s{the project-b}{the consumer monorepo}g;
+s{project-b}{the consumer monorepo}g;
+s{The project-a project}{The consumer project}g;
+s{the project-a}{the consumer project}g;
+s{project-a}{the consumer project}g;
 EOF
 ```
 Expected: `scrub.pl` exists in the report folder. It is never committed.
@@ -712,7 +712,7 @@ Expected: `scrub.pl` exists in the report folder. It is never committed.
 
 ```bash
 R="$(git rev-parse --path-format=absolute --git-common-dir)/yak-reports/2026-11-10-go-public-npm"
-git grep -l -i -E 'hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct' -- docs ':!docs/specs/2026-12-05-go-public-npm-design.md' ':!docs/plans/2026-12-05-go-public-npm.md' | xargs perl -pi "$R/scrub.pl"
+git grep -l -i -E 'project-a|project-b|project-e|project-f|project-d|org-c' -- docs ':!docs/specs/2026-12-05-go-public-npm-design.md' ':!docs/plans/2026-12-05-go-public-npm.md' | xargs perl -pi "$R/scrub.pl"
 git diff --stat -- docs
 ```
 Expected: about 24 files changed under `docs/`, each line changed only where a name was.
@@ -954,9 +954,9 @@ then does the pull request merge.
 
 - [ ] **Step 1: Get the private names from the owner**
 
-Ask the owner for the full list, starting from the names known on 2026-12-05: `hsp-dev-os` (and `HSP`,
-`hsp/`), `datastream`, `dabay6-tasks`, `dabay6direct`, `enterprise`, and the two other projects
-Task 5's pattern writes as `yak[s]haver` and `brick[l]og`. Write the list to `scan/names.txt`, one
+Ask the owner for the full list, starting from the names known on 2026-12-05: `project-a` (and `PROJ-A`,
+`proj-a/`), `project-b`, `project-d`, `org-c`, `enterprise`, and the two other projects
+Task 5's pattern writes as `project-e` and `project-f`. Write the list to `scan/names.txt`, one
 name per line, spelled out.
 Expected: the owner confirms the list.
 

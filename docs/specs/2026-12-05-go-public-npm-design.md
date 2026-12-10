@@ -1,5 +1,5 @@
 # Make eslint-config public and publish it to npm
-<!-- cspell:words Remel yakshaver -->
+<!-- cspell:words Remel -->
 
 **Status:** draft.
 
@@ -124,11 +124,11 @@ spec, kept on the work item's brainstorm record.
   other than eslint-config and biome-config (the owner's decision). Public third-party projects,
   such as ESLint plugins or antfu's packages, aren't private (the session's call). This covers the
   dated documents under `docs/specs/`, `docs/plans/` and `docs/research/` too. The owner allowed them
-  to be edited for this, since most were written outside yakshaver's never-rewritten rule. An edit
+  to be edited for this, since most were written outside the work-tracking tool's never-rewritten rule. An edit
   there removes or replaces the name and changes nothing else. The known cases are
-  `site/guide/stock-rules.md` (`hsp-dev-os`), `site/guide/workspace.md` (`datastream`),
-  `.github/copilot-instructions.md`, `.gitignore`, `CHANGELOG.md` (which names "HSP" and the old
-  `hsp/` rule prefix) and many dated documents. Each sentence that named one says what it means
+  `site/guide/stock-rules.md` and `site/guide/workspace.md` (each naming a private project),
+  `.github/copilot-instructions.md`, `.gitignore`, `CHANGELOG.md` (which names a private project and the
+  rule prefix taken from it) and many dated documents. Each sentence that named one says what it means
   without the name. The marked, do-not-edit blocks in `.gitignore` are written by a tool configured
   outside this repository, so the owner changes the name there and the block is regenerated.
   Released `CHANGELOG.md` entries are edited the same way, keeping their links. Hits SCAN-2 reports
@@ -308,7 +308,7 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 
 ## Amendments
 
-### 2026-12-10: Remove what is left of the hsp-dev-os tool
+### 2026-12-10: Remove what is left of the external repo-sync tool
 
 <!-- cspell:words fallowrc -->
 
