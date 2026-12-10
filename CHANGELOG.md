@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.6.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.3...eslint-config-v9.6.0) (2026-12-10)
+
+
+### Features
+
+* publish to npm under the MIT license ([44b3f45](https://github.com/dabay6/eslint-config/commit/44b3f4557641ce4d9b45fa50d3885f43326933e2))
+
 ## [9.5.3](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.2...eslint-config-v9.5.3) (2026-12-10)
 
 
