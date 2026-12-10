@@ -17,10 +17,19 @@ const OWN_MODULE = '{{ from.captured.name }}';
  *   export default [...withTypescript({ tsconfigRootDir: import.meta.dirname }),
  *                   ...withModularity({ rootDir: import.meta.dirname })];
  *
- * @param options - Root dir, optional src root, and ignore patterns.
+ * Imports are resolved with the TypeScript resolver, so aliased imports and
+ * imports written without an extension are checked like any other.
+ *
+ * @param options - Root dir, optional src root, ignore patterns, and the tsconfig the resolver follows.
  * @returns A typescript-eslint flat-config array.
+ * @throws {Error} When `tsconfigPath` names no file, or the resolver cannot load the tsconfig.
  */
-export const withModularity = ({ ignore = [], rootDir, src = 'src' }: WithModularityOptions): ConfigArray => {
+export const withModularity = ({
+  ignore = [],
+  rootDir,
+  src = 'src',
+  tsconfigPath,
+}: WithModularityOptions): ConfigArray => {
   // Element order matters: types/typings must precede the generic module patterns
   // so src/types and src/typings are not classified as generic modules (first match wins).
   const elements = [
@@ -53,5 +62,13 @@ export const withModularity = ({ ignore = [], rootDir, src = 'src' }: WithModula
     },
   ];
 
-  return boundariesBlock({ elements, ignore, name: 'dabay6/modularity', rootDir, rules });
+  return boundariesBlock({
+    elements,
+    factory: 'withModularity',
+    ignore,
+    name: 'dabay6/modularity',
+    rootDir,
+    rules,
+    tsconfigPath,
+  });
 };

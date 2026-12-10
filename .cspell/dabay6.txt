@@ -40,6 +40,7 @@ tsconfig
 tseslint
 tsup
 typegen
+unrs
 vite
 vitepress
 vitest

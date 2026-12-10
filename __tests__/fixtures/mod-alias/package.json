@@ -1,0 +1,8 @@
+{
+  "name": "mod-alias-fixture",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#billing/*": "./src/billing/*"
+  }
+}

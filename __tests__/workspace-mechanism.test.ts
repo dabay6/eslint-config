@@ -21,8 +21,9 @@ const ROOT = fileURLToPath(new URL('./fixtures/workspace', import.meta.url));
 // specifier itself only needs to resolve so eslint-plugin-boundaries can compute
 // `to`'s file path via `eslint-module-utils/resolve`, which reads the legacy
 // `import/resolver` setting (NOT `import-x/resolver`, which only wires up
-// `eslint-plugin-import-x`'s own rules). Task 3 must reuse this exact resolver
-// setting and this file-path-per-package element shape.
+// `eslint-plugin-import-x`'s own rules). `boundariesBlock` writes that setting
+// itself, pointed at `<rootDir>/tsconfig.json`, so this test adds no resolver
+// block of its own.
 const elements = [
   { mode: 'folder', pattern: 'packages/ui/**', type: 'ui' },
   { mode: 'folder', pattern: 'packages/core/**', type: 'core' },
@@ -38,18 +39,14 @@ const rules = [
 const boundaryErrors = async (relPath: string) => {
   const overrideConfig = [
     ...withTypescript({ tsconfigRootDir: ROOT }),
-    ...boundariesBlock({ elements, ignore: [], name: 'dabay6/workspace-test', rootDir: ROOT, rules }),
-    {
-      name: 'dabay6/workspace-test-resolver',
-      settings: {
-        'import/resolver': {
-          typescript: {
-            alwaysTryTypes: true,
-            project: `${ROOT}/tsconfig.json`,
-          },
-        },
-      },
-    },
+    ...boundariesBlock({
+      elements,
+      factory: 'withTest',
+      ignore: [],
+      name: 'dabay6/workspace-test',
+      rootDir: ROOT,
+      rules,
+    }),
   ] as ESLint.Options['overrideConfig'];
 
   return lintBoundaries(ROOT, overrideConfig, relPath);

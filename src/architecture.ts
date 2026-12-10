@@ -119,16 +119,31 @@ const buildGraph = (layers: Record<string, LayerSpec>, src: string) => {
  *   export default [...withReact({ tsconfigRootDir: import.meta.dirname }),
  *                   ...withArchitecture({ rootDir: import.meta.dirname })];
  *
- * @param options - Root dir, optional src root, layer graph (defaults to the standard graph), and ignore patterns.
+ * Imports are resolved with the TypeScript resolver, so aliased imports and
+ * imports written without an extension are checked like any other.
+ *
+ * @param options - Root dir, optional src root, layer graph (defaults to the standard graph), ignore patterns,
+ * and the tsconfig the resolver follows.
  * @returns A typescript-eslint flat-config array.
+ * @throws {Error} When a layer is misconfigured, `tsconfigPath` names no file, or the resolver cannot load
+ * the tsconfig.
  */
 export const withArchitecture = ({
   ignore = [],
   layers = DABAY6_ARCHITECTURE_LAYERS,
   rootDir,
   src = 'src',
+  tsconfigPath,
 }: WithArchitectureOptions): ConfigArray => {
   const { elements, rules } = buildGraph(layers, src);
 
-  return boundariesBlock({ elements, ignore, name: 'dabay6/architecture', rootDir, rules });
+  return boundariesBlock({
+    elements,
+    factory: 'withArchitecture',
+    ignore,
+    name: 'dabay6/architecture',
+    rootDir,
+    rules,
+    tsconfigPath,
+  });
 };

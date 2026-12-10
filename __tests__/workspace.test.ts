@@ -120,20 +120,26 @@ describe('withWorkspace generator', () => {
   });
 
   test('relative tsconfigPath resolves under rootDir', () => {
-    const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.eslint.json' });
+    const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.dist.json' });
     const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 
-    expect(project).toBe(path.join(ROOT, 'tsconfig.eslint.json'));
+    expect(project).toBe(path.join(ROOT, 'tsconfig.dist.json'));
   });
 
   test('absolute tsconfigPath is used verbatim', () => {
-    const abs = path.resolve(ROOT, 'packages', 'tsconfig.base.json');
+    const abs = path.resolve(ROOT, '__tests__', 'fixtures', 'workspace', 'tsconfig.json');
     const cfg = withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: abs });
     const block = cfg.find((c) => { return c.name === 'dabay6/workspace' })!;
     const project = (block.settings!['import/resolver'] as ImportResolverSettings).typescript.project;
 
     expect(project).toBe(abs);
+  });
+
+  test('a tsconfigPath that names no file throws an error that starts with the factory name', () => {
+    expect(() => {
+      return withWorkspace({ ...base, graph: { core: [] }, tsconfigPath: 'tsconfig.missing.json' });
+    }).toThrow(/^withWorkspace: .*tsconfig\.missing\.json/);
   });
 
   test('publicApiImports block globs cover both TS and JS files', () => {

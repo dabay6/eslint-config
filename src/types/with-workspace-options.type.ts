@@ -19,7 +19,9 @@ export type WithWorkspaceOptions = {
   /**
    * Path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to
    * their source, for boundaries classification. A relative path resolves under
-   * `rootDir`; an absolute path is used as-is. Default `<rootDir>/tsconfig.json`.
+   * `rootDir`; an absolute path is used as-is. It must name one file. Default:
+   * the first of `<rootDir>/tsconfig.json` and `<rootDir>/jsconfig.json` that
+   * exists; with neither, imports resolve without a tsconfig.
    */
   tsconfigPath?: string;
 };
