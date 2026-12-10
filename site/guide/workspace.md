@@ -72,5 +72,15 @@ cross-package edges are checked against `canImport`.
 > folder), pass `tsconfigPath` to point the resolver at it instead. It has to
 > name one file, not a folder or a glob pattern, and a named file that is
 > missing, or a tsconfig that cannot be loaded, is an error when the config is
-> built. A relative intra-package import needs no such mapping — plain Node/TS
-> module resolution already lands inside the same package.
+> built. Write it with forward slashes. When the tsconfig's path has `*`, `?`,
+> `(`, `[` or `{` in it, or, on Linux and macOS, a backslash in a folder's
+> name, `withWorkspace` names it under `tsconfig.configFile` instead of
+> `project`, so the resolver follows it from any working directory; a literal
+> `*` in a folder's name still leaves aliased imports unresolved. Don't set
+> `project` in a hand-written `import/resolver` block beside it: under such a
+> folder the two clash, and every file reports
+> `Resolve error: TypeError: projects.map is not a function`. Pass the path as
+> `tsconfigPath` instead, or, for several tsconfigs, one tsconfig that lists
+> them under `references`. A relative intra-package import needs no such
+> mapping — plain Node/TS module resolution already lands inside the same
+> package.

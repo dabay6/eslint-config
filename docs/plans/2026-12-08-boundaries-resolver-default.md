@@ -1658,9 +1658,9 @@ Expected: one commit, and the commit hooks pass. The docs site build itself runs
 
 ### Task 4: The pull request and the release order
 
-**Implements:** REL-1 to REL-4
+**Implements:** REL-1 to REL-4, REL-6, REL-7
 
-**Check:** Once the branch is pushed and its pull request is open, the owner checks four things. One: every commit on the branch that changes `src/` starts with `fix:`, none is a `feat:` or carries a breaking-change marker, and the merge is a merge commit or a squash whose title is a `fix:`. Two: the pull request description says everything in the list below. Three: every job in `.github/workflows/ci.yml` passes on the branch, the docs site build and the commit message check included. Four: this pull request, and then the release pull request release-please opens for it, both merge before the branch `feat/go-public-npm` does.
+**Check:** Once the branch is pushed and its pull request is open, the owner checks four things. One: every commit on the branch that changes `src/` starts with `fix:`, none is a `feat:` or carries a breaking-change marker, and the merge is a squash whose title is a `fix:`, not a merge commit (REL-7). Two: the pull request description says everything in the list below. Three: every job in `.github/workflows/ci.yml` passes on the branch, the docs site build and the commit message check included. Four: this pull request, and then the release pull request release-please opens for it, both merge before the branch `feat/go-public-npm` does.
 
 What the pull request description says (REL-2, TST-3):
 
@@ -1669,4 +1669,7 @@ What the pull request description says (REL-2, TST-3):
 - A config may now throw while it is built: when `tsconfigPath` names no file, names a folder or is a glob pattern, or when the tsconfig cannot be loaded.
 - What to do with a hand-written `import/resolver` block: if it named a tsconfig other than the default, pass that path as `tsconfigPath`; then delete from it the `project` and `alwaysTryTypes` keys the factory now sets, and the block itself if nothing is left.
 - The command of Task 1's Step 2 and the failing output it gave on the branch, before any file under `src/` changed.
+- An opening line saying the pull request is merged as a squash with a `fix:` title, and why: the branch holds a commit that added an error and one that removed it, and a merge commit would put both in the changelog (REL-7).
+- That for a project whose tsconfig's path has `*`, `?`, `(`, `[` or `{`, or a backslash in a folder's name on Linux and macOS, the boundaries check now follows the tsconfig from any working directory, `withWorkspace` included; that the presets' own import rules are not changed by this; that a hand-written `project` in such a project has to go, with the error it gives until then, and the fix for one tsconfig and for several; the limit for a folder with a literal `*` in its name; and that `tsconfigPath` is written with forward slashes (REL-6).
+- The command and failing output of the glob-named folder test, seen before the fix (TST-12, as TST-3 has it).
 - `Closes #11`.

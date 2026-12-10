@@ -76,6 +76,21 @@ your own. See [Import paths](/guide/import-paths) for the two kinds of alias.
   built. `tsconfigPath` names one file, so a folder or a glob pattern is an
   error too. A tsconfig the resolver cannot load is also an error: one cut off
   mid-file, or one whose `extends` file is missing.
+- **Folder names the resolver could misread.** When the tsconfig's path has
+  `*`, `?`, `(`, `[` or `{` in it, or, on Linux and macOS, a backslash in a
+  folder's name, the factory names the tsconfig to the resolver under
+  `tsconfig.configFile` instead of `project`. The boundaries check then follows
+  it from any working directory. A folder with a literal `*` in its name is the
+  exception: aliased imports there are not resolved, and so not checked. Write
+  `tsconfigPath` with forward slashes.
+- **Hand-written `import/resolver` blocks.** Don't set `project` in one beside
+  this factory; pass the path as `tsconfigPath` instead. Under such a folder a
+  hand-written `project` clashes with the factory's setting, and every file
+  reports `Resolve error: TypeError: projects.map is not a function` (or, for
+  an array, another `Resolve error`). Whether it clashes depends on where each
+  checkout sits, so leave it out everywhere. If it named several tsconfigs, make
+  one tsconfig that lists them under `references` and name that one. A block
+  that sets other keys, such as `extensions` below, is fine.
 - **`.vue` files.** An import of a `.vue` file is checked only when its
   extension is written (`@/components/card/card.vue`). To check imports that
   leave it off, add a block after the factory that sets the resolver's
