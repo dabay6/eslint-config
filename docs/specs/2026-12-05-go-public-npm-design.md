@@ -308,7 +308,7 @@ isn't there, and no release reaches CI's publish step before CI can publish.)
 
 ## Amendments
 
-### 2026-12-10: Remove what is left of the external repo-sync tool
+### 2026-12-10: Remove what is left of the hsp-dev-os tool
 
 <!-- cspell:words fallowrc -->
 
