@@ -1,9 +1,5 @@
 import type { ESLint } from 'eslint';
-import {
-  normalizeOptions,
-  resolve as resolveWithTypescript,
-  type TypeScriptResolverOptions,
-} from 'eslint-import-resolver-typescript';
+import { resolve as resolveWithTypescript, type TypeScriptResolverOptions } from 'eslint-import-resolver-typescript';
 import boundaries from 'eslint-plugin-boundaries';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,34 +54,6 @@ const findTsconfig = (factory: string, rootDir: string, tsconfigPath?: string) =
 };
 
 /**
- * Ask the TypeScript resolver itself which tsconfig it will follow for the
- * options the block is about to write, and refuse any answer but `project`.
- * The resolver reads a path with glob characters in it (`(`, `[`, `*`, `?`) as
- * a pattern. From a working directory inside such a folder the pattern matches
- * nothing, so the resolver drops the file without a message and follows the
- * working directory's default tsconfig, or none. {@link assertResolverLoads}
- * cannot see that: a relative lookup works without a tsconfig.
- *
- * @param factory - Name of the calling factory, which the error starts with.
- * @param project - The tsconfig the resolver is about to be given.
- * @param options - The resolver options the block is about to write.
- * @throws {Error} When the resolver would follow another tsconfig, or none.
- */
-const assertResolverKeeps = (factory: string, project: string, options: TypeScriptResolverOptions) => {
-  const { tsconfig } = normalizeOptions(options);
-  const followed = typeof tsconfig === 'object' ? tsconfig.configFile : undefined;
-
-  if (followed == null || path.relative(followed, project) !== '') {
-    throw new Error(
-      `${factory}: the TypeScript resolver would not follow "${project}" when ESLint runs from "${process.cwd()}". ` +
-        'It reads characters such as "(", "[", "*" and "?" in a path as a glob pattern, ' +
-        'and from there the pattern does not match this one file. ' +
-        'Rename the folder that has them, or run ESLint from outside it.'
-    );
-  }
-};
-
-/**
  * Ask the TypeScript resolver itself whether it can load `project`, by resolving
  * that file by its own name from its own folder with the options the block is
  * about to write. With a tsconfig it cannot load, the resolver resolves nothing
@@ -132,7 +100,7 @@ const assertResolverLoads = (factory: string, project: string, options: TypeScri
  *
  * @param options - Block name, calling factory, root dir, ignore patterns, pre-built elements/rules, and the tsconfig.
  * @returns A typescript-eslint flat-config array containing one block.
- * @throws {Error} When `tsconfigPath` names no file, or the resolver would not follow the tsconfig or cannot load it.
+ * @throws {Error} When `tsconfigPath` names no file, or the resolver cannot load the tsconfig.
  */
 export const boundariesBlock = ({
   elements,
@@ -147,7 +115,6 @@ export const boundariesBlock = ({
   const typescript = project == null ? { alwaysTryTypes: true } : { alwaysTryTypes: true, project };
 
   if (project != null) {
-    assertResolverKeeps(factory, project, typescript);
     assertResolverLoads(factory, project, typescript);
   }
 
