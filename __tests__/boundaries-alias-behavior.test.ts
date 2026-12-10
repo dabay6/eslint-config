@@ -1,7 +1,7 @@
 import type { ESLint } from 'eslint';
 import { fileURLToPath } from 'node:url';
 import { parser } from 'typescript-eslint';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { withArchitecture } from '@/architecture.ts';
 import { withModularity } from '@/modularity.ts';
@@ -151,5 +151,36 @@ describe('withArchitecture after withVue', () => {
 
     expect(await vueErrors('src/store/bad-alias-vue-bare.store.ts')).toEqual([]);
     expectDependencyViolation(await vueErrors('src/store/bad-alias-vue-bare.store.ts', [extensionsBlock]));
+  });
+});
+
+describe('withArchitecture with a tsconfig under a folder whose name has a pattern character', () => {
+  /**
+   * `boundaries/*` messages for `relPath` in `glob-(v2)`, linted with the process's working
+   * directory inside that folder, where the resolver would read a `project` path as a pattern.
+   * No preset: a TypeScript preset needs a `tsconfig.json` at its root, and the resolver's
+   * fallback would find one.
+   */
+  const globErrors = async (relPath: string) => {
+    const root = fixture('glob-(v2)');
+    const overrideConfig = [
+      { files: ['**/*.ts'], languageOptions: { parser } },
+      ...withArchitecture({ rootDir: root, tsconfigPath: 'tsconfig.app.json' }),
+    ] as ESLint.Options['overrideConfig'];
+    const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+
+    try {
+      return await lintBoundaries(root, overrideConfig, relPath);
+    } finally {
+      cwd.mockRestore();
+    }
+  };
+
+  test('allows an aliased import in an allowed direction', async () => {
+    expect(await globErrors('src/hooks/use-count.ts')).toEqual([]);
+  });
+
+  test('reports a forbidden aliased import from inside the folder', async () => {
+    expectDependencyViolation(await globErrors('src/store/bad-alias.store.ts'));
   });
 });

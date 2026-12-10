@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
-import { boundariesBlock } from '@/boundaries-block.ts';
+import { boundariesBlock, isMisreadAsPattern } from '@/boundaries-block.ts';
 
 const FIXTURES = fileURLToPath(new URL('./fixtures', import.meta.url));
 
@@ -108,10 +108,13 @@ describe('boundariesBlock resolver: which tsconfig it follows', () => {
     });
   });
 
-  test('a tsconfig under a folder with glob characters in its name is followed from another working directory', () => {
-    expect(resolverOf(at('glob-(v2)'), 'tsconfig.app.json')).toEqual({
-      typescript: { alwaysTryTypes: true, project: at('glob-(v2)', 'tsconfig.app.json') },
+  test('a tsconfig under a folder with glob characters in its name is named under tsconfig.configFile', () => {
+    const resolver = resolverOf(at('glob-(v2)'), 'tsconfig.app.json');
+
+    expect(resolver).toEqual({
+      typescript: { alwaysTryTypes: true, tsconfig: { configFile: at('glob-(v2)', 'tsconfig.app.json') } },
     });
+    expect((resolver as { typescript: object }).typescript).not.toHaveProperty('project');
   });
 });
 
@@ -158,4 +161,23 @@ describe('boundariesBlock resolver: what it refuses', () => {
     expect(message).toContain('Tsconfig not found');
   });
 
+});
+
+describe('isMisreadAsPattern: which key the block names its tsconfig under', () => {
+  test.each(['*', '?', '(', '[', '{'])('a path with %s is misread, on every system', (character) => {
+    expect(isMisreadAsPattern(`/home/u/app ${character}v2/tsconfig.json`, '/')).toBe(true);
+    expect(isMisreadAsPattern(String.raw`C:\u\app ${character}v2\tsconfig.json`, '\\')).toBe(true);
+  });
+
+  test('a backslash is misread where it is not the separator', () => {
+    expect(isMisreadAsPattern(String.raw`/home/u/back\slash/tsconfig.json`, '/')).toBe(true);
+  });
+
+  test('a backslash is not misread where it is the separator', () => {
+    expect(isMisreadAsPattern(String.raw`C:\u\app\tsconfig.json`, '\\')).toBe(false);
+  });
+
+  test('a path with none of the characters is not misread', () => {
+    expect(isMisreadAsPattern('/home/u/app v2/tsconfig.json', '/')).toBe(false);
+  });
 });

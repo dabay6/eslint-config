@@ -18,6 +18,52 @@ const isFile = (target: string) => {
 };
 
 /**
+ * Characters that make the TypeScript resolver read a `project` path as a glob
+ * pattern: `(`, `*` and `?` alone, `[` and `{` when closed. The closing ones
+ * make no pattern on their own, so they are left out.
+ */
+const PATTERN_CHARACTERS = ['*', '?', '(', '[', '{'];
+
+/**
+ * Whether the TypeScript resolver could misread `file` when it is given as
+ * `project`: it reads a path with one of {@link PATTERN_CHARACTERS} as a glob
+ * pattern, which matches nothing from a working directory inside that folder,
+ * and it turns every backslash into a slash, which on Linux and macOS names
+ * another place. Such a path is given as `tsconfig.configFile` instead, which
+ * the resolver uses as it is.
+ *
+ * @param file - The tsconfig path the block is about to write.
+ * @param separator - The platform's path separator; a backslash counts only where it is not one.
+ * @returns `true` when the path has a character the resolver could misread.
+ */
+export const isMisreadAsPattern = (file: string, separator: string = path.sep) => {
+  return (
+    PATTERN_CHARACTERS.some((character) => {
+      return file.includes(character);
+    }) ||
+    (separator !== '\\' && file.includes('\\'))
+  );
+};
+
+/**
+ * The `import/resolver` options for the TypeScript resolver: the tsconfig under
+ * `project`, or under `tsconfig.configFile` when the resolver could misread its
+ * path as `project` ({@link isMisreadAsPattern}), or no tsconfig at all.
+ *
+ * @param project - The tsconfig's path, or `undefined` when there is none.
+ * @returns The options the block writes.
+ */
+const resolverOptions = (project: string | undefined): TypeScriptResolverOptions => {
+  if (project == null) {
+    return { alwaysTryTypes: true };
+  }
+
+  return isMisreadAsPattern(project)
+    ? { alwaysTryTypes: true, tsconfig: { configFile: project } }
+    : { alwaysTryTypes: true, project };
+};
+
+/**
  * Work out which tsconfig the boundaries resolver follows: `tsconfigPath` when
  * one is given (a relative path resolves under `rootDir`), else the first of
  * {@link CONFIG_FILES} present at `rootDir`, else none. A missing default is not
@@ -96,7 +142,9 @@ const assertResolverLoads = (factory: string, project: string, options: TypeScri
  * The block always sets `import/resolver` to the TypeScript resolver, because
  * the plugin reads no other setting and its fallback resolver knows no aliases
  * and no TypeScript extensions. The resolver follows the tsconfig that
- * `tsconfigPath` names, or the default one at `rootDir` when there is one.
+ * `tsconfigPath` names, or the default one at `rootDir` when there is one,
+ * named under `project`, or under `tsconfig.configFile` when the resolver could
+ * misread its path as a pattern.
  *
  * @param options - Block name, calling factory, root dir, ignore patterns, pre-built elements/rules, and the tsconfig.
  * @returns A typescript-eslint flat-config array containing one block.
@@ -112,7 +160,7 @@ export const boundariesBlock = ({
   tsconfigPath,
 }: BoundariesBlockOptions): ConfigArray => {
   const project = findTsconfig(factory, rootDir, tsconfigPath);
-  const typescript = project == null ? { alwaysTryTypes: true } : { alwaysTryTypes: true, project };
+  const typescript = resolverOptions(project);
 
   if (project != null) {
     assertResolverLoads(factory, project, typescript);
