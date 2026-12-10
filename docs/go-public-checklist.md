@@ -8,15 +8,16 @@ publishing, with no npm token.
 ## 1. biome-config is on npm
 
 ```sh
-npm view @dabay6/biome-config@1.1.0 version --@dabay6:registry=https://registry.npmjs.org/
+npm view @dabay6/biome-config@1.3.0 version --@dabay6:registry=https://registry.npmjs.org/
 ```
 
-It must print `1.1.0`. CI installs it from npm, so the pull request can't go green without it.
+It must print `1.3.0`, the version the branch pins. CI installs it from npm, so the pull request
+can't go green without it.
 Pass the scope's registry, not `--registry`: a user `.npmrc` that maps `@dabay6` to GitHub Packages
 overrides `--registry` for scoped packages, and the check would then ask GitHub instead.
 
-Then finish the lock-file task the plan holds for this moment (its Task 2) on the go-public branch,
-so `package-lock.json` resolves `@dabay6/biome-config` from npmjs.
+The go-public branch already resolves `@dabay6/biome-config` 1.3.0 from npmjs in
+`package-lock.json` (the plan's Task 2), so this step only confirms it's still published.
 
 ## 2. Merge the go-public pull request
 
