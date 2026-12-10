@@ -660,7 +660,7 @@ Expected: one commit.
 
 **Implements:** DOC-1
 
-**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','hsp|hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct|enterprise','--','docs','.cspell',':!docs/specs/2026-12-05-go-public-npm-design.md',':!docs/plans/2026-12-05-go-public-npm.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
+**Test:** `node -e "const r=require('child_process').spawnSync('git',['grep','-n','-i','-w','-E','hsp|hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct','--','docs','.cspell',':!docs/specs/2026-12-05-go-public-npm-design.md',':!docs/plans/2026-12-05-go-public-npm.md'],{encoding:'utf8'});process.stdout.write(r.stdout);process.exit(r.stdout?1:0)"`
 
 **Files:**
 - Modify: every file under `docs/specs/`, `docs/plans/` and `docs/research/` that names a private
@@ -712,7 +712,7 @@ Expected: `scrub.pl` exists in the report folder. It is never committed.
 
 ```bash
 R="$(git rev-parse --path-format=absolute --git-common-dir)/yak-reports/2026-11-10-go-public-npm"
-git grep -l -i -E 'hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct|enterprise' -- docs ':!docs/specs/2026-12-05-go-public-npm-design.md' ':!docs/plans/2026-12-05-go-public-npm.md' | xargs perl -pi "$R/scrub.pl"
+git grep -l -i -E 'hsp-dev-os|datastream|yak[s]haver|brick[l]og|dabay6-tasks|dabay6direct' -- docs ':!docs/specs/2026-12-05-go-public-npm-design.md' ':!docs/plans/2026-12-05-go-public-npm.md' | xargs perl -pi "$R/scrub.pl"
 git diff --stat -- docs
 ```
 Expected: about 24 files changed under `docs/`, each line changed only where a name was.
