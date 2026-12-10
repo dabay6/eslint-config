@@ -25,7 +25,7 @@ export default [
 
 Unlike `withArchitecture`/`withModularity` (which govern folders *within* one
 package), `withWorkspace` governs a one-way dependency graph *between* the
-packages of a monorepo — the datastream-style `withPackages`/`boundaries`
+packages of a monorepo — the hand-rolled `withPackages`/`boundaries`
 concern. `graph` is a `Record<string, PackageSpec>` keyed by package name, with
 no default — every consumer supplies its own. Each value is a `PackageSpec`:
 

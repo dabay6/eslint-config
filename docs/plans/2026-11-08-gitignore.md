@@ -530,5 +530,5 @@ git push -u origin feat/gitignore
 ```
 
 Expected: the branch is pushed. Then open the pull request against `feat/import-path-rules` the way the
-project does (the pre-PR review, then `hsp-dev-os gh pr create ... --yes`), with the plan's amendments
+project does (the pre-PR review, then `gh pr create`), with the plan's amendments
 and rulings in its body. It merges after pull request 2 and its release pull request.

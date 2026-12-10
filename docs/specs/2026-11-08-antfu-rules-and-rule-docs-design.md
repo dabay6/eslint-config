@@ -10,7 +10,7 @@
   owner. The owner checks these when approving the spec.
 - **The import-shape rules:** `no-relative-parent-import` and `prefer-relative-import`, the two
   rules the `importPaths` option scopes (README, "`importPaths`").
-- **yakshaver and bricklog:** the owner's two other projects that use this config.
+- **the owner's other projects:** the owner's two other projects that use this config.
 - **The `withBase` presets:** the presets and factories built on `withBase`: the `base`,
   `typescript`, `react`, `ink` and `preact` presets (each with its `withX` factory), and the `withVue`
   factory, which has no preset. The spec writes them `base`, `typescript`, `react`, `ink`, `preact`
@@ -62,7 +62,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 **Non-goals:**
 
 - `consistent-chaining` and `consistent-list-newline`. The owner dropped them: both of the owner's
-  consumers (yakshaver and bricklog) format with Biome, which owns how chains and lists break, so the
+  consumers (the owner's other projects) format with Biome, which owns how chains and lists break, so the
   rules would be off everywhere the owner uses them. `BIOME_OWNED_STYLISTIC_RULES` does not change.
 - The other antfu ideas: the composer factory, package auto-detection, formatters, extra file types
   (jsonc, yaml, toml, markdown), `isInEditor`, plugin prefix renaming, the CLI, the command plugin,

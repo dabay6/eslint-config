@@ -11,7 +11,7 @@
 The package shipped at 1.0.0 with three custom rules (`no-inline-object-type`,
 `one-type-per-type-file`, `no-exported-type-outside-type-file`). The design
 brainstorm surfaced five more mechanically-checkable conventions from
-`rules/typescript.md` + `rules/react.md` (hsp-dev-os) with no stock-plugin
+`rules/typescript.md` + `rules/react.md` (the consumer project) with no stock-plugin
 equivalent. They were deferred from 1.0.0 and tracked in issue #2. This adds
 them.
 

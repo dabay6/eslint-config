@@ -2,14 +2,14 @@
 
 - **Date:** 2026-07-07
 - **Repo:** `dabay6/eslint-config`
-- **Roadmap:** #39 (mirror of hsp-dev-os #426). Sibling: #38 `withInk`.
+- **Roadmap:** #39 (mirror of a consumer project's issue). Sibling: #38 `withInk`.
 - **Status:** proposed. Authored autonomously per the maintainer's delegation
   (spec → plan → execute without further interaction). **Decisions I would
   normally confirm are flagged with 〔decision〕 for async review.**
 
 ## Problem
 
-The hsp-dev-os project uses [Preact](https://preactjs.com/). Preact is
+The consumer project uses [Preact](https://preactjs.com/). Preact is
 browser-DOM React-like JSX, so `withReact` is close, but it wires React-specific
 plugin configs (`eslint-plugin-testing-library` `flat/react`, and the JSX rules are
 currently entangled in `withReact`). Preact deserves a first-class preset rather
@@ -38,11 +38,11 @@ withPreact(options) =
   Preact tests with `@testing-library/preact`; `eslint-plugin-testing-library`
   ships no Preact config, and its `flat/react` rules assume React internals.
   `flat/dom` is framework-agnostic DOM-testing hygiene and is the safe subset.
-  *Revisit if hsp-dev-os wants React-compat testing rules.*
+  *Revisit if the consumer project wants React-compat testing rules.*
 - 〔decision〕 **Keep `react-refresh/only-export-components`** (with the
   `componentLibrary` flag to disable it, as in `withReact`). Preact HMR uses
   Prefresh, which has the same "only export components for fast-refresh safety"
-  constraint, so the export-hygiene rule still applies. hsp-dev-os #426 says "drop
+  constraint, so the export-hygiene rule still applies. A consumer project's issue says "drop
   react-refresh/HMR *where they don't apply*" — for a Prefresh app it does apply.
   *Revisit if the Preact target is not an HMR app (e.g. a Preact component lib →
   use `componentLibrary: true`).*

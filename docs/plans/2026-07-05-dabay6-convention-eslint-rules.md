@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Make four dabay6 TypeScript conventions hard rules in `@dabay6/eslint-config` v3 (the reviewer/eslint gap from hsp-dev-os#410).
+**Goal:** Make four dabay6 TypeScript conventions hard rules in `@dabay6/eslint-config` v3 (the reviewer/eslint gap from a consumer project's issue).
 
 **Architecture:** Extend two existing custom rules and add three new ones (a JSDoc pair shares one classifier), register each in `src/plugin.ts`, wire into the `withTypescript` preset (`src/typescript.ts`) at the agreed severities, each with `RuleTester` tests. Ships as a breaking v3.
 

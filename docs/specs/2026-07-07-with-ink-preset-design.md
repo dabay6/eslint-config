@@ -2,12 +2,12 @@
 
 - **Date:** 2026-07-07
 - **Repo:** `dabay6/eslint-config`
-- **Roadmap:** #38 (unblocks dabay6-tasks). Sibling: #39 `withPreact`.
+- **Roadmap:** #38 (unblocks another consumer). Sibling: #39 `withPreact`.
 - **Status:** proposed — pending review.
 
 ## Problem
 
-dabay6-tasks is built with [Ink](https://github.com/vadimdemedes/ink) — React rendered
+The consumer CLI is built with [Ink](https://github.com/vadimdemedes/ink) — React rendered
 to the terminal — and writes `.tsx` components, but has no shared-config preset to
 lint them. `withReact` is the closest fit (Ink uses React + JSX), but it bakes in
 browser/DOM assumptions Ink does not want: `eslint-plugin-react-refresh` (Vite HMR),
@@ -15,7 +15,7 @@ the `eslint-plugin-testing-library` DOM/react blocks, and a `componentLibrary` f
 that only toggles react-refresh. Bending `withReact` to fit Ink would mean inheriting
 and then negating those pieces.
 
-dabay6-tasks is **blocked** on this preset to lint its source under the shared config.
+The consumer CLI is **blocked** on this preset to lint its source under the shared config.
 
 ## Mechanism (decided)
 
@@ -109,7 +109,7 @@ factories.
 
 ## Interactions
 
-- **`withPreact`** (#39 / hsp-dev-os #426): will reuse the same `jsx-rules` module —
+- **`withPreact`** (#39 / a consumer project's issue): will reuse the same `jsx-rules` module —
   this refactor sets it up.
 - **jest-dom note:** unaffected (Ink has no DOM testing).
 

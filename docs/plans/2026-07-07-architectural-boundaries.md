@@ -20,7 +20,7 @@
 ## Global Constraints
 
 - **Authoritative design:** `docs/specs/2026-07-07-architectural-boundaries-design.md`.
-- **Known-good reference config** (model the emitted plugin shape on this working file): `F:\dabay6direct\datastream\clients\apps\datastream\eslint.config.mjs` (the `ELEMENTS` array + `boundaries/element-types` + `boundaries/no-private` block).
+- **Known-good reference config** (model the emitted plugin shape on this working file): `<consumer-app>/eslint.config.mjs` (the `ELEMENTS` array + `boundaries/element-types` + `boundaries/no-private` block).
 - All new options optional except `rootDir`; defaults preserve zero extra config.
 - **dabay6 repo rules apply to `src/`:** every top-level `type`/`interface` lives in its own `*.type.ts` file (one per file); import upward with the `@/` alias, never `../`; every exported function/const and every option field carries a JSDoc block; follow the `tseslint.config()` idiom incl. the standing `// eslint-disable-next-line @typescript-eslint/no-deprecated` comment above each `tseslint.config(` call.
 - **Value object literals are fine; inline object *type* literals are not** — `no-inline-object-type` flags object type literals in annotations/returns. Do not annotate helper return types with inline object types; let TypeScript infer them. Named option types go in `*.type.ts`.
@@ -80,7 +80,7 @@ git commit -m "build(config): add eslint-plugin-boundaries dependency"
 
 ## Task 2: Characterize the plugin config against a fixture (pins mode/capture/root-path)
 
-This de-risks the whole feature: it proves the exact `boundaries/elements` shape (mode, capture, root-path) that produces the desired allow/deny behavior, so the generator (Task 4) emits a proven shape rather than a guess. Model the config on the known-good datastream reference.
+This de-risks the whole feature: it proves the exact `boundaries/elements` shape (mode, capture, root-path) that produces the desired allow/deny behavior, so the generator (Task 4) emits a proven shape rather than a guess. Model the config on the known-good the consumer monorepo reference.
 
 **Files:**
 - Create fixtures under `__tests__/fixtures/arch-app/`
@@ -139,7 +139,7 @@ import { describe, expect, test } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('./fixtures/arch-app', import.meta.url));
 
-// Hand-authored config modeled on the datastream reference. This is the shape
+// Hand-authored config modeled on the consumer monorepo reference. This is the shape
 // the generator (Task 4) must emit.
 const boundariesConfig = {
   name: 'dabay6/architecture',
@@ -197,7 +197,7 @@ describe('eslint-plugin-boundaries characterization', () => {
 - [ ] **Step 3: Run and adjust until green**
 
 Run: `npm test -- boundaries-characterization`
-Expected: PASS. If the "allowed" cases report violations or the "disallowed" case does not, adjust `mode` (`'full'` → try omitting it, or `'file'`) and the `capture`/pattern shape against the datastream reference until behavior matches. **Record the working `mode` value in the test file as a comment** — Tasks 4–6 must emit the same `mode`.
+Expected: PASS. If the "allowed" cases report violations or the "disallowed" case does not, adjust `mode` (`'full'` → try omitting it, or `'file'`) and the `capture`/pattern shape against the consumer monorepo reference until behavior matches. **Record the working `mode` value in the test file as a comment** — Tasks 4–6 must emit the same `mode`.
 
 - [ ] **Step 4: Commit**
 

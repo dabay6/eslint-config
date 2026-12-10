@@ -10,8 +10,8 @@
 Consumers that want to enforce architectural import boundaries currently hand-roll
 `eslint-plugin-boundaries` config: a two-part `settings` (`boundaries/elements`) +
 `rules` (`boundaries/element-types`, `boundaries/no-private`) block that runs to
-~100–350 lines for even a standard layout (see the datastream app's
-`eslint.config.mjs` and the datastream `withPackages` block). It is verbose,
+~100–350 lines for even a standard layout (see the consumer monorepo app's
+`eslint.config.mjs` and the consumer monorepo `withPackages` block). It is verbose,
 repeats cross-cutting layers in every allow-list, and cannot be delivered through
 the shared package at all — the `overrides` option is a rules-severity map and
 cannot register a plugin or `settings`.
@@ -23,7 +23,7 @@ hand-writing the plugin's element graph.
 ## Scope & phasing
 
 - **Phase 1 (this spec):** intra-project boundaries.
-  - `withArchitecture` — a layered graph for **React apps** (the datastream app
+  - `withArchitecture` — a layered graph for **React apps** (the consumer monorepo app
     model: app / feature / component / context / hooks / store / global, with
     feature isolation, component/feature encapsulation, and a cycle-free
     context→hooks→store→global ordering).
@@ -31,7 +31,7 @@ hand-writing the plugin's element graph.
     plain-TS projects (packages/libs), plus special handling for the global
     `types` and `typings` folders.
 - **Phase 2 (deferred, see #29 / a follow-up):** cross-package **monorepo**
-  boundaries (`withMonorepoBoundaries`) — the datastream `withPackages` graph
+  boundaries (`withMonorepoBoundaries`) — the consumer monorepo `withPackages` graph
   (one-way `@scope/*` package dependency rules) — plus the "import workspace
   packages by their public name, not internal aliases" `no-restricted-imports`
   rule. Not designed here.
@@ -123,12 +123,12 @@ export const DABAY6_ARCHITECTURE_LAYERS = {
 };
 ```
 
-This reproduces the datastream app rules: features are isolated from each other
+This reproduces the consumer monorepo app rules: features are isolated from each other
 (no `feature` in `canImport`; `siblings` lets a feature's own top-level files
 import each other), components are freely composable (`component` in `canImport`)
 but their internals are encapsulated, `context→hooks→store→global` is a one-way
 ordering that prevents cycles, and `global` is a leaf that imports only itself.
-It fixes a latent gap in the hand-rolled datastream `component` rule by letting a
+It fixes a latent gap in the consumer monorepo's hand-rolled `component` rule by letting a
 component root import its **own** internals (`encapsulated` guarantees this by
 construction).
 
@@ -253,7 +253,7 @@ withArchitecture({ rootDir: import.meta.dirname,
   `types`/`typings`-before-`module` ordering requirement).
 - `boundaries/root-path` anchoring when ESLint runs from a monorepo root.
 - Capture-variable interpolation syntax (`${from.name}`) and whether same-element
-  imports require an explicit self-allow (datastream's `from global allow [global]`
+  imports require an explicit self-allow (the consumer monorepo's `from global allow [global]`
   suggests they do).
 
 ## Acceptance

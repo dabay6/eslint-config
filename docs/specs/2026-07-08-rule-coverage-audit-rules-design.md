@@ -21,13 +21,13 @@ boundaries Phase 2 — a large feature explicitly deferred to its own design spe
 
 Ships as **v4.0.0** (breaking — introduces new `error`-level rules). Same
 rationale as the v3 audit spec (`2026-07-05-dabay6-convention-eslint-rules-design.md`):
-hsp-dev-os is effectively the only consumer and absorbs the surfaced violations
+The consumer project is effectively the only consumer and absorbs the surfaced violations
 forward; future adopters absorb theirs on adoption.
 
 ## Non-goals
 
 - **#31** and **#37** — separate spec/plan/execute cycles.
-- The hsp-dev-os violation sweep that the new errors will surface (a downstream
+- The consumer project violation sweep that the new errors will surface (a downstream
   effort in that repo, sized against the real violation counts).
 - #34's "props fields JSDoc'd in library packages" sub-item — deferred (see
   #34.4 below). It is library-conditional, overlaps #30's JSDoc work, and the
@@ -69,7 +69,7 @@ immediate parent, so nested grouping under `types/` is allowed.
   basename, and check whether any remaining segment is exactly `types`. If none
   is, report once on the `Program` node.
 - **Scope:** files ending in `.type.ts` only. (Verified against
-  `datastream/clients/packages/core/src/types`, which nests `.type.ts` files
+  `<consumer>/packages/core/src/types`, which nests `.type.ts` files
   under `types/math/` and `types/literals/`.)
 
 #### #34.3 — `dabay6/hook-naming` (error)
@@ -106,7 +106,7 @@ as a JSX prop instead of nesting them). Custom rather than pulling in
 - **Wiring:** the `dabay6/react` block in `src/react.ts` (`**/*.tsx`).
 
 ### #32 — `@typescript-eslint/naming-convention` (stock, `withTypescript`)
-Enforce the hsp-dev-os TS naming conventions via the stock rule, carefully
+Enforce the consumer project TS naming conventions via the stock rule, carefully
 scoped to avoid noise:
 
 ```

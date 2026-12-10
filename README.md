@@ -7,7 +7,7 @@
 
 # @dabay6/eslint-config
 
-Shared ESLint flat-config + custom rules for dabay6 Node projects.
+Shared ESLint flat config + custom rules for TypeScript, React and Vue projects.
 
 **Documentation: <https://dabay6.github.io/eslint-config/>.** The
 [Guide](https://dabay6.github.io/eslint-config/guide/) covers installing, the presets and every

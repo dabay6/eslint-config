@@ -433,9 +433,9 @@ EOF
 
 - [ ] **Step 1: Full gate** — `npm run typecheck && npm run test && npm run build && npm run lint` → all green (fix any self-lint error without weakening a rule; re-run).
 
-- [ ] **Step 2: README** — extend the **Architectural boundaries** section with a `withWorkspace` subsection: `WithWorkspaceOptions`/`PackageSpec` shapes, `packagesRoot`/per-package `path`, `crossCutting`, `scope` + `publicApiImports`, the datastream-style example, and — importantly — the **resolver / tsconfig-`paths` precondition** (a scoped import must resolve to the package's source for boundaries to classify it) and that matching is path-based. Match the `withArchitecture`/`withModularity` doc style.
+- [ ] **Step 2: README** — extend the **Architectural boundaries** section with a `withWorkspace` subsection: `WithWorkspaceOptions`/`PackageSpec` shapes, `packagesRoot`/per-package `path`, `crossCutting`, `scope` + `publicApiImports`, the hand-rolled example, and — importantly — the **resolver / tsconfig-`paths` precondition** (a scoped import must resolve to the package's source for boundaries to classify it) and that matching is path-based. Match the `withArchitecture`/`withModularity` doc style.
 
-- [ ] **Step 3: Migration note** — create `docs/migrations/2026-07-09-v4.2-workspace-boundaries.md` (match existing note format): v4.2.0 additive; before/after replacing a hand-rolled `withPackages`/`boundaries` block with `withWorkspace` (datastream graph); the `crossCutting` sugar, `publicApiImports`, and the resolver precondition. Reference #37.
+- [ ] **Step 3: Migration note** — create `docs/migrations/2026-07-09-v4.2-workspace-boundaries.md` (match existing note format): v4.2.0 additive; before/after replacing a hand-rolled `withPackages`/`boundaries` block with `withWorkspace` (the consumer monorepo graph); the `crossCutting` sugar, `publicApiImports`, and the resolver precondition. Reference #37.
 
 - [ ] **Step 4: Re-run the full gate** → all green.
 

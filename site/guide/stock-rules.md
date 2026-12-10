@@ -1,6 +1,6 @@
 # Enforced stock rules
 
-Beyond the custom [`dabay6/` rules](/rules/), the presets turn on these stock rules to enforce hsp-dev-os conventions that don't need a custom rule (not the full stock set — just the convention-enforcing additions worth calling out):
+Beyond the custom [`dabay6/` rules](/rules/), the presets turn on these stock rules to enforce dabay6 conventions that don't need a custom rule (not the full stock set — just the convention-enforcing additions worth calling out):
 
 | Rule | Wired in | Severity | Convention |
 |------|----------|----------|------------|

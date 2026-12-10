@@ -477,7 +477,7 @@ git push -u origin feat/typed-overrides
 ```
 
 Expected: the branch is pushed. Then open the pull request against `feat/gitignore` the way the project
-does (the pre-PR review, then `hsp-dev-os gh pr create ... --yes`), with the plan's amendments and
+does (the pre-PR review, then `gh pr create`), with the plan's amendments and
 rulings in its body, the check times from Steps 2 and 8, and the note that the generated file and
 `package-lock.json` are amendments by design. It merges after pull request 3 and its release pull
 request.

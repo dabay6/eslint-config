@@ -15,7 +15,7 @@ describe('withVue import resolution', () => {
   // which are scoped to **/*.ts and friends and therefore never apply to a .vue file. The
   // symptom is not a crash but a wrong answer -- every `@/…` alias and every sibling
   // `./thing.vue` reports import-x/no-unresolved, which reads as "these imports are wrong"
-  // rather than "no resolver was configured for this file type". Verified against BrickLog:
+  // rather than "no resolver was configured for this file type". Verified against a consumer Vue app:
   // 20 such errors before, 0 after.
   it('applies a resolver to .vue files, not only to TypeScript ones', () => {
     const vueBlock = resolverBlocks().find((cfg) => {

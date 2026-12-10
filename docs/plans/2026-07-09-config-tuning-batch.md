@@ -412,7 +412,7 @@ withTypescript now accepts testFiles.project (a secondary parserOptions
 .project scoped to the test globs) and projectOverrides (arbitrary
 { files, project } subsets). Emitted as extra flat-config blocks after
 dabay6/tests; project paths resolve relative to tsconfigRootDir. Unblocks the
-datastream vite-plugins → tsconfig.node.json and packages/types tests →
+the consumer monorepo vite-plugins → tsconfig.node.json and packages/types tests →
 tsconfig.spec.json cases.
 
 Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>
