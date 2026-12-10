@@ -1,5 +1,40 @@
 # Changelog
 
+## [9.5.3](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.2...eslint-config-v9.5.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* resolve aliases in folders with special characters ([309fb63](https://github.com/dabay6/eslint-config/commit/309fb6368d52772783d1ee8e5e6117685d01643b))
+* resolve aliases in folders with special characters ([24ffe3b](https://github.com/dabay6/eslint-config/commit/24ffe3bd0675a54a6c6cb264690433b52243bc9d))
+
+## [9.5.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.1...eslint-config-v9.5.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* resolve aliased imports in boundary checks ([8c56a74](https://github.com/dabay6/eslint-config/commit/8c56a74c9e3da7fcbb0fcd5b5f3a088eb8227dc8)), closes [#11](https://github.com/dabay6/eslint-config/issues/11)
+
+## [9.5.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.0...eslint-config-v9.5.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **zod:** allow strict and loose object factories in the v4 layer ([1728365](https://github.com/dabay6/eslint-config/commit/17283658c67811251797ed7202e20f34dbba3ca2))
+* **zod:** allow strict and loose object factories in the v4 layer ([f076cc1](https://github.com/dabay6/eslint-config/commit/f076cc136ef858991f1280df0f1b84128bb739ac)), closes [#25](https://github.com/dabay6/eslint-config/issues/25)
+
+## [9.5.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.4.0...eslint-config-v9.5.0) (2026-12-05)
+
+
+### Features
+
+* **rules:** link each rule to its page on the documentation site ([818700c](https://github.com/dabay6/eslint-config/commit/818700c8c40b1ca3184c7381570a8326892b65da))
+
+
+### Bug Fixes
+
+* **site:** drop the stray dependency on the lint package ([8378504](https://github.com/dabay6/eslint-config/commit/83785048ccdc2fffb0616980de4934861906e386))
+
 ## [9.4.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.3.0...eslint-config-v9.4.0) (2026-12-05)
 
 

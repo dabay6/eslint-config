@@ -1,6 +1,10 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 
 import { DABAY6_ARCHITECTURE_LAYERS, withArchitecture } from '@/architecture.ts';
+
+import { resolverProjectOf } from './test-utils.ts';
 
 type Element = { capture?: string[]; mode?: string; pattern: string[]; type: string };
 type Rule = { allow: Array<{ to: Selector }>; from: Selector[] };
@@ -106,5 +110,21 @@ describe('withArchitecture generator', () => {
     expect(() => {
       return withArchitecture({ layers: { x: { path: 'x/**', siblings: true } }, rootDir: '/r' });
     }).toThrow(/exactly one/);
+  });
+});
+
+describe('withArchitecture tsconfigPath', () => {
+  const root = fileURLToPath(new URL('./fixtures/arch-alias-references', import.meta.url));
+
+  test('tsconfigPath reaches the block: the resolver project is the file named', () => {
+    const cfg = withArchitecture({ rootDir: root, tsconfigPath: 'tsconfig.app.json' });
+
+    expect(resolverProjectOf(cfg, 'dabay6/architecture')).toBe(path.join(root, 'tsconfig.app.json'));
+  });
+
+  test('a tsconfigPath that names no file throws an error that starts with the factory name', () => {
+    expect(() => {
+      return withArchitecture({ rootDir: root, tsconfigPath: 'tsconfig.missing.json' });
+    }).toThrow(/^withArchitecture: .*tsconfig\.missing\.json/);
   });
 });

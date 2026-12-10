@@ -13,6 +13,7 @@ import type { WithTypescriptOptions } from './types/with-typescript-options.type
 import { withBase } from './base.ts';
 import { NO_UNSAFE_RULES } from './no-unsafe.ts';
 import { dabay6Plugin } from './plugin.ts';
+import { resolverProject } from './preset-resolver.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 
 /** Config block turning the `no-unsafe-*` family off (spread when `unsafe: false`). */
@@ -265,7 +266,7 @@ export const withTypescript = ({
         'import-x/resolver': {
           typescript: {
             alwaysTryTypes: true,
-            project: tsConfigFilePath,
+            project: resolverProject(tsconfigRootDir),
           },
         },
       },

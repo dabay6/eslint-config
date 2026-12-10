@@ -31,10 +31,15 @@ const CORRECTNESS_CORE: Linter.RulesRecord = {
  * `zod/no-unnecessary-readonly` and `zod/prefer-tuple-over-array-length` from
  * the docs are omitted: neither exists in the installed `eslint-plugin-zod`
  * (verified against `Object.keys(plugin.rules)`).
+ *
+ * `zod/consistent-object-schema-type` allows all three object factories: its
+ * default (`object` only) rejects the `z.strictObject` / `z.looseObject` forms
+ * that `prefer-strict-object` and `prefer-loose-object` require, leaving a
+ * strict or loose schema with no passing spelling.
  */
 const V4_LAYER: Linter.RulesRecord = {
   'zod/array-style': 'error',
-  'zod/consistent-object-schema-type': 'error',
+  'zod/consistent-object-schema-type': ['error', { allow: ['object', 'strictObject', 'looseObject'] }],
   'zod/no-native-enum': 'error',
   'zod/no-number-schema-with-finite': 'error',
   'zod/no-number-schema-with-int': 'error',

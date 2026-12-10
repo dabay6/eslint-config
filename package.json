@@ -1,6 +1,6 @@
 {
   "name": "@dabay6/eslint-config",
-  "version": "9.4.0",
+  "version": "9.5.3",
   "description": "Shared ESLint flat config and custom type-hygiene rules for TypeScript, React and Vue projects.",
   "keywords": [
     "eslint",

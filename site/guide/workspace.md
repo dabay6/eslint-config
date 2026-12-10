@@ -44,7 +44,7 @@ Other options:
 | `scope` | the import-name prefix (e.g. `'@enterprise'`) — used only by the `publicApiImports` companion block below |
 | `publicApiImports` | emit an `dabay6/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
 | `ignore` | import patterns boundaries treats as external. Default `[]` |
-| `tsconfigPath` | path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to their source, for boundaries classification. A relative path resolves under `rootDir`; an absolute path is used as-is. Default `<rootDir>/tsconfig.json` |
+| `tsconfigPath` | path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to their source, for boundaries classification. A relative path resolves under `rootDir`; an absolute path is used as-is. It has to name one file, not a folder or a glob pattern; a path that names no file, or a tsconfig that cannot be loaded, is an error when the config is built. Default `<rootDir>/tsconfig.json`, or `<rootDir>/jsconfig.json` when there is no tsconfig; with neither, imports resolve without a tsconfig |
 
 The `publicApiImports` companion block (`dabay6/workspace-imports`) applies to both
 TS and JS files (`.ts`/`.tsx`/`.cts`/`.mts` and `.js`/`.jsx`/`.cjs`/`.mjs`) — a
@@ -63,11 +63,24 @@ cross-package edges are checked against `canImport`.
 > governed by the graph at all, it must first **resolve** to a file inside the
 > matched `ui` package's source — otherwise boundaries can't classify the
 > target and the rule silently won't fire. `withWorkspace` points
-> `import/resolver` at `<rootDir>/tsconfig.json` by default, so resolution
-> succeeds only if that tsconfig's `paths` (or a workspace tool it defers to,
+> `import/resolver` at `<rootDir>/tsconfig.json` by default, or at
+> `<rootDir>/jsconfig.json` when there is no tsconfig, so resolution
+> succeeds only if that file's `paths` (or a workspace tool it defers to,
 > e.g. pnpm/Yarn workspace linking) maps `@enterprise/<pkg>` to the package's
 > source. If your resolving tsconfig isn't at `<rootDir>/tsconfig.json` (e.g. a
 > dedicated paths/resolution tsconfig, or one that lives in a different
-> folder), pass `tsconfigPath` to point the resolver at it instead. A relative
-> intra-package import needs no such mapping — plain Node/TS module resolution
-> already lands inside the same package.
+> folder), pass `tsconfigPath` to point the resolver at it instead. It has to
+> name one file, not a folder or a glob pattern, and a named file that is
+> missing, or a tsconfig that cannot be loaded, is an error when the config is
+> built. Write it with forward slashes. When the tsconfig's path has `*`, `?`,
+> `(`, `[` or `{` in it, or, on Linux and macOS, a backslash in a folder's
+> name, `withWorkspace` names it under `tsconfig.configFile` instead of
+> `project`, so the resolver follows it from any working directory; a literal
+> `*` in a folder's name still leaves aliased imports unresolved. Don't set
+> `project` in a hand-written `import/resolver` block beside it: under such a
+> folder the two clash, and every file reports
+> `Resolve error: TypeError: projects.map is not a function`. Pass the path as
+> `tsconfigPath` instead, or, for several tsconfigs, one tsconfig that lists
+> them under `references`. A relative intra-package import needs no such
+> mapping — plain Node/TS module resolution already lands inside the same
+> package.
