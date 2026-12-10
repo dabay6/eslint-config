@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.5.3](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.2...eslint-config-v9.5.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* resolve aliases in folders with special characters ([309fb63](https://github.com/dabay6/eslint-config/commit/309fb6368d52772783d1ee8e5e6117685d01643b))
+* resolve aliases in folders with special characters ([24ffe3b](https://github.com/dabay6/eslint-config/commit/24ffe3bd0675a54a6c6cb264690433b52243bc9d))
+
 ## [9.5.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.1...eslint-config-v9.5.2) (2026-12-10)
 
 
