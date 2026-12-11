@@ -60,7 +60,7 @@ describe('import-path rules wiring (IMP-4)', () => {
 
   test('spaced-comment accepts a /*! legal comment (IMP-5)', () => {
     const block = withBase({ tsconfigRootDir: NO_ALIAS_ROOT }).find((config) => {
-      return config.name === 'enterprise/base';
+      return config.name === 'dabay6/base';
     });
 
     expect(block?.rules?.['@stylistic/spaced-comment']).toEqual(['error', 'always', { markers: ['/', '!'] }]);

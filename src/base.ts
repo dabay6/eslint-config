@@ -99,7 +99,7 @@ export const withBase = ({
         '**/tsdown.config.ts',
         '**/tsdown.config.mts',
       ],
-      name: 'enterprise/ignores',
+      name: 'dabay6/ignores',
     },
     // javascript files
     {
@@ -110,7 +110,7 @@ export const withBase = ({
     importXConfigs.recommended,
     {
       // Spread recommended-natural but exclude sort-imports.
-      // enterprise/base overrides it with caller-configured groups.
+      // dabay6/base overrides it with caller-configured groups.
       ...perfectionistConfigs['recommended-natural'],
       name: 'perfectionist/recommended-natural',
       rules: Object.fromEntries(
@@ -133,7 +133,7 @@ export const withBase = ({
         reportUnusedDisableDirectives: true,
       },
 
-      name: 'enterprise/base',
+      name: 'dabay6/base',
 
       plugins: {
         '@stylistic': stylistic,

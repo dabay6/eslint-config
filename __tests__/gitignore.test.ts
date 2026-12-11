@@ -121,7 +121,7 @@ describe('the .gitignore block', () => {
     });
 
     expect(names.indexOf('dabay6/gitignore')).toBeGreaterThanOrEqual(0);
-    expect(names.indexOf('dabay6/gitignore')).toBeLessThan(names.indexOf('enterprise/ignores'));
+    expect(names.indexOf('dabay6/gitignore')).toBeLessThan(names.indexOf('dabay6/ignores'));
     expect(await ignored(config, root, 'dist/a.js')).toBe(true);
     expect(await ignored(config, root, 'node_modules/pkg/a.js')).toBe(true);
   });

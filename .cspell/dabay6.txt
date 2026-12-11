@@ -31,6 +31,7 @@ pinia
 Preact
 Prefresh
 PRRT
+releaserc
 Remel
 rescoped
 rolldown
