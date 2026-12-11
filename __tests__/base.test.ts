@@ -16,7 +16,7 @@ describe('withBase', () => {
     const opts = getRuleOptions(withBase(), 'perfectionist/sort-imports');
 
     expect(opts.customGroups).toEqual([]);
-    expect(opts.groups).not.toContain('enterprise');
+    expect(opts.groups).not.toContain('acme');
     expect(opts.groups).not.toContain('react');
   });
 
@@ -24,7 +24,7 @@ describe('withBase', () => {
     const opts = getRuleOptions(
       withBase({
         namedGroups: [
-          { name: 'enterprise', patterns: ['^@enterprise/.+'], position: 'internal' },
+          { name: 'acme', patterns: ['^@acme/.+'], position: 'internal' },
           { name: 'react', patterns: ['^react$'], position: 'leading' },
         ],
       }),
@@ -32,13 +32,13 @@ describe('withBase', () => {
     );
 
     expect(opts.customGroups).toEqual([
-      { elementNamePattern: ['^@enterprise/.+'], groupName: 'enterprise', type: 'alphabetical' },
+      { elementNamePattern: ['^@acme/.+'], groupName: 'acme', type: 'alphabetical' },
       { elementNamePattern: ['^react$'], groupName: 'react', type: 'alphabetical' },
     ]);
     const flat = (opts.groups as Array<string[] | string>).flat();
 
     expect(flat.indexOf('react')).toBeLessThan(flat.indexOf('external'));
-    expect(flat.indexOf('enterprise')).toBeGreaterThan(flat.indexOf('external'));
+    expect(flat.indexOf('acme')).toBeGreaterThan(flat.indexOf('external'));
   });
 
   test('internalPatterns flow into internalPattern alongside the ~ alias', () => {
@@ -92,7 +92,7 @@ describe('withBase', () => {
 
   test('warns on namespace imports via custom dabay6/no-namespace (stock rule removed)', () => {
     const cfg = withBase();
-    const block = cfg.find((c) => { return c.name === 'enterprise/base' });
+    const block = cfg.find((c) => { return c.name === 'dabay6/base' });
 
     expect(block!.rules!['dabay6/no-namespace']).toBe('warn');
     expect(block!.rules!['import-x/no-namespace']).toBeUndefined();
