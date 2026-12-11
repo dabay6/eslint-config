@@ -31,4 +31,4 @@ export default withTypescript({
 });
 ```
 
-Named groups with `position: 'internal'` sort in the order they appear in the `namedGroups` array — for example, to place an `dabay6` cluster before an `enterprise` cluster, list `dabay6` before `enterprise`.
+Named groups with `position: 'internal'` sort in the order they appear in the `namedGroups` array — for example, to place an `dabay6` cluster before an `acme` cluster, list `dabay6` before `acme`.

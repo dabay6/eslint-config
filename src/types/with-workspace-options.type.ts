@@ -14,7 +14,7 @@ export type WithWorkspaceOptions = {
   publicApiImports?: boolean;
   /** Anchors `boundaries/root-path`; `path` patterns resolve under it. */
   rootDir: string;
-  /** Import-name prefix (e.g. `'@enterprise'`), used ONLY by the part-B public-name rule. */
+  /** Import-name prefix (e.g. `'@acme'`), used ONLY by the part-B public-name rule. */
   scope?: string;
   /**
    * Path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to

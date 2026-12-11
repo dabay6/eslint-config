@@ -7,7 +7,7 @@ export default [
   ...withReact({ tsconfigRootDir: import.meta.dirname }),
   ...withWorkspace({
     rootDir: import.meta.dirname,
-    scope: '@enterprise',
+    scope: '@acme',
     packagesRoot: 'clients/packages',
     crossCutting: ['test-utils'],
     graph: {
@@ -41,7 +41,7 @@ Other options:
 | `rootDir` | anchors `boundaries/root-path`; every `path`/default pattern resolves under it (required) |
 | `packagesRoot` | where packages live, relative to `rootDir`; builds the default per-package pattern `${packagesRoot}/${name}/**`. Default `'packages'` |
 | `crossCutting` | package names (e.g. `['test-utils']`) auto-appended to every *other* package's allow-list, deduped; a cross-cutting package keeps only its own list, not itself |
-| `scope` | the import-name prefix (e.g. `'@enterprise'`) — used only by the `publicApiImports` companion block below |
+| `scope` | the import-name prefix (e.g. `'@acme'`) — used only by the `publicApiImports` companion block below |
 | `publicApiImports` | emit an `dabay6/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
 | `ignore` | import patterns boundaries treats as external. Default `[]` |
 | `tsconfigPath` | path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to their source, for boundaries classification. A relative path resolves under `rootDir`; an absolute path is used as-is. It has to name one file, not a folder or a glob pattern; a path that names no file, or a tsconfig that cannot be loaded, is an error when the config is built. Default `<rootDir>/tsconfig.json`, or `<rootDir>/jsconfig.json` when there is no tsconfig; with neither, imports resolve without a tsconfig |
@@ -59,14 +59,14 @@ dependency is always allowed regardless of the graph (a same-package
 "internal" dependency, skipped by boundaries' `checkInternals` default) — only
 cross-package edges are checked against `canImport`.
 
-> **Resolver precondition:** for a scoped import like `@enterprise/ui` to be
+> **Resolver precondition:** for a scoped import like `@acme/ui` to be
 > governed by the graph at all, it must first **resolve** to a file inside the
 > matched `ui` package's source — otherwise boundaries can't classify the
 > target and the rule silently won't fire. `withWorkspace` points
 > `import/resolver` at `<rootDir>/tsconfig.json` by default, or at
 > `<rootDir>/jsconfig.json` when there is no tsconfig, so resolution
 > succeeds only if that file's `paths` (or a workspace tool it defers to,
-> e.g. pnpm/Yarn workspace linking) maps `@enterprise/<pkg>` to the package's
+> e.g. pnpm/Yarn workspace linking) maps `@acme/<pkg>` to the package's
 > source. If your resolving tsconfig isn't at `<rootDir>/tsconfig.json` (e.g. a
 > dedicated paths/resolution tsconfig, or one that lives in a different
 > folder), pass `tsconfigPath` to point the resolver at it instead. It has to

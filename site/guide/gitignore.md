@@ -7,7 +7,7 @@ folder is above or below the folder that holds your `eslint.config.*` (the usual
 Only that one file is read: nested `.gitignore` files and `.git/info/exclude` are not. A missing
 `.gitignore` is skipped; one that exists but can't be read throws, with its path.
 
-The block comes before the package's own ignore list (`enterprise/ignores`, which holds `dist`,
+The block comes before the package's own ignore list (`dabay6/ignores`, which holds `dist`,
 `coverage`, `node_modules`, `.git` and the rest), so a `!` line in your `.gitignore` can't bring back
 anything that list ignores. A `!` line also can't bring back a file inside a folder the `.gitignore`
 ignores as a whole (`build/`), as in git itself; use `gitignore: false` then.
