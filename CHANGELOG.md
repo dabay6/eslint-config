@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.7.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.6.0...eslint-config-v9.7.0) (2026-12-11)
+
+
+### Features
+
+* rename enterprise/ignores and enterprise/base to the dabay6/ prefix ([f9be9d6](https://github.com/dabay6/eslint-config/commit/f9be9d659e29f3ba81ca3fb297a174dbe2f4135d))
+* rename enterprise/ignores and enterprise/base to the dabay6/ prefix ([9604a3c](https://github.com/dabay6/eslint-config/commit/9604a3c303aab38d292b3174cb2a16c6359e922d))
+
 ## [9.6.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.5.3...eslint-config-v9.6.0) (2026-12-10)
 
 
