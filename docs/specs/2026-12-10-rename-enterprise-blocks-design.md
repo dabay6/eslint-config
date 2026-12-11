@@ -52,7 +52,7 @@ owner said so then), so this is a tidy-up and older documents may keep it.
 - **BLK-1** The block `enterprise/ignores` is named `dabay6/ignores`, and `enterprise/base` is named
   `dabay6/base`. The comment in `src/base.ts` that names `enterprise/base` uses the new name.
 - **BLK-2** Nothing else about the resolved config changes: no rule, option, file pattern or block
-  order.
+  order. The check is the diff: under `src/` it changes only the two names and comments.
 - **BLK-3** The tests that find these blocks by name (`base.test.ts`, `gitignore.test.ts` and
   `import-path-rules-wiring.test.ts`, in `__tests__/`) use the new names, and check the same things
   as before.
@@ -76,6 +76,8 @@ owner said so then), so this is a tidy-up and older documents may keep it.
   because it is the only notice to anyone who finds a block by its old name. release-please takes the
   line from the commit's subject, which commitlint (`commitlint.config.mjs`) limits to 72 characters
   after the type. `feat: rename enterprise/ignores and enterprise/base to the dabay6/ prefix` fits.
+  The pull request's title is the same text, because release-please can list the merge commit, which
+  carries that title, as a second line.
 
 ## Alternatives considered
 
