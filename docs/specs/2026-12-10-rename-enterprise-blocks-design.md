@@ -29,7 +29,7 @@ release. The name isn't private (the owner said so then), so nothing has to be s
 **Goals:**
 
 - Both blocks carry the package's own prefix.
-- The current docs and tests use one neutral example scope.
+- `enterprise` no longer appears as an example in the current docs and tests.
 
 **Non-goals:**
 
@@ -40,7 +40,8 @@ release. The name isn't private (the owner said so then), so nothing has to be s
 
 **Anti-goals,** failures even if it technically works:
 
-- A project that upgrades gets a different lint result. Asked how the upgrade should go, the owner
+- A project that upgrades gets a different lint result, unless it finds one of the two blocks by its
+  old name (see Risks). Asked how the upgrade should go, the owner
   said "nothing would change it would continue working as it does now".
 
 ## Requirements
@@ -69,9 +70,10 @@ release. The name isn't private (the owner said so then), so nothing has to be s
 
 - **REL-1** The change ships as a minor version (the session's call, confirmed). It is committed as a
   `feat:`, which is what makes release-please choose one.
-- **REL-2** The changelog line names both old names and both new ones (the session's call), because it
-  is the only notice to anyone who finds a block by its old name. release-please takes the line from
-  the commit's subject, so the subject carries all four.
+- **REL-2** The changelog line gives both old names in full and the new prefix (the session's call),
+  because it is the only notice to anyone who finds a block by its old name. release-please takes the
+  line from the commit's subject, which commitlint (`commitlint.config.mjs`) limits to 72 characters
+  after the type. `feat: rename enterprise/ignores and enterprise/base to the dabay6/ prefix` fits.
 
 ## Alternatives considered
 
