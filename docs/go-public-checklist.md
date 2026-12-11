@@ -1,5 +1,7 @@
 # Launch checklist: going public on npm
 
+<!-- cspell:words EOTP unmarshalling packument -->
+
 Run these in order, once. Merging the go-public pull request is the launch. The first npm version
 is published by hand, because npm sets up a trusted publisher from a package's settings page, so
 the package has to exist first. Every release after that publishes from CI through trusted
@@ -38,9 +40,10 @@ authentication on.
 git fetch --tags
 git checkout eslint-config-v<version>
 npm ci
+npm run build
 npm run check:dist
-npm login
-npm publish --dry-run
+npm login --registry=https://registry.npmjs.org/
+npm publish --dry-run --@dabay6:registry=https://registry.npmjs.org/
 ```
 
 Check the dry run before anything else:
@@ -50,12 +53,20 @@ Check the dry run before anything else:
 - the file list holds only `dist/` and the files npm always adds (`package.json`, `README.md`,
   `LICENSE`).
 
-If it names another registry, your user `.npmrc` maps `@dabay6` somewhere else: remove that line,
-run the dry run again, and put the line back afterwards if other projects need it. Then:
+Pass the scope's registry on every command: a user `.npmrc` that maps `@dabay6` to GitHub Packages
+overrides both `--registry` and `publishConfig` for scoped packages, and the dry run would then say
+`npm.pkg.github.com`. `check:dist` needs the build first; `npm publish` rebuilds through `prepack`
+anyway. Then:
 
 ```sh
-npm publish
+npm publish --@dabay6:registry=https://registry.npmjs.org/
 ```
+
+With a passkey for two-factor authentication, npm prints an `Authenticate your account at` link and
+waits while you sign in the browser. It only does that in an interactive terminal: through a shell
+wrapper such as a password manager's npm plugin it fails at once with `EOTP`, so call npm directly
+(`command npm ...`). npm may also leave an untagged `0.0.0-stage` placeholder version from staged
+publishing; it is harmless.
 
 `prepack` builds `dist` first. This one version has no provenance, because it isn't published from
 CI. Every later one has it.
@@ -101,11 +112,7 @@ If the publish job fails:
 
 ## 7. Deprecate the GitHub Packages versions
 
-GitHub's npm-registry documentation doesn't say whether `npm deprecate` works there, so try it:
-
-```sh
-npm deprecate "@dabay6/eslint-config@<=9.4.0" "Moved to npmjs: npm i -D @dabay6/eslint-config" --@dabay6:registry=https://npm.pkg.github.com
-```
-
-If it fails, skip this step. Don't delete anything on GitHub Packages, because existing lock files
-still resolve those versions.
+Skipped at launch (2026-12-10): GitHub Packages doesn't support `npm deprecate`. With a token that
+can write the package, it answers `400 Bad Request ... unmarshalling packument failed: version.ID
+cannot be empty`, and nothing changes. Don't delete anything on GitHub Packages, because existing
+lock files still resolve those versions.
