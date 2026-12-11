@@ -22,7 +22,8 @@ someone reading the config inspector can't tell whose blocks those two are. `@en
 example package scope in the docs.
 
 The owner queued this on 2026-12-05 as one of the first changes after the package's public npm
-release. The name isn't private (the owner said so then), so nothing has to be scrubbed.
+release. Private names were removed from the repository for that release. `enterprise` isn't one (the
+owner said so then), so this is a tidy-up and older documents may keep it.
 
 ## Goals, non-goals and anti-goals
 
@@ -69,7 +70,8 @@ release. The name isn't private (the owner said so then), so nothing has to be s
 ### Release
 
 - **REL-1** The change ships as a minor version (the session's call, confirmed). It is committed as a
-  `feat:`, which is what makes release-please choose one.
+  `feat:`, from which release-please, the tool that writes this package's version and changelog from
+  its commits (`release-please-config.json`), chooses a minor version.
 - **REL-2** The changelog line gives both old names in full and the new prefix (the session's call),
   because it is the only notice to anyone who finds a block by its old name. release-please takes the
   line from the commit's subject, which commitlint (`commitlint.config.mjs`) limits to 72 characters
