@@ -64,7 +64,8 @@ const readCopies = (dir: string, files: string[]): Texts => {
 
 /**
  * Read Biome's JSON report into entries grouped by file, each `biome:<category> line <n>`. A report
- * that can't be read, or a diagnostic about the run rather than the code, is a setup error (LOOP-3).
+ * that can't be read, a diagnostic about the run rather than the code, or one about a file not in
+ * `files`, is a setup error (LOOP-3).
  */
 export const parseBiomeReport = (stdout: string, files: string[]) => {
   let report: BiomeReport;
@@ -89,7 +90,13 @@ export const parseBiomeReport = (stdout: string, files: string[]) => {
       setupError(`${category}: ${diagnostic.message ?? ''}`);
     }
 
-    byFile.get(path.normalize(file!))?.push(`biome:${category} line ${diagnostic.location?.start?.line ?? 0}`);
+    const entries = byFile.get(path.normalize(file!));
+
+    if (entries === undefined) {
+      return setupError(`${category}: diagnostic for a file not in the list: ${file}`);
+    }
+
+    entries.push(`biome:${category} line ${diagnostic.location?.start?.line ?? 0}`);
   }
 
   return byFile;

@@ -54,6 +54,14 @@ describe('parseBiomeReport', () => {
       return parseBiomeReport(stdout, ['src/a.ts']);
     }).toThrow('setup error: lint/style/useConst: no file');
   });
+
+  test('is a setup error when a diagnostic names a file not in the list (LOOP-3)', () => {
+    const stdout = reportOf([{ category: 'lint/style/useConst', location: { path: '/tmp/src/a.ts' } }]);
+
+    expect(() => {
+      return parseBiomeReport(stdout, ['src/a.ts']);
+    }).toThrow('setup error: lint/style/useConst: diagnostic for a file not in the list: /tmp/src/a.ts');
+  });
 });
 
 describe('lineDiff', () => {
