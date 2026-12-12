@@ -278,7 +278,13 @@ const clashesOf = (pairing: Pairing, file: string, outcome: Outcome): Clash[] =>
  */
 export const runFixLoop = async (pairing: Pairing): Promise<LoopResult> => {
   const presetFile = require.resolve(`@dabay6/biome-config/${pairing.preset}`);
-  const options = { cwd: pairing.root, overrideConfig: pairing.config, overrideConfigFile: true } as const;
+  // typescript-eslint infers a "single run" when CI is set, and then type-checks each file as it is on disk
+  // rather than the text it is given. The loop lints changed text in memory, so that inference is turned off.
+  const overrideConfig = [
+    ...pairing.config,
+    { languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } } },
+  ];
+  const options = { cwd: pairing.root, overrideConfig, overrideConfigFile: true } as const;
   const fixer = new ESLint({ ...options, fix: true });
   const reporter = new ESLint(options);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), `biome-clash-${pairing.name}-`));
