@@ -11,17 +11,26 @@ answers no issue.
 - **The session's call:** a choice made by the AI session that wrote this spec, not by the owner.
 - **biome-config:** `@dabay6/biome-config`, the owner's shared Biome config, published from its own
   repository. This repository installs it as a devDependency (1.3.0, with `@biomejs/biome` 2.5.4).
-  Its presets are `base`, `node`, `react` and `vue`.
-- **A pairing:** one eslint-config preset, called with `formatter: 'biome'`, together with the
-  biome-config preset a project of that kind would use with it.
-- **The fix loop:** running Biome's fixes (`biome check --write`: format, safe lint fixes and assist
-  actions) and then ESLint's autofix (`eslint --fix`) on the same code, repeatedly, the way a project's
+  Its presets are `base`, `node`, `react` and `vue`, each one built JSON file (`dist/<name>.json`)
+  that needs nothing else to load.
+- **A factory:** one of eslint-config's `with*` functions, such as `withTypescript`, which return a
+  flat config. The site's guide calls them factories; this spec keeps "preset" for biome-config's.
+- **A pairing:** one factory, called with `formatter: 'biome'`, together with the biome-config preset
+  a project of that kind would use with it.
+- **A queued item:** a work item the owner opened for later, named by its id
+  (`<date>-<slug>`). It isn't started and has no branch yet.
+- **The ESLint-only add-on:** the queued item `2026-12-12-eslint-only-add-on`, a block that turns
+  back on, for projects without Biome, the ESLint rules this package leaves off because Biome covers
+  them (marked `// migrated to biome` in `src/base.ts` and `src/typescript.ts`).
+- **The fix loop:** running Biome's fixes (`biome check --write`: format, safe lint fixes, and assist
+  actions, Biome's name for code changes that aren't lint fixes, such as sorting imports) and then ESLint's autofix (`eslint --fix`) on the same code, repeatedly, the way a project's
   `lint:fix` script does (`biome check . --write && eslint . --fix`).
 - **Settled:** a full round of the fix loop leaves the code unchanged.
 - **A clash:** the two configs disagreeing on the same code, in one of the three ways CLASH-1 to
   CLASH-3 define.
-- **An expected failure:** a test marked with vitest's `test.fails`. It passes while the code under it
-  fails, and fails once that code starts passing, so a clash that goes away can't leave a stale mark.
+- **A recorded clash:** a clash the check found and this work kept, written down as an ordinary test
+  that asserts the clash exactly as it is: its pairing, file, kind and rules. It passes while the
+  clash is there unchanged, and fails when the clash goes away or changes, so it can't go stale.
 
 ## Intent
 
@@ -39,9 +48,9 @@ Both packages are public now, so a clash would reach other people's projects. Th
 that catches clashes in general, including ones nobody remembers or has found yet, ahead of fixing the
 known ones (owner).
 
-What a session found on 2026-12-10 by messing up the formatting of throwaway copies of two of the
-owner's projects and running the fix loop over them (eslint-config 9.6.0, biome-config 1.3.0, Biome
-2.5.4):
+What a session found on 2026-12-10, called "the 2026-12-10 recon" below, by messing up the formatting
+of throwaway copies of two of the owner's projects (named only on the work item's record) and running
+the fix loop over them (eslint-config 9.6.0, biome-config 1.3.0, Biome 2.5.4):
 
 - **A TypeScript monorepo** (`formatter: 'biome'`): settled in one round with no clash. With
   `formatter: 'biome'` removed, three of its packages reported 351 errors from `@stylistic/quotes`,
@@ -52,7 +61,8 @@ owner's projects and running the fix loop over them (eslint-config 9.6.0, biome-
   unused, because `reportUnusedDisableDirectives` is on (`src/base.ts`), and the `id-length` error it
   had hidden appeared. The whitespace left where the comment was then failed the next `biome check`.
 - **JSX** (one small file, through `withReact`, `withPreact` and `withInk`): no clash.
-- **Doubled reports:** a file of bad code drew the same complaint from both tools in four places:
+- **Doubled reports**, not clashes and not in this work: a file of bad code drew the same complaint
+  from both tools in four places:
   `prefer-const` and `useConst`, `@typescript-eslint/prefer-enum-initializers` and
   `useEnumInitializers`, `@typescript-eslint/prefer-optional-chain` and `useOptionalChain`, and
   `@typescript-eslint/no-empty-object-type` and `noBannedTypes`.
@@ -69,8 +79,7 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 - `npm test` fails when eslint-config and biome-config clash on the code each pairing covers.
 - A failure says which pairing, which sample file, which kind of clash, and what changed or what was
   reported, so the maintainer can see the clash without running anything else.
-- Every clash the check finds is fixed in this work, or recorded as an expected failure with its
-  reason.
+- Every clash the check finds is fixed in this work, or kept as a recorded clash with its reason.
 
 **Non-goals:**
 
@@ -85,16 +94,18 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 - Keeping Biome and biome-config up to date in this repository. That is the queued item
   `2026-12-10-renovate-dependency-updates`. The check vouches for the versions this repository installs,
   and no others.
+- The four doubled reports. Which tool owns each goes to the ESLint-only add-on item (the session's
+  call, raised with the owner).
 - Prettier.
 - Biome failing with "nested root configuration" when run from the main checkout while worktrees
   with their own `biome.json` sit under `.worktrees/`. It is a Biome setup problem, not a clash.
-- A project that also uses biome-config's `biome-only` add-on. That add-on is for projects without
-  ESLint (the session's call).
+- A project that also uses biome-config's `biome-only` add-on, added to biome-config after the 1.3.0
+  this repository installs. That add-on is for projects without ESLint (the session's call).
 
 **Anti-goals,** failures even if it technically works:
 
-- The check writes to the committed sample files, or to anything else on disk.
-- A clash that goes away leaves its expected failure in place, passing.
+- The check writes to the committed sample files, or to anything else git tracks.
+- A clash that goes away or changes leaves its recorded clash in place, passing.
 - A clash shows up as a test timeout, with nothing saying what clashed.
 - The check passes because its sample files never give Biome or ESLint anything to change.
 
@@ -104,37 +115,53 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 
 - **PAIR-1** The check runs three pairings: `withTypescript` with biome-config's `node` preset on
   `.ts` files; `withReact` with the `react` preset on `.tsx` files; and `withVue` with the `vue` preset
-  on `.vue` and `.ts` files. Each preset is called with `formatter: 'biome'` and otherwise its defaults.
-  The `node` preset is the one the owner's TypeScript projects use (the session's call).
+  on `.vue` and `.ts` files. Each factory is called with `formatter: 'biome'` and `tsconfigRootDir` set
+  to its sample folder (PAIR-2), and otherwise its defaults. The `node` preset is the one the owner's TypeScript projects use (the session's call).
 - **PAIR-2** Each pairing has its own folder of sample files under `__tests__/fixtures/`, with a
-  `tsconfig.json` that includes them, because the presets lint with type information. No sample
-  folder holds a `biome.json`.
+  `tsconfig.json` that includes them, because the factories lint with type information. No sample
+  folder holds a `biome.json`. The sample files are the `.ts`, `.tsx` and `.vue` files; the
+  `tsconfig.json` isn't one.
 - **PAIR-3** The sample files are written badly formatted on purpose, so the fix loop has work to do:
   lines longer than 120 characters, wrong quotes and indentation, missing and extra blank lines, and
   in the React set, JSX elements with several attributes and unsorted props. Once fixed, they carry
   no other problem: nothing either tool reports and can't fix, except behind a suppression comment.
 - **PAIR-4** The TypeScript and Vue sets each include the case the 2026-12-10 recon found: an
   `// eslint-disable-next-line` comment above code that Biome will re-wrap.
-- **PAIR-5** Each pairing has a test that the sample files aren't already formatted: Biome's first
-  pass changes every sample file.
+- **PAIR-5** Each pairing has a test that the sample files give both tools work: Biome's first pass
+  changes every sample file, and ESLint's first pass changes at least one.
 
 ### The fix loop
 
-- **LOOP-1** The fix loop runs in memory. Biome reads each file's text on standard input
-  (`--stdin-file-path`, with `--config-path` naming the installed biome-config preset file), and its
-  output is the fixed text. ESLint fixes the text through its Node API (`ESLint` with `fix: true`,
-  `lintText` with the sample's path). Nothing is written to disk.
-- **LOOP-2** One round is Biome, then ESLint, the order of the owner's `lint:fix` scripts. The loop
-  stops when a round leaves every file unchanged, or after five rounds (the session's call: every
-  recon case settled within two).
+- **LOOP-1** ESLint works in memory: it fixes and reports on each file's text through its Node API
+  (`ESLint` with `fix: true`, `lintText` given the sample's own path, so the sample folder's
+  `tsconfig.json` applies). Biome works on copies: each test copies its pairing's sample files into a
+  new folder under the operating system's temporary folder, outside the repository, and removes it
+  when the test ends, pass or fail. Biome runs there with `--config-path` naming the installed preset
+  file, found with Node's module resolution (`@dabay6/biome-config/<preset>`), so no `biome.json`
+  of this repository or any other applies. Biome fixes with `check --write`, and reports with
+  `check --reporter=json`, whose diagnostics give each rule and line (the session's call). Nothing in
+  the repository is written.
+- **LOOP-2** One round is Biome, then ESLint, the order of the owner's `lint:fix` scripts. Each file's
+  current text is written to its copy; Biome runs once on the whole copy folder with `check --write`;
+  each copy is read back and handed to ESLint, one `lintText` per file; ESLint's output is the file's
+  text at the end of the round. A file is unchanged when its text at the end of the round is
+  identical, character for character, to its text at the start. The loop stops when a round leaves
+  every file unchanged, or after five rounds (the session's call: every recon case settled within two).
+- **LOOP-2a** Once the loop has stopped, each tool reports once on the final texts: Biome with
+  `check --reporter=json` on the copy folder, ESLint with `lintText` without fixing. These reports
+  feed CLASH-2. When the loop didn't settle, the same two reports are also taken on the texts the last
+  round started from, to name the rules CLASH-1 lists.
 - **LOOP-3** Biome runs from this repository's installed `@biomejs/biome`, started with Node and no
-  shell. A run that fails to start, or exits with an error that is not a diagnostic, fails the test as
-  a setup error, not as a clash.
+  shell. A run fails the test as a setup error, not as a clash, when it can't start, when its JSON
+  report can't be read, or when the report holds a diagnostic that isn't about the code. A diagnostic
+  is about the code when its category starts with `lint/` or `assist/`, or is `format`; any other
+  category, such as `configuration` or `deserialize` (both seen on 2026-12-11), is not.
 
 ### Clashes
 
 - **CLASH-1** **Doesn't settle:** the loop reaches its last round with a file still changing. The
-  failure names the file and the tool, and shows the diff the last round made.
+  failure names the file and the tool, shows the diff the last round made, and lists the rules each
+  tool reported on that file's text at the start of the last round (LOOP-2a).
 - **CLASH-2** **Not clean once settled:** after the loop settles, `biome check` (no `--write`) or ESLint
   reports anything on a file. The failure names the file, the tool, and each diagnostic's rule and
   line. Because of PAIR-3, any report is a clash: a disable comment that no longer covers its line, a
@@ -145,33 +172,31 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 
 ### Known clashes
 
-- **KNOWN-1** Each clash the check finds is either fixed by a change to this package's config, when
-  the change removes the clash without turning off a check that projects without Biome rely on, or
-  kept as an expected failure. Its test asserts the clash's kind and rules, not only that something
-  failed, and a comment above it gives the reason and what fixing it would take.
-- **KNOWN-2** The check runs the TypeScript pairing once more without `formatter: 'biome'`, as an
-  expected failure asserting that ESLint reports `@stylistic/*` rules. It records the 2026-12-10 recon's
-  most likely clash, and fails once the setting stops mattering, which is when it becomes the default.
-- **KNOWN-3** `site/guide/biome.md` lists each clash kept as an expected failure, with what a project
-  can do about it.
-
-### Doubled reports
-
-- **DUP-1** `prefer-const`, `@typescript-eslint/prefer-enum-initializers` and
-  `@typescript-eslint/no-empty-object-type` are turned off with the comment `// migrated to biome`,
-  as this package's other rules Biome covers already are (`src/base.ts`, `src/typescript.ts`). Biome
-  reports the same code with `useConst`, `useEnumInitializers` and `noBannedTypes` (the session's call).
-  The comment is what the queued ESLint-only add-on item looks for, so the three come back for
-  projects without Biome.
-- **DUP-2** `@typescript-eslint/prefer-optional-chain` stays on. It uses type information and finds
-  cases Biome's `useOptionalChain` doesn't, so both may report the same line (the session's call).
+- **KNOWN-1** Each clash the check finds is fixed by a change to this package's config, when the
+  change removes the clash without turning off a check that projects without Biome rely on. A change
+  that applies only under `formatter: 'biome'` (inside `src/biome-compat.ts`) never does. When the
+  fix belongs in biome-config instead, it is made there as that repository's own change, and the clash
+  stays recorded here until a biome-config release with the fix is installed. Any other clash is
+  kept as a recorded clash, with a comment above its test giving the reason and what fixing it would
+  take. Each recorded clash is written as its pairing, file, kind (CLASH-1, -2 or -3) and the set of
+  rules or comments involved. The pairing's test leaves out a clash that matches a record on all four
+  exactly, and fails on any other, so a recorded clash that grows a new rule fails too. The record's
+  own test asserts that the check still finds that clash, matching on the same four.
+- **KNOWN-2** The check runs the TypeScript pairing once more without `formatter: 'biome'`, as a guard
+  that the setting still matters: the run must fail as CLASH-1 or CLASH-2, with only `@stylistic/*`
+  rules involved. It guards the 2026-12-10 recon's most likely clash, and fails once the setting stops
+  mattering, which is when it becomes the default. It is not listed by KNOWN-3, because the guide
+  already tells projects to set `formatter: 'biome'`.
+- **KNOWN-3** `site/guide/biome.md` lists each recorded clash, with what a project can do about it.
+  With none recorded, it says that the check finds no clash for the Biome and biome-config versions
+  this repository installs, and names them.
 
 ### Output and cost
 
 - **OUT-1** The check runs in `npm test`, in its own test file, and can be run alone with
   `npx vitest run <that file>`.
-- **OUT-2** Each pairing reuses one `ESLint` instance across its rounds. The whole check finishes within
-  the suite's 30-second test timeout (`vitest.config.ts`).
+- **OUT-2** Each pairing reuses one `ESLint` instance across its rounds, and each pairing's test
+  finishes within the suite's 30-second per-test timeout (`vitest.config.ts`).
 
 ## Alternatives considered
 
@@ -180,19 +205,36 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 - **Run the check over copies of real projects.** It found the suppression clash the sample files only
   reproduce. Rejected for now (owner): it depends on projects this repository doesn't control, and it
   is slow. It comes later.
-- **Run the real commands on a copy of the samples in a temporary folder.** It would match a
-  project's `lint:fix` exactly. Rejected: biome-config and the ESLint plugins resolve from this
-  repository's `node_modules`, so a copy outside it can't load them, and a `biome.json` inside it
-  could trip Biome's nested-root check. Running in memory (LOOP-1) avoids both (the session's call).
+- **Run both tools on a copy of the samples.** ESLint can't: its plugins and type information load
+  from this repository, so a copy outside it can't be linted, and a copy inside would be a second
+  place to clean up. Biome can, and does (LOOP-1), because its preset loads from one file named on
+  the command line.
+- **Run Biome in memory too, through standard input.** Checked on 2026-12-11 with Biome 2.5.4: it
+  fixes text read from standard input, but reports only that the text isn't fixed, never which rule
+  or line, so CLASH-2 couldn't name anything. Rejected (the session's call).
+- **Biome's JavaScript API (`@biomejs/js-api`).** It works in memory and returns diagnostics. Rejected:
+  it needs Biome 2.6's WebAssembly build while this repository runs Biome 2.5.4, so the check would
+  test a different Biome than the one it installs (the session's call).
+- **Run Biome on copies inside the repository.** Biome looks upward for a `biome.json`; inside this
+  repository, and above all inside a second working copy kept under the main checkout (as
+  `.worktrees/` holds), it finds more than one and stops with a "nested root configuration" error (seen on 2026-12-11). A folder outside the repository has
+  none above it (the session's call).
 - **One sample set per preset (TypeScript, React, Preact, Ink, Vue, HTML, Zod).** Rejected after the
   idea review: biome-config has no preset to pair with four of them, and Biome doesn't format HTML (owner).
 - **Count only new reports, against a baseline taken before the loop.** It would let sample files
   carry unfixable problems on purpose. Rejected for clean samples (PAIR-3), which make any report a
   clash and need no baseline (the session's call).
 - **Report a known clash in the test output instead of failing.** Rejected: nobody reads a passing
-  test's output, and nothing would notice when the clash went away. Expected failures do both (the
+  test's output, and nothing would notice when the clash went away. A recorded clash does both (the
   session's call).
-- **Turn off the ESLint side of all four doubled rules.** Rejected for `prefer-optional-chain` (DUP-2).
+- **vitest's `test.fails` for a known clash.** It passes whenever its test throws, for any reason, so
+  it can't tell the known clash from a new one. Rejected for ordinary tests that assert the clash
+  exactly (the session's call).
+- **Turn off ESLint's side of the four doubled reports here.** Rejected (the session's call, raised
+  with the owner): a doubled report isn't a clash, since each tool reports the same code and neither
+  undoes the other; and turning the ESLint rules off would take them from projects without Biome,
+  the reason `formatter: 'biome'` isn't the default. Which tool owns them goes to the ESLint-only
+  add-on item.
 
 ## Risks
 
@@ -202,8 +244,11 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 - **The check vouches for old versions.** biome-config accepts Biome `>=2.5 <2.7`, and this repository
   tests 2.5.4 only. A project on 2.6 could still clash. Accepted: the Renovate item keeps the installed
   versions current, and the check then tests each new one.
-- **Biome's stdin output differs from what it writes to a file.** Biome applies the same fixes either
-  way. If a case is found where they differ, the check runs that tool on a file instead.
+- **A `biome.json` above the temporary folder.** Biome uses the file `--config-path` names, but one
+  found above can still trip its nested-root check. Handled by LOOP-3, which reports that as a setup
+  error rather than a clash or a pass.
+- **A test stopped mid-run leaves a temporary folder behind.** It is outside the repository, and the
+  operating system clears it. Accepted.
 - **The check is slow.** Each round lints with type information. Handled by OUT-2; if the check grows
   past the timeout, it moves to its own script, outside `npm test`.
 - **A Biome release changes its output and the check fails for a reason that isn't a clash.** It
