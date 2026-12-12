@@ -1,9 +1,8 @@
 import stylistic from '@stylistic/eslint-plugin';
 import type { Linter, Rule } from 'eslint';
 import fs from 'node:fs';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { lineDiff, MAX_ROUNDS, parseBiomeReport, runFixLoop, suppressionLines } from './biome-clash-loop.ts';
 
@@ -12,13 +11,6 @@ const LOOP_ROOT = fileURLToPath(new URL('./fixtures/biome-clash-loop', import.me
 /** A Biome JSON report holding the given diagnostics. */
 const reportOf = (diagnostics: unknown[]) => {
   return JSON.stringify({ diagnostics, summary: {} });
-};
-
-/** Every leftover copy folder of the loop's in the operating system's temporary folder. */
-const leftoverCopies = () => {
-  return fs.readdirSync(os.tmpdir()).filter((name) => {
-    return name.startsWith('biome-clash-quotes-');
-  });
 };
 
 describe('parseBiomeReport', () => {
@@ -159,10 +151,18 @@ describe('runFixLoop', () => {
 
   test('removes its copy folder and leaves the sample unchanged (LOOP-1)', async () => {
     const before = fs.readFileSync(`${LOOP_ROOT}/src/greeting.ts`, 'utf8');
+    const mkdtemp = vi.spyOn(fs, 'mkdtempSync');
+    let copy: string;
 
-    await runFixLoop(loopPairing('quotes', []));
+    try {
+      await runFixLoop(loopPairing('quotes', []));
+      copy = mkdtemp.mock.results[0]?.value as string;
+    } finally {
+      mkdtemp.mockRestore();
+    }
 
-    expect(leftoverCopies()).toEqual([]);
+    expect(copy).toContain('biome-clash-quotes-');
+    expect(fs.existsSync(copy)).toBe(false);
     expect(fs.readFileSync(`${LOOP_ROOT}/src/greeting.ts`, 'utf8')).toBe(before);
   });
 });
