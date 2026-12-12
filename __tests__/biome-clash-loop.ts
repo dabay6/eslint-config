@@ -236,7 +236,7 @@ type Outcome = {
 };
 
 /** One file's clashes: CLASH-1 when it never settled, else CLASH-2 for any report, and CLASH-3 for lost comments. */
-const clashesOf = (pairing: string, file: string, outcome: Outcome): Clash[] => {
+const clashesOf = (pairing: Pairing, file: string, outcome: Outcome): Clash[] => {
   const { end, final, initial, lastStart, start, unsettled } = outcome;
   const clashes: Clash[] = [];
 
@@ -246,20 +246,26 @@ const clashesOf = (pairing: string, file: string, outcome: Outcome): Clash[] => 
       file,
       items: rulesOf([...lastStart!.biome.get(file)!, ...lastStart!.eslint.get(file)!]),
       kind: 'CLASH-1',
-      pairing,
+      pairing: pairing.name,
     });
   } else {
     const entries = [...final.biome.get(file)!, ...final.eslint.get(file)!];
 
     if (entries.length > 0) {
-      clashes.push({ detail: entries.join('\n'), file, items: rulesOf(entries), kind: 'CLASH-2', pairing });
+      clashes.push({
+        detail: entries.join('\n'),
+        file,
+        items: rulesOf(entries),
+        kind: 'CLASH-2',
+        pairing: pairing.name,
+      });
     }
   }
 
   const lost = lostSuppressions(initial.get(file)!, end.get(file)!);
 
   if (lost.length > 0) {
-    clashes.push({ detail: lost.join('\n'), file, items: lost.sort(), kind: 'CLASH-3', pairing });
+    clashes.push({ detail: lost.join('\n'), file, items: lost.sort(), kind: 'CLASH-3', pairing: pairing.name });
   }
 
   return clashes;
@@ -305,7 +311,7 @@ export const runFixLoop = async (pairing: Pairing): Promise<LoopResult> => {
       afterFirstBiome: first.afterBiome,
       afterFirstEslint: first.afterEslint,
       clashes: pairing.files.flatMap((file) => {
-        return clashesOf(pairing.name, file, outcome);
+        return clashesOf(pairing, file, outcome);
       }),
       eslintRules: eslintRulesOf([final, lastStart]),
       initial,
