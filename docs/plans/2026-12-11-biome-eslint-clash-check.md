@@ -25,7 +25,7 @@
 - **`describe-page.ts` in the TypeScript set suppresses with an `eslint-disable` and `eslint-enable` pair** (my call): it proves the advice PAIR-4a has the guide give, since that sample comes out clean.
 - **A recorded clash is matched by comparing all four fields exactly** (KNOWN-1), as JSON, so a rule or comment added to a recorded clash fails the pairing's test.
 - **The two known clashes are recorded, not fixed** (PAIR-4a): a prototype run of this exact code on 2026-12-11 found, in both the TypeScript and Vue sets, `describe-label.ts` ending with `eslint:id-length` (CLASH-2) and its `eslint-disable-next-line` comment gone (CLASH-3), and no other clash in any pairing. The React pairing came out clean, and the run without `formatter: 'biome'` adds `@stylistic/max-len`.
-- **The test helper lives in `__tests__/`** as `test-utils.ts` does, so it is linted as test code and needs no JSDoc by the project's rules; it carries JSDoc anyway, as `test-utils.ts` does.
+- **The test helper lives in `__tests__/`** as `test-utils.ts` does, so it is linted as test code and needs no JSDoc by the project's rules; it carries JSDoc anyway, as `test-utils.ts` does. The three types it shares with the pairing tests each get their own `.type.ts` under `__tests__/types/` (`typescript-types`: an exported type has its own file), though the linter wouldn't require it in test code.
 
 ## Review focus
 
@@ -42,11 +42,12 @@
 
 **Files:**
 - Create: `__tests__/biome-clash-loop.ts`, `__tests__/biome-clash-loop.test.ts`, `__tests__/biome-clash.test.ts`
+- Create: `__tests__/types/clash.type.ts`, `__tests__/types/loop-result.type.ts`, `__tests__/types/pairing.type.ts`
 - Create: the sample folders `__tests__/fixtures/biome-clash-loop/`, `biome-clash-ts/`, `biome-clash-react/`, `biome-clash-vue/`
 
 **Interfaces:**
 - Consumes: `withTypescript`, `withReact` and `withVue` (`src/`); `@dabay6/biome-config`'s `node`, `react` and `vue` presets and `@biomejs/biome`'s binary, resolved from `node_modules`; `@stylistic/eslint-plugin` in one loop test.
-- Produces: `runFixLoop(pairing)`, `parseBiomeReport`, `lineDiff`, `suppressionLines`, `MAX_ROUNDS`, and the `Clash`, `LoopResult` and `Pairing` types, all in `__tests__/biome-clash-loop.ts`, for the two test files.
+- Produces: `runFixLoop(pairing)`, `parseBiomeReport`, `lineDiff`, `suppressionLines` and `MAX_ROUNDS` in `__tests__/biome-clash-loop.ts`, and the `Clash`, `LoopResult` and `Pairing` types, each in its own `.type.ts` under `__tests__/types/`, for the two test files.
 
 - [ ] **Step 1: Write the sample files and the failing tests**
 
@@ -216,6 +217,47 @@ export type AppLabelProps = {
   },
   "include": ["src"]
 }
+```
+
+```ts path=__tests__/types/clash.type.ts
+/** One clash as the check records it: what LOOP-2a and CLASH-1 to CLASH-3 found on one file. */
+export type Clash = {
+  /** What a reader needs to see the clash: the diff, or each diagnostic with its line. */
+  detail: string;
+  file: string;
+  /** The rules (`biome:<category>`, `eslint:<rule>`) or comments involved, sorted. */
+  items: string[];
+  kind: 'CLASH-1' | 'CLASH-2' | 'CLASH-3';
+  pairing: string;
+};
+```
+
+```ts path=__tests__/types/loop-result.type.ts
+import type { Clash } from './clash.type.ts';
+
+/** What one run of the fix loop over a pairing left. */
+export type LoopResult = {
+  afterFirstBiome: Map<string, string>;
+  afterFirstEslint: Map<string, string>;
+  clashes: Clash[];
+  /** Every ESLint rule LOOP-2a reported, on the final texts and the last round's starting texts. */
+  eslintRules: Set<string>;
+  initial: Map<string, string>;
+  rounds: number;
+};
+```
+
+```ts path=__tests__/types/pairing.type.ts
+import type { Linter } from 'eslint';
+
+/** A pairing: one eslint-config factory's config with the biome-config preset that goes with it. */
+export type Pairing = {
+  config: Linter.Config[];
+  files: string[];
+  name: string;
+  preset: 'node' | 'react' | 'vue';
+  root: string;
+};
 ```
 
 ```ts path=__tests__/biome-clash-loop.test.ts
@@ -398,7 +440,11 @@ import { withReact } from '@/react.ts';
 import { withTypescript } from '@/typescript.ts';
 import { withVue } from '@/vue.ts';
 
-import { type Clash, type LoopResult, type Pairing, runFixLoop } from './biome-clash-loop.ts';
+import type { Clash } from './types/clash.type.ts';
+import type { LoopResult } from './types/loop-result.type.ts';
+import type { Pairing } from './types/pairing.type.ts';
+
+import { runFixLoop } from './biome-clash-loop.ts';
 
 /** A clash this work found and kept, matched exactly on all four fields (KNOWN-1). */
 type RecordedClash = Omit<Clash, 'detail'>;
@@ -563,41 +609,17 @@ Expected: both files fail to load, because `./biome-clash-loop.ts` doesn't exist
 - [ ] **Step 3: Write the fix loop**
 
 ```ts path=__tests__/biome-clash-loop.ts
-import { ESLint, type Linter } from 'eslint';
+import { ESLint } from 'eslint';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-/** One clash as the check records it: what LOOP-2a and CLASH-1 to CLASH-3 found on one file. */
-export type Clash = {
-  /** What a reader needs to see the clash: the diff, or each diagnostic with its line. */
-  detail: string;
-  file: string;
-  /** The rules (`biome:<category>`, `eslint:<rule>`) or comments involved, sorted. */
-  items: string[];
-  kind: 'CLASH-1' | 'CLASH-2' | 'CLASH-3';
-  pairing: string;
-};
-/** What one run of the fix loop over a pairing left. */
-export type LoopResult = {
-  afterFirstBiome: Texts;
-  afterFirstEslint: Texts;
-  clashes: Clash[];
-  /** Every ESLint rule LOOP-2a reported, on the final texts and the last round's starting texts. */
-  eslintRules: Set<string>;
-  initial: Texts;
-  rounds: number;
-};
-/** A pairing: one eslint-config factory's config with the biome-config preset that goes with it. */
-export type Pairing = {
-  config: Linter.Config[];
-  files: string[];
-  name: string;
-  preset: 'node' | 'react' | 'vue';
-  root: string;
-};
+import type { Clash } from './types/clash.type.ts';
+import type { LoopResult } from './types/loop-result.type.ts';
+import type { Pairing } from './types/pairing.type.ts';
+
 type BiomeDiagnostic = {
   category?: string;
   location?: { path?: string; start?: { line: number } };
@@ -878,11 +900,11 @@ Expected: 22 tests pass, in about five seconds.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add __tests__/biome-clash-loop.ts __tests__/biome-clash-loop.test.ts __tests__/biome-clash.test.ts __tests__/fixtures/biome-clash-*
+git add __tests__/biome-clash-loop.ts __tests__/biome-clash-loop.test.ts __tests__/biome-clash.test.ts __tests__/types __tests__/fixtures/biome-clash-*
 git commit -m "test: check that biome and the presets don't clash"
 ```
 
-Expected: one commit with the helper, the two test files and the four sample folders.
+Expected: one commit with the helper, its three type files, the two test files and the four sample folders.
 
 ### Task 2: The guide says what is checked and lists the known clash
 
