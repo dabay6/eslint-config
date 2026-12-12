@@ -134,7 +134,10 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 
 - **LOOP-1** ESLint works in memory: it fixes and reports on each file's text through its Node API
   (`ESLint` with `fix: true`, `lintText` given the sample's own path, so the sample folder's
-  `tsconfig.json` applies). Biome works on copies: each test copies its pairing's sample files into a
+  `tsconfig.json` applies). Its config is only the pairing's factory, imported from `src/` as the
+  other behavior tests do, never the repository's `eslint.config.mjs`, which ignores
+  `__tests__/fixtures/` and loads the built `dist/` (`overrideConfigFile: true`, with the factory's
+  result as `overrideConfig` and `cwd` the sample folder). Biome works on copies: each test copies its pairing's sample files into a
   new folder under the operating system's temporary folder, outside the repository, and removes it
   when the test ends, pass or fail. Biome runs there with `--config-path` naming the installed preset
   file, found with Node's module resolution (`@dabay6/biome-config/<preset>`), so no `biome.json`
@@ -147,23 +150,26 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
   text at the end of the round. A file is unchanged when its text at the end of the round is
   identical, character for character, to its text at the start. The loop stops when a round leaves
   every file unchanged, or after five rounds (the session's call: every recon case settled within two).
-- **LOOP-2a** Once the loop has stopped, each tool reports once on the final texts: Biome with
+- **LOOP-2a** Once the loop has stopped, each tool reports once on every file's final text, whether
+  the loop settled or not: Biome with
   `check --reporter=json` on the copy folder, ESLint with `lintText` without fixing. These reports
   feed CLASH-2. When the loop didn't settle, the same two reports are also taken on the texts the last
   round started from, to name the rules CLASH-1 lists.
 - **LOOP-3** Biome runs from this repository's installed `@biomejs/biome`, started with Node and no
-  shell. A run fails the test as a setup error, not as a clash, when it can't start, when its JSON
-  report can't be read, or when the report holds a diagnostic that isn't about the code. A diagnostic
-  is about the code when its category starts with `lint/` or `assist/`, or is `format`; any other
-  category, such as `configuration` or `deserialize` (both seen on 2026-12-11), is not.
+  shell. Its exit code decides nothing, since `biome check` exits non-zero whenever it reports
+  anything; the JSON report decides. A run fails the test as a setup error, not as a clash, when it
+  can't start, when it prints no JSON report that can be read (as when it crashes), or when the report holds a diagnostic about the run rather than the code: one
+  with no file, or whose category is `configuration`, `deserialize` (both seen on 2026-12-11) or
+  starts with `internalError`. Every other diagnostic is about the code, including `format`, `parse`
+  and `suppressions/` ones, and counts toward CLASH-2.
 
 ### Clashes
 
 - **CLASH-1** **Doesn't settle:** the loop reaches its last round with a file still changing. The
   failure names the file and the tool, shows the diff the last round made, and lists the rules each
   tool reported on that file's text at the start of the last round (LOOP-2a).
-- **CLASH-2** **Not clean once settled:** after the loop settles, `biome check` (no `--write`) or ESLint
-  reports anything on a file. The failure names the file, the tool, and each diagnostic's rule and
+- **CLASH-2** **Not clean once settled:** a file whose text stopped changing, whether or not every
+  other file did, draws any report from either tool in LOOP-2a. The failure names the file, the tool, and each diagnostic's rule and
   line. Because of PAIR-3, any report is a clash: a disable comment that no longer covers its line, a
   rule one tool can't fix that the other's output breaks, or a formatting rule ESLint keeps on that
   Biome's output fails.
@@ -174,7 +180,8 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 
 - **KNOWN-1** Each clash the check finds is fixed by a change to this package's config, when the
   change removes the clash without turning off a check that projects without Biome rely on. A change
-  that applies only under `formatter: 'biome'` (inside `src/biome-compat.ts`) never does. When the
+  that applies only under `formatter: 'biome'` (inside `src/biome-compat.ts`) leaves projects without
+  Biome untouched, so it always qualifies. When the
   fix belongs in biome-config instead, it is made there as that repository's own change, and the clash
   stays recorded here until a biome-config release with the fix is installed. Any other clash is
   kept as a recorded clash, with a comment above its test giving the reason and what fixing it would
@@ -183,20 +190,27 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
   exactly, and fails on any other, so a recorded clash that grows a new rule fails too. The record's
   own test asserts that the check still finds that clash, matching on the same four.
 - **KNOWN-2** The check runs the TypeScript pairing once more without `formatter: 'biome'`, as a guard
-  that the setting still matters: the run must fail as CLASH-1 or CLASH-2, with only `@stylistic/*`
-  rules involved. It guards the 2026-12-10 recon's most likely clash, and fails once the setting stops
+  that the setting still matters: the run must find clashes that the TypeScript pairing's own run (with
+  `formatter: 'biome'`) doesn't, and among those new clashes, ESLint's side involves only
+  `@stylistic/*` rules and Biome's only `format`. Clashes both runs find, such as a recorded one or
+  PAIR-4's suppression case, are left out of that comparison. It guards the 2026-12-10 recon's most likely clash, and fails once the setting stops
   mattering, which is when it becomes the default. It is not listed by KNOWN-3, because the guide
   already tells projects to set `formatter: 'biome'`.
 - **KNOWN-3** `site/guide/biome.md` lists each recorded clash, with what a project can do about it.
   With none recorded, it says that the check finds no clash for the Biome and biome-config versions
-  this repository installs, and names them.
+  this repository's `package.json` installs, pointing there rather than naming them, so a version
+  bump can't leave the guide stale.
 
 ### Output and cost
 
 - **OUT-1** The check runs in `npm test`, in its own test file, and can be run alone with
   `npx vitest run <that file>`.
-- **OUT-2** Each pairing reuses one `ESLint` instance across its rounds, and each pairing's test
-  finishes within the suite's 30-second per-test timeout (`vitest.config.ts`).
+- **OUT-2** The fix loop runs once per pairing, and once more for KNOWN-2, and every test of that
+  pairing (PAIR-5, the clash test, each recorded clash's test) reads the same result. Each pairing
+  reuses one `ESLint` instance across its rounds. The loop's run and every test finish within 30
+  seconds, the suite's `testTimeout` (`vitest.config.ts`); where the run sits in a setup hook, the
+  test file gives that hook the same 30 seconds, since vitest's hook timeout is shorter by default; a run that would not, even with five rounds that never settle,
+  is a reason to cut sample files, not to raise the timeout.
 
 ## Alternatives considered
 
@@ -249,6 +263,9 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
   error rather than a clash or a pass.
 - **A test stopped mid-run leaves a temporary folder behind.** It is outside the repository, and the
   operating system clears it. Accepted.
+- **A mistake in a sample file fails like a clash.** A sample that carries a problem neither tool can
+  fix fails CLASH-2 on its own. Accepted: the failure names the rule and line (CLASH-2), so the
+  mistake shows itself, and the fix is to the sample.
 - **The check is slow.** Each round lints with type information. Handled by OUT-2; if the check grows
   past the timeout, it moves to its own script, outside `npm test`.
 - **A Biome release changes its output and the check fails for a reason that isn't a clash.** It
