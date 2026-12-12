@@ -4,7 +4,14 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test, vi } from 'vitest';
 
-import { lineDiff, MAX_ROUNDS, parseBiomeReport, runFixLoop, suppressionLines } from './biome-clash-loop.ts';
+import {
+  lineDiff,
+  lostSuppressions,
+  MAX_ROUNDS,
+  parseBiomeReport,
+  runFixLoop,
+  suppressionLines,
+} from './biome-clash-loop.ts';
 
 const LOOP_ROOT = fileURLToPath(new URL('./fixtures/biome-clash-loop', import.meta.url));
 
@@ -86,6 +93,20 @@ describe('suppressionLines', () => {
       '/* eslint-enable id-length */',
       '// biome-ignore lint/style/useConst: kept',
     ]);
+  });
+});
+
+describe('lostSuppressions', () => {
+  test('counts copies, so losing one of two identical comments is a loss (CLASH-3)', () => {
+    const comment = '// eslint-disable-next-line id-length';
+    const before = [comment, 'const a = 1;', comment, 'const b = 2;', '// biome-ignore lint: kept'].join('\n');
+    const after = ['// biome-ignore lint: kept', comment, 'const a = 1;', 'const b = 2;'].join('\n');
+
+    expect(lostSuppressions(before, after)).toEqual([comment]);
+  });
+
+  test('is empty when every comment is kept (CLASH-3)', () => {
+    expect(lostSuppressions('// biome-ignore lint: kept\nconst a = 1;', '  // biome-ignore lint: kept')).toEqual([]);
   });
 });
 

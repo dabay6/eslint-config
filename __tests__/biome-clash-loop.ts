@@ -176,6 +176,23 @@ export const suppressionLines = (text: string) => {
     });
 };
 
+/** The suppression comment lines `before` holds more copies of than `after` does, one per copy lost (CLASH-3). */
+export const lostSuppressions = (before: string, after: string) => {
+  const kept = suppressionLines(after);
+
+  return suppressionLines(before).filter((comment) => {
+    const index = kept.indexOf(comment);
+
+    if (index === -1) {
+      return true;
+    }
+
+    kept.splice(index, 1);
+
+    return false;
+  });
+};
+
 /** One round: Biome on the copies, then ESLint on each file (LOOP-2). */
 const round = async (dir: string, presetFile: string, fixer: ESLint, pairing: Pairing, texts: Texts) => {
   writeCopies(dir, texts);
@@ -261,10 +278,7 @@ export const runFixLoop = async (pairing: Pairing): Promise<LoopResult> => {
         }
       }
 
-      const kept = suppressionLines(end.get(file)!);
-      const lost = suppressionLines(initial.get(file)!).filter((comment) => {
-        return !kept.includes(comment);
-      });
+      const lost = lostSuppressions(initial.get(file)!, end.get(file)!);
 
       if (lost.length > 0) {
         clashes.push({ detail: lost.join('\n'), file, items: lost.sort(), kind: 'CLASH-3', pairing: pairing.name });
