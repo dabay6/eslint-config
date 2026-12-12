@@ -210,6 +210,61 @@ const round = async (dir: string, presetFile: string, fixer: ESLint, pairing: Pa
   return { afterBiome, afterEslint };
 };
 
+/** Every ESLint rule the reports name, without the `eslint:` prefix (LOOP-2a, KNOWN-2). */
+const eslintRulesOf = (reports: (Report | undefined)[]) => {
+  const rules = new Set<string>();
+
+  for (const report of reports) {
+    for (const entries of report?.eslint.values() ?? []) {
+      for (const rule of rulesOf(entries)) {
+        rules.add(rule.replace(/^eslint:/, ''));
+      }
+    }
+  }
+
+  return rules;
+};
+
+/** What the loop left, for finding one file's clashes. */
+type Outcome = {
+  end: Texts;
+  final: Report;
+  initial: Texts;
+  lastStart: Report | undefined;
+  start: Texts;
+  unsettled: string[];
+};
+
+/** One file's clashes: CLASH-1 when it never settled, else CLASH-2 for any report, and CLASH-3 for lost comments. */
+const clashesOf = (pairing: string, file: string, outcome: Outcome): Clash[] => {
+  const { end, final, initial, lastStart, start, unsettled } = outcome;
+  const clashes: Clash[] = [];
+
+  if (unsettled.includes(file)) {
+    clashes.push({
+      detail: lineDiff(start.get(file)!, end.get(file)!),
+      file,
+      items: rulesOf([...lastStart!.biome.get(file)!, ...lastStart!.eslint.get(file)!]),
+      kind: 'CLASH-1',
+      pairing,
+    });
+  } else {
+    const entries = [...final.biome.get(file)!, ...final.eslint.get(file)!];
+
+    if (entries.length > 0) {
+      clashes.push({ detail: entries.join('\n'), file, items: rulesOf(entries), kind: 'CLASH-2', pairing });
+    }
+  }
+
+  const lost = lostSuppressions(initial.get(file)!, end.get(file)!);
+
+  if (lost.length > 0) {
+    clashes.push({ detail: lost.join('\n'), file, items: lost.sort(), kind: 'CLASH-3', pairing });
+  }
+
+  return clashes;
+};
+
 /**
  * Run the fix loop over a pairing's sample files and find its clashes (LOOP-1 to LOOP-3, CLASH-1 to
  * CLASH-3). ESLint works in memory; Biome works on copies in a new folder under the operating system's
@@ -244,52 +299,15 @@ export const runFixLoop = async (pairing: Pairing): Promise<LoopResult> => {
     });
     const final = await reportOn(pairing, dir, presetFile, reporter, end);
     const lastStart = unsettled.length > 0 ? await reportOn(pairing, dir, presetFile, reporter, start) : undefined;
-    const clashes: Clash[] = [];
-    const eslintRules = new Set<string>();
-
-    for (const report of [final, lastStart]) {
-      for (const entries of report?.eslint.values() ?? []) {
-        for (const rule of rulesOf(entries)) {
-          eslintRules.add(rule.replace(/^eslint:/, ''));
-        }
-      }
-    }
-
-    for (const file of pairing.files) {
-      if (unsettled.includes(file)) {
-        clashes.push({
-          detail: lineDiff(start.get(file)!, end.get(file)!),
-          file,
-          items: rulesOf([...lastStart!.biome.get(file)!, ...lastStart!.eslint.get(file)!]),
-          kind: 'CLASH-1',
-          pairing: pairing.name,
-        });
-      } else {
-        const entries = [...final.biome.get(file)!, ...final.eslint.get(file)!];
-
-        if (entries.length > 0) {
-          clashes.push({
-            detail: entries.join('\n'),
-            file,
-            items: rulesOf(entries),
-            kind: 'CLASH-2',
-            pairing: pairing.name,
-          });
-        }
-      }
-
-      const lost = lostSuppressions(initial.get(file)!, end.get(file)!);
-
-      if (lost.length > 0) {
-        clashes.push({ detail: lost.join('\n'), file, items: lost.sort(), kind: 'CLASH-3', pairing: pairing.name });
-      }
-    }
+    const outcome = { end, final, initial, lastStart, start, unsettled };
 
     return {
       afterFirstBiome: first.afterBiome,
       afterFirstEslint: first.afterEslint,
-      clashes,
-      eslintRules,
+      clashes: pairing.files.flatMap((file) => {
+        return clashesOf(pairing.name, file, outcome);
+      }),
+      eslintRules: eslintRulesOf([final, lastStart]),
       initial,
       rounds,
     };
