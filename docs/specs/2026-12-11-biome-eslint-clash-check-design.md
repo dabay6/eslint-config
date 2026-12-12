@@ -127,6 +127,13 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
   no other problem: nothing either tool reports and can't fix, except behind a suppression comment.
 - **PAIR-4** The TypeScript and Vue sets each include the case the 2026-12-10 recon found: an
   `// eslint-disable-next-line` comment above code that Biome will re-wrap.
+- **PAIR-4a** That case is expected to end as a recorded clash, caused by neither config (the
+  session's call). Turning `reportUnusedDisableDirectives` off under `formatter: 'biome'` would keep
+  the comment but not remove the clash: once Biome moves the code, the comment no longer covers it,
+  so the error it hid appears either way. KNOWN-3's entry for it tells projects to suppress around
+  the statement instead (`/* eslint-disable <rule> */` before it, `/* eslint-enable <rule> */` after),
+  which still covers the code however Biome wraps it. If the check shows that form clashes too, that
+  goes in the entry instead.
 - **PAIR-5** Each pairing has a test that the sample files give both tools work: Biome's first pass
   changes every sample file, and ESLint's first pass changes at least one.
 
@@ -178,24 +185,27 @@ handle Markdown or YAML. Its HTML formatter is experimental and off by default.
 
 ### Known clashes
 
-- **KNOWN-1** Each clash the check finds is fixed by a change to this package's config, when the
-  change removes the clash without turning off a check that projects without Biome rely on. A change
-  that applies only under `formatter: 'biome'` (inside `src/biome-compat.ts`) leaves projects without
-  Biome untouched, so it always qualifies. When the
-  fix belongs in biome-config instead, it is made there as that repository's own change, and the clash
-  stays recorded here until a biome-config release with the fix is installed. Any other clash is
-  kept as a recorded clash, with a comment above its test giving the reason and what fixing it would
-  take. Each recorded clash is written as its pairing, file, kind (CLASH-1, -2 or -3) and the set of
+- **KNOWN-1** Each clash the check finds is settled on the side that causes it (the session's call).
+  When an eslint-config rule or option causes it, it is fixed here, by a change that removes the
+  clash without turning off a check that projects without Biome rely on; a change that applies only
+  under `formatter: 'biome'` (inside `src/biome-compat.ts`) leaves those projects untouched, so it
+  always qualifies. When a biome-config setting causes it, the fix is not part of this work: it is
+  queued as a work item for biome-config, and the clash is kept here as a recorded clash until a
+  biome-config release with the fix is installed. A clash no config change can remove is kept as a
+  recorded clash too. Each recorded clash has a comment above its test giving the reason and what
+  fixing it would take, and is written as its pairing, file, kind (CLASH-1, -2 or -3) and the set of
   rules or comments involved. The pairing's test leaves out a clash that matches a record on all four
   exactly, and fails on any other, so a recorded clash that grows a new rule fails too. The record's
   own test asserts that the check still finds that clash, matching on the same four.
 - **KNOWN-2** The check runs the TypeScript pairing once more without `formatter: 'biome'`, as a guard
-  that the setting still matters: the run must find clashes that the TypeScript pairing's own run (with
-  `formatter: 'biome'`) doesn't, and among those new clashes, ESLint's side involves only
-  `@stylistic/*` rules and Biome's only `format`. Clashes both runs find, such as a recorded one or
-  PAIR-4's suppression case, are left out of that comparison. It guards the 2026-12-10 recon's most likely clash, and fails once the setting stops
-  mattering, which is when it becomes the default. It is not listed by KNOWN-3, because the guide
-  already tells projects to set `formatter: 'biome'`.
+  that the setting still matters: across all its files, that run's ESLint reports (LOOP-2a, on the
+  final texts and, when the loop didn't settle, on the texts the last round started from) include at
+  least one `@stylistic/*` rule that the TypeScript pairing's own run never reports. Nothing else
+  about the two runs is compared, so a recorded clash or PAIR-4's suppression case changing shape
+  without the setting can't break the guard (the session's call). It guards the 2026-12-10 recon's
+  most likely clash, and fails once the setting stops mattering, which is when it becomes the
+  default. It is not listed by KNOWN-3, because the guide already tells projects to set
+  `formatter: 'biome'`.
 - **KNOWN-3** `site/guide/biome.md` lists each recorded clash, with what a project can do about it.
   With none recorded, it says that the check finds no clash for the Biome and biome-config versions
   this repository's `package.json` installs, pointing there rather than naming them, so a version
