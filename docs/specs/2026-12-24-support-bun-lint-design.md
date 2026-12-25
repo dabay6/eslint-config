@@ -47,6 +47,8 @@ It also agreed with ESLint. On 149 files damaged on purpose it reported every on
 left the same files. On 2026-12-24, with this package at 9.7.0, small samples of bad code for React, Vue, HTML and
 architecture boundaries, and 60 damaged files of this repository, also gave the same findings.
 
+The trial did not cover Tailwind, Zod's rules on 9.7.0, Preact, Ink, workspace boundaries, Windows or macOS.
+
 One thing went wrong: on Bun, `import-x/no-unresolved` reports some of Node's built-in modules, such as `node:sqlite`, as
 unresolved. The cause is a fixed list of module names in `is-bun-module`, a package that the TypeScript import
 resolver (`eslint-import-resolver-typescript`) uses. The reverse
@@ -55,6 +57,15 @@ happens on Node, where Bun's own modules, such as `bun:test`, are reported.
 So a consumer can nearly switch today, but nothing here fixes those errors, says how to switch, or notices when the two
 linters stop agreeing. The monorepo is moving from Node to Bun, and its approved spec leaves lint until this package supports
 `bun lint`.
+
+What this spec relies on about Bun 1.5.0 was seen in the trial or is in Bun's documentation:
+
+- Seen: when it can't run a rule, it lints the rest, names the rule, exits with code 2, and `--fix` keeps that rule's
+  `eslint-disable` comments. Seen: plain `bun lint` runs the project's own `lint` script, once.
+- Documented, in [Migrate from ESLint](https://bun.com/docs/guides/lint/migrate-from-eslint): the fixed versions of its
+  built-in rules, TypeScript 7.1's behavior, and that `--cache` does nothing.
+- Documented, in [ESLint plugins](https://bun.com/docs/lint/plugins): the `nativePluginRules` setting, the advice to keep
+  `@typescript-eslint` native when using type-aware rules, and that `.vue` and `.html` files go to `eslint`.
 
 ## Goals, non-goals and anti-goals
 
@@ -85,7 +96,7 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - A rule stops being checked for a consumer that switched, with nothing saying so.
 - The check passes because its samples give the linters little or nothing to report.
 - A Node-only consumer linting with ESLint is no longer told about a mistaken `bun:*` import.
-- The guide names a Bun version that CI did not run.
+- The guide or a release names a Bun version that CI did not run.
 
 ## Requirements
 
@@ -133,6 +144,8 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   `node:sqlte`, because the two resolve imports differently. Both turn `bun: true` on, so the linters should agree. The
   `withTypescript` set also includes at least ten different type-aware rules that ESLint reports, an `eslint-disable`
   comment that hides a finding, and one that hides nothing.
+- **SAMPLE-5a** The `withReact` set uses `formatter: 'biome'`, as a project that lints beside Biome does. The others use
+  the default.
 - **SAMPLE-6** Without `bun: true`, the linters differ on `bun:*` imports by design: ESLint on Node reports them and
   `bun lint` accepts them. That isn't a known difference (CHECK-6). A separate test covers ESLint's side, and MOD-3's
   `bun:tset`.
@@ -172,10 +185,18 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - **DIFF-2** A disagreement in which `bun lint` misses something ESLint reports is recorded as a known difference only with
   the owner's agreement.
 
+- **DIFF-3** If `bun lint` doesn't work at all with one of the factories, or on Windows, the owner decides whether this
+  work ships without it. If it does, the guide names what isn't supported, and the check has no set for it or doesn't run
+  there.
+
 ### The Bun version
 
-- **VER-1** The guide names the one Bun version this release was checked with. A test fails when it differs from the
-  version in `devDependencies`.
+- **VER-1** The one Bun version a release was checked with is the exact `bun` version in its `devDependencies`, which the
+  published package carries, so every release goes on naming its own. The guide shows how to read it for the installed
+  release (`npm view @dabay6/eslint-config@<version> devDependencies.bun`).
+- **VER-1a** The guide also names the version for the newest code on `main`, and says that it may be ahead of the latest
+  release, because the documentation site is published on every push to `main`. A test fails when it differs from the version
+  in `devDependencies`.
 - **VER-2** The guide tells consumers to pin that exact version, and that a newer Bun can report different things until a
   release of this package names it (owner).
 - **VER-3** Moving to a newer Bun is a change to `devDependencies` and the guide, and a release note, that merges only when
@@ -192,7 +213,8 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   a test keeps that true. Also, `--cache` does nothing; types are checked as TypeScript 7.1 does, whatever `typescript` version
   is installed; and when Bun says it could not run a rule, the project runs ESLint after `bun lint`, with a second config file that turns
   on only that rule, until Bun supports it. That file sets `reportUnusedDisableDirectives` to `'off'`, or ESLint would
-  report every other rule's `eslint-disable` comments as unused and `--fix` would delete them.
+  report every other rule's `eslint-disable` comments as unused and `--fix` would delete them. `bun lint --fix` needs no
+  such care: it keeps the comments of a rule it couldn't run, and a test keeps that true.
 - **GUIDE-3a** It says that `bun lint` knows Node 22's built-in modules, and shows MOD-4 for newer ones.
 - **GUIDE-3b** It says that a project linting only with `bun lint` isn't told about a mistaken `bun:*` import, and that
   where the two linters differ on a rule, either one's `--fix` can delete an `eslint-disable` comment the other needs.
@@ -246,6 +268,11 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   needs. SAMPLE-5 covers such comments, and the guide says that this can happen (GUIDE-3b).
 - **A Node-only project linting with `bun lint` isn't told about a mistaken `bun:*` import,** because the resolver accepts
   those on Bun. The guide says so. `tsc` still reports it when Bun's types aren't installed.
+- **The two linters use different TypeScript versions.** Bun checks types as 7.1 does, and ESLint uses the version this
+  repository installs, 5.7.2. A consumer on 6.0 is covered only by PROOF-1, since the monorepo uses 6.0.3. The guide
+  says that a type-aware rule can differ for that reason (GUIDE-3).
+- **A factory or platform the trial didn't cover doesn't work.** The check finds it before a release, and DIFF-3 says what
+  happens then.
 - **The check adds time to every pull request.** It runs as its own CI job beside the others.
 
 ## Left to the builder
