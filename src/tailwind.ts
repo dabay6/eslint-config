@@ -2,6 +2,15 @@ import pluginTailwind from 'eslint-plugin-tailwindcss';
 import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 /**
+ * The plugin's recommended config with the plugin itself put in by hand. The config loads it as
+ * `../index`, which Bun resolves to `index.mjs`, an alpha of the next major version that the package
+ * also carries and that lacks most of these rules.
+ */
+const recommended = [pluginTailwind.configs['flat/recommended']].flat().map((block) => {
+  return block.plugins == null ? block : { ...block, plugins: { tailwindcss: pluginTailwind } };
+});
+
+/**
  * A custom ESLint configuration for projects that use Tailwind CSS.
  *
  * Kept separate from `withReact` because `eslint-plugin-tailwindcss` does not yet
@@ -13,7 +22,7 @@ export const withTailwind = (): ConfigArray => {
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
-  return tseslint.config(pluginTailwind.configs['flat/recommended'], {
+  return tseslint.config(recommended, {
     name: 'dabay6/tailwind',
     rules: {
       'tailwindcss/no-custom-classname': 'off',
