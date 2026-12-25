@@ -26,10 +26,16 @@ const onBun = (code: string) => {
 };
 
 /** The modules `import-x/no-unresolved` reports, of `names`, when ESLint runs on Node with `config`. */
-const unresolved = async (config: unknown, file: string, names: string[]) => {
+const unresolved = async (config: unknown[], file: string, names: string[]) => {
+  // typescript-eslint infers a "single run" when CI is set, and then parses a file as it is on disk rather than
+  // the text it is given. The imports are only in that text, so that inference is turned off.
+  const overrideConfig = [
+    ...config,
+    { languageOptions: { parserOptions: { disallowAutomaticSingleRunInference: true } } },
+  ];
   const eslint = new ESLint({
     cwd: ROOT,
-    overrideConfig: config as ESLint.Options['overrideConfig'],
+    overrideConfig: overrideConfig as ESLint.Options['overrideConfig'],
     overrideConfigFile: true,
   });
   const code = names.map((name) => { return `import '${name}';\n` }).join('');
