@@ -47,6 +47,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:dist": "tsc -p tsconfig.dist.json",
     "check:dist": "node scripts/check-dist.mjs",
+    "check:bun-lint": "node scripts/check-bun-lint.mjs",
     "typegen": "node scripts/typegen.mjs",
     "check:typegen": "node scripts/typegen.mjs --check",
     "spell": "cspell --no-progress",
