@@ -4,6 +4,12 @@ import type { RuleOverrides } from './rule-overrides.type.ts';
 /** Options for {@link withBase}. */
 export type WithBaseOptions = {
   /**
+   * Set to `true` in a project that runs on Bun, so `import-x/no-unresolved` accepts `bun` and Bun's
+   * `bun:*` modules when ESLint runs on Node, as it usually does in an editor. Under `bun lint` they are
+   * accepted either way. Default `false`, so a project that runs on Node is told about such an import.
+   */
+  bun?: boolean;
+  /**
    * When set to `'biome'`, disables the `@stylistic/*` rules a formatter owns
    * (indentation, quotes, line width, spacing) so a Biome-formatted project does
    * not hit unfixable formatting lint errors.

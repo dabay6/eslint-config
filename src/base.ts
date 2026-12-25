@@ -10,6 +10,7 @@ import type { WithBaseOptions } from './types/with-base-options.type.ts';
 
 import { resolveAliasMap } from './alias-map.ts';
 import { biomeCompat } from './biome-compat.ts';
+import { listedModules } from './builtin-modules.ts';
 import { gitignoreBlocks } from './gitignore.ts';
 import { dabay6Plugin } from './plugin.ts';
 
@@ -25,6 +26,7 @@ const DEFAULT_ID_LENGTH_EXCEPTIONS = ['_', 'a', 'b', 'e', 'g', 'i', 'r'];
  * @returns A typescript-eslint flat-config array.
  */
 export const withBase = ({
+  bun = false,
   formatter,
   gitignore = true,
   idLength,
@@ -35,6 +37,7 @@ export const withBase = ({
   tsconfigRootDir = process.cwd(),
 }: WithBaseOptions = {}): ConfigArray => {
   const aliasMap = resolveAliasMap(tsconfigRootDir);
+  const coreModules = listedModules(bun);
   const importPathOptions = {
     aliases: aliasMap.aliases,
     rootDir: aliasMap.rootDir,
@@ -471,6 +474,10 @@ export const withBase = ({
         'unicorn/throw-new-error': 'off',
       },
     },
+    // Built-in modules the import resolvers would report as unresolved; nothing on Node without `bun: true`.
+    ...(coreModules.length > 0
+      ? [{ name: 'dabay6/builtin-modules', settings: { 'import-x/core-modules': coreModules } }]
+      : []),
     // Import-shape rules, scoped so build scripts and root-level config files are
     // left alone. `no-relative-parent-import` is wired here only when the project
     // has an alias mechanism: a `withBase`-only (JavaScript) consumer without one
