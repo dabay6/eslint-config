@@ -91,42 +91,23 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  commitlint:
+  # Every commit of a pull request, checked with @dabay6/commit-config. On a push the
+  # command prints one line and passes, so this job is never skipped, which the
+  # `ci` job below would count as a failure.
+  commits:
+    name: Commit messages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22.x
           cache: npm
-      - run: npm ci
-      # On PRs, lint the commits this PR actually authors. On push (e.g. to main)
-      # there is no PR range — succeed without linting so the aggregate `ci` gate
-      # (which treats a skipped job as failure) stays green.
-      #
-      # --first-parent is what scopes it. A plain base..head range walks INTO the
-      # side of any merge commit, so a PR that merges another branch inherits
-      # every message on that branch and is judged on commits it did not write.
-      # That is not hypothetical here: merging upstream's history brought in
-      # fifteen commits whose messages were authored under a different project's
-      # commitlint config and spelling dictionary, and no edit to this PR could
-      # ever make them pass — the only fix would be rewriting imported history.
-      # Following first parents only walks the branch's own line of development,
-      # which is exactly the set of commits the author is responsible for. The
-      # merge commit itself is still linted; its message is written here.
-      - name: commitlint
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base='${{ github.event.pull_request.base.sha }}'
-            head='${{ github.event.pull_request.head.sha }}'
-            for sha in $(git rev-list --first-parent "$base..$head"); do
-              git log -1 --pretty=%B "$sha" | npx commitlint --verbose
-            done
-          else
-            echo "Not a pull_request event; skipping commit-range lint."
-          fi
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install dabay6-commit-check
 
   # `bun lint` and ESLint must agree on every sample set, on both systems the
   # guide names. The samples import the built dist, so build first.
@@ -165,7 +146,7 @@ jobs:
   # Single stable check name to require in branch protection: passes only when
   # every matrixed check above succeeded.
   ci:
-    needs: [build, typecheck, lint, test, bun-lint, commitlint, site]
+    needs: [build, typecheck, lint, test, bun-lint, commits, site]
     if: always()
     runs-on: ubuntu-latest
     steps:
