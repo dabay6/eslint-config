@@ -14,7 +14,14 @@ import { withBase } from './base.ts';
 import { NO_UNSAFE_RULES } from './no-unsafe.ts';
 import { dabay6Plugin } from './plugin.ts';
 import { resolverProject } from './preset-resolver.ts';
+import { IMPORT_X_LOADER, resolverKey } from './resolver-key.ts';
 import { TEST_GLOBS } from './test-globs.ts';
+
+/** `import-x`'s own TypeScript config, less the resolver it names: the preset names its own ({@link resolverKey}). */
+const IMPORT_X_TYPESCRIPT = {
+  ...importXConfigs.typescript,
+  settings: { ...importXConfigs.typescript.settings, 'import-x/resolver': {} },
+};
 
 /** Config block turning the `no-unsafe-*` family off (spread when `unsafe: false`). */
 // tsEslint.config() is deprecated in favor of ESLint core's defineConfig(); see
@@ -159,7 +166,7 @@ export const withTypescript = ({
         tsEslintConfigs.recommended,
         tsEslintConfigs.strictTypeCheckedOnly,
         tsEslintConfigs.stylisticTypeCheckedOnly,
-        importXConfigs.typescript,
+        IMPORT_X_TYPESCRIPT,
       ],
       files: ['**/*.ts', '**/*.tsx', '**/*.cts', '**/*.mts'],
       languageOptions: {
@@ -266,7 +273,7 @@ export const withTypescript = ({
       },
       settings: {
         'import-x/resolver': {
-          typescript: {
+          [resolverKey(tsconfigRootDir, IMPORT_X_LOADER)]: {
             alwaysTryTypes: true,
             project: resolverProject(tsconfigRootDir),
           },

@@ -127,6 +127,25 @@ jobs:
       - run: npm run build
       - run: npm run check:bun-lint
 
+  # The packed package must lint a project it is installed in, on both systems:
+  # inside this repository the import resolver is always found, so nothing else
+  # here would notice an install where it isn't.
+  install:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:install
+
   # The documentation site is a package of its own (site/package.json). Its
   # build fails on a link to a page that doesn't exist.
   site:
@@ -146,7 +165,7 @@ jobs:
   # Single stable check name to require in branch protection: passes only when
   # every matrixed check above succeeded.
   ci:
-    needs: [build, typecheck, lint, test, bun-lint, commits, site]
+    needs: [build, typecheck, lint, test, bun-lint, install, commits, site]
     if: always()
     runs-on: ubuntu-latest
     steps:

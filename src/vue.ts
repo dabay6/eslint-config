@@ -8,6 +8,7 @@ import type { WithVueOptions } from './types/with-vue-options.type.ts';
 
 import { dabay6Plugin } from './plugin.ts';
 import { resolverProject } from './preset-resolver.ts';
+import { IMPORT_X_LOADER, resolverKey } from './resolver-key.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 import { withTypescript } from './typescript.ts';
 
@@ -78,7 +79,7 @@ export const withVue = ({
       // extension.
       settings: {
         'import-x/resolver': {
-          typescript: {
+          [resolverKey(tsconfigRootDir, IMPORT_X_LOADER)]: {
             alwaysTryTypes: true,
             extensions: ['.ts', '.tsx', '.d.ts', '.js', '.jsx', '.json', '.vue'],
             project: resolverProject(tsconfigRootDir),
