@@ -1,2 +1,2 @@
-/** Minimal shape for the initialiser / value of a declarator or class field. */
+/** Minimal shape for the initializer / value of a declarator or class field. */
 export type InitValue = { type?: string };

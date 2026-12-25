@@ -78,7 +78,7 @@ export const withZod = ({ overrides, version = 4 }: WithZodOptions = {}): Config
     ...overrides,
   };
 
-  // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // tseslint.config() is deprecated in favor of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types incompatible with the pinned
   // @typescript-eslint/utils FlatConfig types. Runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated

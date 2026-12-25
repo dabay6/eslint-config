@@ -8,7 +8,7 @@ block also turns off the stock rules `id-length`, `unicorn/no-empty-file`, and
 
 Those globs match `.ts`/`.tsx` only, so a `.vue` test helper is **not** exempt by default — `withVue`
 enforces [`no-inline-object-type`](/rules/no-inline-object-type) in every SFC. To exempt SFC test
-files, add their glob to `testFiles.globs` (e.g. `['**/__tests__/**/*.vue']`); `withVue` honours it for
+files, add their glob to `testFiles.globs` (e.g. `['**/__tests__/**/*.vue']`); `withVue` honors it for
 `.vue` as the `typescript` preset does for `.ts`.
 
 The two import-shape rules, [`no-relative-parent-import`](/rules/no-relative-parent-import) and

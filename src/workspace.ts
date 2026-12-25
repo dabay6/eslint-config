@@ -98,7 +98,7 @@ const buildGraph = (graph: Record<string, PackageSpec>, packagesRoot: string, cr
 
 /** The opt-in `no-restricted-imports` companion block forbidding deep workspace-package imports. */
 const publicApiImportsBlock = (scope: string) => {
-  // tseslint.config() is deprecated in favour of defineConfig(); runtime identical (see boundaries-block.ts).
+  // tseslint.config() is deprecated in favor of defineConfig(); runtime identical (see boundaries-block.ts).
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config({
     files: IMPORT_RULE_FILES,

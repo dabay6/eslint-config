@@ -64,7 +64,7 @@ ruleTester.run('hook-naming', rule, {
     // Correct: stem has no use prefix, export is use-prefixed.
     { code: 'export const useAuth = () => {};', filename: 'auth.hook.ts' },
     { code: 'export function useAuth() {}', filename: 'auth.hook.ts' },
-    // .hook.tsx is also recognised.
+    // .hook.tsx is also recognized.
     { code: 'export const useAuth = () => {};', filename: 'auth.hook.tsx' },
     // Correctly-named indirect re-export.
     { code: 'function useAuth() {}\nexport { useAuth };', filename: 'auth.hook.ts' },

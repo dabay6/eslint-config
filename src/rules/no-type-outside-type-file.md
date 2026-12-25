@@ -2,7 +2,7 @@
 
 Any top-level named type or interface must live in a `*.type.ts` file. Keeping types in their own files
 makes them easy to find and to import with `import type`, and keeps component and utility files about
-behaviour.
+behavior.
 
 - **Presets:** `typescript`, `react`, `ink`, `preact`, `vue`
 - **Severity:** error

@@ -48,7 +48,7 @@ const configs = [
 const generated = await flatConfigsToRulesDTS(configs, { includeAugmentation: false });
 
 if (process.argv.includes('--check')) {
-  /** The committed file, with CRLF line endings normalised so a Windows checkout compares equal. */
+  /** The committed file, with CRLF line endings normalized so a Windows checkout compares equal. */
   const committed = readFileSync(OUTPUT, 'utf8').replaceAll('\r\n', '\n');
 
   if (committed === generated) {
