@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.8.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.7.1...eslint-config-v9.8.0) (2026-12-25)
+
+
+### Features
+
+* support linting with bun lint ([dc4b466](https://github.com/dabay6/eslint-config/commit/dc4b466bc5df8614a88aa3b3c6668209d0b46c8c))
+
 ## [9.7.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.7.0...eslint-config-v9.7.1) (2026-12-12)
 
 
