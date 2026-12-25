@@ -94,6 +94,7 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   `import-x/no-unresolved` accept `bun` and Bun's `bun:*` modules when the linter runs on Node. A project that has switched
   still needs it if it imports them, because its editor goes on running ESLint, usually on Node. It is off by default, so
   a Node-only consumer still gets the error (the session's call: an option, as `formatter: 'biome'` is, and not detection).
+  With it on, every name Node accepts is still accepted.
 - **MOD-3** A misspelled built-in, such as `node:sqlte`, is still reported by both linters. So is `bun:tset` under ESLint,
   with and without `bun: true`.
 - **MOD-4** A consumer can have one more name accepted without losing this package's names, and the guide shows how. It is
@@ -134,6 +135,7 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   the fixed files.
 - **CHECK-6** A difference that this work can't remove is written in the check as a known difference, with its reason. It
   matches exactly one difference, and the check fails when that difference no longer happens, so the entry can't go stale.
+  None is known today, so this part of the check is built only if this work finds one.
   Each known difference also appears in the guide.
 - **CHECK-7** The check changes no file that git tracks.
 - **CHECK-8** CI runs it on Linux and on Windows for every pull request, and the `ci` job requires both. Windows is
@@ -196,6 +198,9 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - **Accept Bun's modules for everyone.** Simpler than MOD-2. Rejected: it hides a real mistake in a Node-only project.
 - **Detect Bun, from `@types/bun` or a lockfile,** in place of MOD-2's option. Rejected: a config that changes with what is
   installed is harder to test and to explain.
+- **Pass `bun: true` on to the TypeScript import resolver,** which has an option of that name. Rejected: the option swaps
+  Node's own list of modules for the fixed one that causes MOD-1's errors, so `node:sqlite` would then be reported on
+  Node too. It also does nothing for `withBase`, which doesn't use that resolver.
 - **Support a range of Bun versions.** Rejected: Bun's built-in rules change with its releases, so only a version that was
   checked can be vouched for.
 
@@ -218,10 +223,12 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 ## Left to the builder
 
 - Where MOD-1's names come from on Bun and which setting carries them. `import-x/core-modules` worked in the trial, but a
-  consumer's own value for it replaces this package's, so MOD-4 may need the rule's `ignore` option instead. Bun's own
+  consumer's own value for it replaces this package's, so MOD-4's example can use the rule's `ignore` option,
+  given through `overrides`, instead. Bun's own
   `node:module` knows all of the names except `node:sea` and `node:test/reporters`.
 - The script's name and layout, where the samples live, and how they are kept out of this repository's own lint, type check
   and spelling check.
+- How much of `__tests__/biome-clash-loop.ts`, which already runs two linters and reports how they differ, is reused.
 - How the check recognizes a skipped rule or file in Bun's output (CHECK-4).
 - The wording of the guide page.
 - The work item's report folder has the trial's report (`bun-lint-trial.md`), its sample projects (`probes/`) and its
