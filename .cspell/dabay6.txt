@@ -50,3 +50,4 @@ vtracer
 webawesome
 worktrees
 xlink
+unlinted

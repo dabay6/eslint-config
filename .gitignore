@@ -10,3 +10,5 @@ site/rules/*.md
 .stitch/out/
 # Local Claude Code settings, never committed.
 .claude/settings.local.json
+# The copies `npm run check:bun-lint` and its tests lint and fix.
+.bun-lint/

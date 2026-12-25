@@ -52,6 +52,7 @@ const escapeRegExp = (literal: string): string => {
  * @returns A typescript-eslint flat-config array.
  */
 export const withTypescript = ({
+  bun,
   formatter,
   gitignore,
   idLength,
@@ -132,6 +133,7 @@ export const withTypescript = ({
 
   const baseConfig = [
     ...withBase({
+      bun,
       formatter,
       gitignore,
       idLength,
