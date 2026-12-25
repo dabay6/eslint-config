@@ -56,6 +56,7 @@ const GUIDE_SIDEBAR: DefaultTheme.SidebarItem[] = [
     text: 'Architectural boundaries',
   },
   { items: [{ link: '/guide/biome', text: 'Using Biome' }], text: 'Formatter' },
+  { items: [{ link: '/guide/bun-lint', text: 'Using bun lint' }], text: 'Linter' },
   {
     items: [
       { link: '/guide/exports', text: 'Exports' },
