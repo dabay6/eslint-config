@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.7.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.7.0...eslint-config-v9.7.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **test:** lint the clash loop's changed text as given, also in CI ([962470c](https://github.com/dabay6/eslint-config/commit/962470c294ea57dbcd7b149c28e5744649480095))
+
 ## [9.7.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.6.0...eslint-config-v9.7.0) (2026-12-11)
 
 
