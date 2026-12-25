@@ -3,7 +3,7 @@
 An alias, `baseUrl`-relative or root-relative import whose target sits at or below the importing file's
 directory must be written as a relative `./` import. When VS Code writes an import for you it starts
 from the highest-priority `tsconfig.json` path alias and works down, so a file importing its own
-neighbour ends up with a specifier like
+neighbor ends up with a specifier like
 `@feat/user-management/components/roles/role-detail-slide-out/hooks/types/x.type`, where
 `./types/x.type` says the same thing in a fraction of the width.
 

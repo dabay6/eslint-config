@@ -28,11 +28,11 @@ describe('withZod object schema forms', () => {
     expect(await lintSchema('z.looseObject({ age: z.number() })')).toEqual([]);
   });
 
-  it('still flags .strict() in favour of z.strictObject', async () => {
+  it('still flags .strict() in favor of z.strictObject', async () => {
     expect(await lintSchema('z.object({ age: z.number() }).strict()')).toEqual(['zod/prefer-strict-object']);
   });
 
-  it('still flags .passthrough() in favour of z.looseObject', async () => {
+  it('still flags .passthrough() in favor of z.looseObject', async () => {
     expect(await lintSchema('z.object({ age: z.number() }).passthrough()')).toEqual(['zod/prefer-loose-object']);
   });
 });

@@ -17,7 +17,7 @@ import { resolverProject } from './preset-resolver.ts';
 import { TEST_GLOBS } from './test-globs.ts';
 
 /** Config block turning the `no-unsafe-*` family off (spread when `unsafe: false`). */
-// tsEslint.config() is deprecated in favour of ESLint core's defineConfig(); see
+// tsEslint.config() is deprecated in favor of ESLint core's defineConfig(); see
 // the note on the main return below. The runtime behavior is identical.
 // eslint-disable-next-line @typescript-eslint/no-deprecated
 const noUnsafeOff = tsEslint.config({
@@ -144,7 +144,7 @@ export const withTypescript = ({
     }),
   ];
 
-  // tsEslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // tsEslint.config() is deprecated in favor of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
   // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated

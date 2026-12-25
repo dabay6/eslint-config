@@ -17,7 +17,7 @@ const CONVENTIONAL = new Map<string, string>([
   ['V', 'TValue'],
 ]);
 
-/** Capitalises the first character of `name` and returns the result. */
+/** Capitalizes the first character of `name` and returns the result. */
 const toPascalCase = (name: string): string => {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 };

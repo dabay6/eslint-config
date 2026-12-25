@@ -67,7 +67,7 @@ ruleTester.run('no-type-outside-type-file', rule, {
     // Unexported local type exempt in .type.ts
     { code: 'type Local = { a: number };', filename: 'src/foo.type.ts' },
     // Ambient declaration, in all three extensions. A `.type.d.mts` shim is one
-    // type, alone, in a `types/` folder — yet before `.d.mts` was recognised it
+    // type, alone, in a `types/` folder — yet before `.d.mts` was recognized it
     // was told to "move it to a types/ subfolder", which it cannot do: the
     // `.type.ts` this rule names fails `tsc` under a `rootDir` that excludes it,
     // which is why the `.d.mts` form exists.
