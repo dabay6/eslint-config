@@ -29,8 +29,8 @@
 
 ## Intent
 
-Linting is too slow every time it runs, in the owner's words, and most of all in the monorepo, where it also runs on
-the code of every implementation plan before the plan can be approved. Using fewer rules is not an option (owner).
+The owner finds linting too slow every time it runs, for instance in the monorepo, where it also runs on the code
+of every implementation plan before the plan can be approved. Using fewer rules is not an option (owner).
 
 Measurements on 2026-12-22 showed why tuning this package can't fix it. Linting one file of the monorepo's largest
 package took 5.4 s, of which running the rules was about 0.6 s. Nearly all the rest is setup: loading the plugins, and
@@ -63,7 +63,8 @@ What this spec relies on about Bun 1.5.0 was seen in the trial or is in Bun's do
 - Seen: when it can't run a rule, it lints the rest, names the rule, exits with code 2, and `--fix` keeps that rule's
   `eslint-disable` comments. `--allow-unsupported` turns that into a warning and exits with 0.
 - Seen: one hand-written rule, which read type information without typescript-eslint's helper, made Bun stop with an
-  error naming the rule. Nothing was linted, and `--fix` changed nothing. No rule this package uses did that.
+  error naming the rule. Nothing was linted, and `--fix` changed nothing. No rule tried from
+  this package did that.
 - Seen: plain `bun lint` runs the project's own `lint` script, once.
 - Documented, in [Migrate from ESLint](https://bun.com/docs/guides/lint/migrate-from-eslint): the fixed versions of its
   built-in rules, TypeScript 7.1's behavior, and that `--cache` does nothing.
