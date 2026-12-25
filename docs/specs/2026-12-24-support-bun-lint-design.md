@@ -17,6 +17,11 @@
 - **ESLint:** the `eslint` command running on Node, as every consumer runs it today.
 - **A consumer:** a repository that lints with this package.
 - **A factory:** one of this package's `with*` functions, such as `withTypescript`, which return a flat config.
+- **A preset:** one of the ready-made configs under `dabay6.configs`, such as `dabay6.configs.typescript`. It is a factory's
+  result with default options, and takes none itself.
+- **The trial:** the measurements and comparisons of 2026-12-22 and 2026-12-24 that the Intent reports.
+- **The Biome clash check:** the existing test that Biome and this package don't undo each other's fixes
+  (`docs/specs/2026-12-11-biome-eslint-clash-check-design.md`).
 - **A type-aware rule:** a rule that needs TypeScript's types, such as `@typescript-eslint/no-floating-promises`.
 - **A finding:** one problem a linter reports.
 - **The monorepo:** another of the owner's repositories, a private TypeScript monorepo that lints with this package. The
@@ -43,7 +48,8 @@ left the same files. On 2026-12-24, with this package at 9.7.0, small samples of
 architecture boundaries, and 60 damaged files of this repository, also gave the same findings.
 
 One thing went wrong: on Bun, `import-x/no-unresolved` reports some of Node's built-in modules, such as `node:sqlite`, as
-unresolved. The cause is a fixed list of module names in a package that the TypeScript import resolver uses. The reverse
+unresolved. The cause is a fixed list of module names in `is-bun-module`, a package that the TypeScript import
+resolver (`eslint-import-resolver-typescript`) uses. The reverse
 happens on Node, where Bun's own modules, such as `bun:test`, are reported.
 
 So a consumer can nearly switch today, but nothing here fixes those errors, says how to switch, or notices when the two
@@ -86,19 +92,22 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 
 - **MOD-1** When the linter runs on Bun, `import-x/no-unresolved` accepts every built-in module of Node 22, with every
   factory and preset that turns the rule on. That includes modules that exist only with the `node:` prefix: `node:sea`,
-  `node:sqlite`, `node:test` and `node:test/reporters`. On Node nothing changes: both import resolvers already ask Node
-  itself. A test on Node 22 compares the names accepted on Bun with Node's own, so a name can't be missing. Bun 1.5.0
+  `node:sqlite`, `node:test` and `node:test/reporters`. On Node nothing changes: the TypeScript import resolver, and the one built into
+  `eslint-plugin-import-x` that `withBase` falls back to, already ask Node itself. A test on Node 22 compares the names accepted on Bun with Node's own, so a name can't be missing. Bun 1.5.0
   rejects these today: `node:inspector`, `node:inspector/promises`, `node:repl`, `node:sea`, `node:sqlite`,
   `node:test/reporters` and `node:trace_events`.
 - **MOD-2** `withBase` and every factory that takes `withBase`'s options accept `bun: true`. It makes
   `import-x/no-unresolved` accept `bun` and Bun's `bun:*` modules when the linter runs on Node. A project that has switched
   still needs it if it imports them, because its editor goes on running ESLint, usually on Node. It is off by default, so
   a Node-only consumer still gets the error (the session's call: an option, as `formatter: 'biome'` is, and not detection).
-  With it on, every name Node accepts is still accepted.
+  With it on, every name Node accepts is still accepted. A consumer of a preset who needs it calls the factory instead,
+  and the guide says so.
 - **MOD-3** A misspelled built-in, such as `node:sqlte`, is still reported by both linters. So is `bun:tset` under ESLint,
   with and without `bun: true`.
-- **MOD-4** A consumer can have one more name accepted without losing this package's names, and the guide shows how. It is
-  needed for a built-in module added after Node 22, which ESLint on a newer Node accepts and `bun lint` doesn't.
+- **MOD-4** A consumer can have one more name accepted without losing anything this package already accepts: its built-in
+  names, and the `#` imports that `withTypescript` tells the rule to ignore (`ignore: ['^#']`). The guide shows how, with
+  an example that is tested. It is needed for a built-in module added after Node 22, which ESLint on a newer Node accepts
+  and `bun lint` doesn't.
 
 ### The samples
 
@@ -113,13 +122,21 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   `workspace`) are the starting point for their sets.
 - **SAMPLE-3** The HTML set lints an `.html` file with `withHtml` alone, and HTML in template literals with `withHtml`
   after `withTypescript`.
-- **SAMPLE-4** In the `withTypescript` and `withVue` sets, ESLint reports at least one finding from every plugin whose rules
-  the set's config turns on, ESLint's core rules counting as one plugin. In each other set it does so for every plugin
-  that `withTypescript` doesn't have. The check fails when it doesn't. A plugin that can't be covered is listed in the
-  check with the reason.
-- **SAMPLE-5** The `withBase` and `withTypescript` sets include MOD-1's and MOD-2's imports, because the two resolve
-  imports differently. The `withTypescript` set also includes at least ten different type-aware rules that ESLint reports, an
-  `eslint-disable` comment that hides a finding, and one that hides nothing.
+- **SAMPLE-4** ESLint reports enough in every set to make agreement mean something, and the check fails when it doesn't:
+  - In the `withBase`, `withTypescript` and `withVue` sets, at least one finding from every plugin whose rules the set's
+    config turns on, ESLint's core rules counting as one plugin.
+  - In each other set, at least one finding from every plugin that `withTypescript` doesn't have, and at least three
+    different rules that the set's own factory turns on or configures.
+  - A plugin that can't be covered is listed in the check with the reason.
+- **SAMPLE-5** The `withBase` and `withTypescript` sets import MOD-1's modules, MOD-2's modules and MOD-3's misspelled
+  `node:sqlte`, because the two resolve imports differently. Both turn `bun: true` on, so the linters should agree. The
+  `withTypescript` set also includes at least ten different type-aware rules that ESLint reports, an `eslint-disable`
+  comment that hides a finding, and one that hides nothing.
+- **SAMPLE-6** Without `bun: true`, the linters differ on `bun:*` imports by design: ESLint on Node reports them and
+  `bun lint` accepts them. That isn't a known difference (CHECK-6). A separate test covers ESLint's side, and MOD-3's
+  `bun:tset`.
+- **SAMPLE-7** Packages the samples import but this repository doesn't install, such as `react`, are not added. A set
+  declares the types it needs itself, as `__tests__/fixtures/biome-clash-react/src/typings/` does (the session's call).
 
 ### The check
 
@@ -170,17 +187,24 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   `.html` files go to it, and editors keep using ESLint.
 - **GUIDE-3** It says what differs: plain `bun lint` runs the project's own `lint` script when it has one, and
   `--no-script` skips that; `--cache` does nothing; types are checked as TypeScript 7.1 does, whatever `typescript` version
-  is installed; and when Bun says it could not run a rule, that rule needs an ESLint run of its own until Bun supports it.
+  is installed; and when Bun says it could not run a rule, the project runs ESLint after `bun lint`, with a second config file that turns
+  on only that rule, until Bun supports it.
 - **GUIDE-3a** It says that `bun lint` knows Node 22's built-in modules, and shows MOD-4 for newer ones.
+- **GUIDE-3b** It says that a project linting only with `bun lint` isn't told about a mistaken `bun:*` import, and that
+  where the two linters differ on a rule, either one's `--fix` can delete an `eslint-disable` comment the other needs.
 - **GUIDE-4** It says where the check runs (Linux and Windows), and links the known differences, if any.
 
 ### Proof on a real project
 
-- **PROOF-1** Before this is released, `bun lint` and ESLint are both run over every package of the monorepo, on a
-  scratch copy that uses this branch's build. They agree as CHECK-2 defines, or each difference is settled by DIFF-1. Findings that
-  both report because of the upgrade from 7.2.0 don't count against it (the session's call).
-- **PROOF-2** The same run is timed again, and the times are recorded with the result. No speed is required, because
-  the time depends on the project and the machine (the session's call).
+- **PROOF-1** Before this is released, `bun lint` and ESLint are both run over every package of the monorepo, and agree as
+  CHECK-2 defines, or each difference is settled by DIFF-1. Findings that both report because of the upgrade from 7.2.0
+  don't count against it (the session's call).
+- **PROOF-2** The session that carries out the plan does this on the owner's machine, which has a checkout of the monorepo.
+  It works on a scratch copy, installs this branch's packed build there, and changes nothing in the checkout.
+- **PROOF-3** The result goes in the work item's report folder and the owner sees it before validating: the commit, the
+  commands, the count of findings, each difference and how it was settled, and the times. No speed is required, because
+  the time depends on the project and the machine (the session's call). Nothing committed here names the monorepo or
+  quotes its code.
 
 ## Alternatives considered
 
@@ -215,21 +239,22 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
   adds a large real project.
 - **Mixing the two linters in one project.** Each `--fix` removes `eslint-disable` comments it thinks are unused, because
   this package turns that report on. If one linter doesn't report what a comment hides, it deletes a comment the other
-  needs. SAMPLE-5 covers such comments, and any known difference in the guide says that this can happen.
+  needs. SAMPLE-5 covers such comments, and the guide says that this can happen (GUIDE-3b).
 - **A Node-only project linting with `bun lint` isn't told about a mistaken `bun:*` import,** because the resolver accepts
   those on Bun. The guide says so. `tsc` still reports it when Bun's types aren't installed.
 - **The check adds time to every pull request.** It runs as its own CI job beside the others.
 
 ## Left to the builder
 
-- Where MOD-1's names come from on Bun and which setting carries them. `import-x/core-modules` worked in the trial, but a
-  consumer's own value for it replaces this package's, so MOD-4's example can use the rule's `ignore` option,
-  given through `overrides`, instead. Bun's own
-  `node:module` knows all of the names except `node:sea` and `node:test/reporters`.
+- Where MOD-1's names come from on Bun and which setting carries them. `import-x/core-modules` worked in the trial. Bun's
+  own `node:module` knows all of the names except `node:sea` and `node:test/reporters`.
+- What MOD-4's example uses. A consumer's own `import-x/core-modules` replaces this package's list, and so does the rule's
+  `ignore` option given through `overrides`, so an example has to repeat what it replaces.
 - The script's name and layout, where the samples live, and how they are kept out of this repository's own lint, type check
   and spelling check.
 - How much of `__tests__/biome-clash-loop.ts`, which already runs two linters and reports how they differ, is reused.
 - How the check recognizes a skipped rule or file in Bun's output (CHECK-4).
 - The wording of the guide page.
-- The work item's report folder has the trial's report (`bun-lint-trial.md`), its sample projects (`probes/`) and its
-  comparison script, as a starting point.
+- What to take from the trial. The work item's report folder on the owner's machine (`yak work report-folder` prints it)
+  has the report, `bun-lint-trial.md`, the sample projects in `probes/`, and `trial-compare.cjs`, which compares findings.
+  That script ignores severity and counts duplicates once, so it is weaker than CHECK-2 asks.
