@@ -32,6 +32,8 @@ Each is the session's call, made while building a prototype of this exact code.
 - **`__tests__/biome-clash-loop.ts` is not reused.** It fixes in rounds and lints in memory; this check needs separate processes and one round.
 - **A skipped rule is recognized by Bun's exit code 2** (CHECK-4), not by the text of its message.
 - **No known-differences list is built** (CHECK-6). None was found in the samples or on the monorepo, and the spec asks for one only then. The guide says there are none. For the same reason DIFF-1a's `bunfig.toml` step and DIFF-2 have nothing to apply to.
+- **No list of uncovered plugins is built** (SAMPLE-4), because the samples cover every one.
+- **The check's files are `.mjs`,** as every other script in `scripts/` is.
 - **The check is a script, not a Vitest test,** since it needs a built `dist`. Its comparing and coverage parts are tested in memory.
 
 ## Review focus
@@ -466,6 +468,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+/** Finds installed packages, which a module can't do with `import` alone. */
 const require = createRequire(import.meta.url);
 
 /** The Bun program the `bun` package installs. It has this name on every system. */
@@ -1681,11 +1684,6 @@ const fixDifference = (file, bunText = '', eslintText = '') => {
 const OWN_RULES_NEEDED = 3;
 
 /**
- * Plugins no sample has to cover, each with the reason (SAMPLE-4).
- */
-const UNCOVERED_PLUGINS = new Map();
-
-/**
  * The plugin a rule belongs to: the part of its name before the last slash, or `eslint` for a core rule.
  *
  * @param rule - The rule's full name.
@@ -1718,7 +1716,7 @@ export const gapsOf = (set, enabled, reported, plain) => {
   const missing = [...pluginsOf(enabled)].filter((plugin) => {
     const needed = set.cover === 'every-plugin' || !plainPlugins.has(plugin);
 
-    return needed && !covered.has(plugin) && !UNCOVERED_PLUGINS.has(plugin);
+    return needed && !covered.has(plugin);
   });
   const gaps = missing.map((plugin) => {
     return `no finding from the plugin ${plugin}`;
@@ -1916,11 +1914,19 @@ const requireSetup = async () => {
   return version;
 };
 
-/** Adds to each result what its set is missing (SAMPLE-4 and SAMPLE-5). */
+/**
+ * Adds to each result what its set is missing (SAMPLE-4 and SAMPLE-5). Every set is measured against the
+ * `typescript` one, so when a linter stopped there, that failure stands alone.
+ */
 const addGaps = (results) => {
   const typescript = results.find((result) => {
     return result.set.name === 'typescript';
   });
+
+  if (typescript.stopped) {
+    return;
+  }
+
   const typeAware = typescript.reported.filter(isTypeAware);
 
   if (typeAware.length < TYPE_AWARE_NEEDED) {
