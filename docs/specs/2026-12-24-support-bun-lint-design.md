@@ -25,7 +25,7 @@
 - **A type-aware rule:** a rule that needs TypeScript's types, such as `@typescript-eslint/no-floating-promises`.
 - **A finding:** one problem a linter reports.
 - **The monorepo:** another of the owner's repositories, a private TypeScript monorepo that lints with this package. The
-  work item's record names it.
+  work item's record, which is kept outside this repository, names it.
 
 ## Intent
 
@@ -61,13 +61,14 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 **Goals:**
 
 - A consumer can change its lint command from `eslint` to `bun lint` and keep the same config and the same rules (owner).
-- A consumer that doesn't switch sees no change (owner), except that a false error can go away.
+- A consumer that doesn't switch sees no change (owner).
 - This repository's CI fails when the two linters disagree on its samples, before a release reaches a consumer (owner).
 - Each release names the one Bun version its CI checked (owner).
 
 **Non-goals:**
 
-- Switching the monorepo, its plan check or its after-edit lint, to `bun lint`. That is separate work in that repository,
+- Switching the monorepo to `bun lint`: its lint command, the lint of its implementation plans, and the lint it runs after
+  each edit an AI agent makes. That is separate work in that repository,
   including its upgrade from 7.2.0 (owner).
 - oxlint. It needs a second config, its support for ESLint plugins is in alpha, and it can't lint Vue templates or `.html`.
 - Editors. They keep using ESLint, which is one reason it must keep working with the same config.
@@ -125,8 +126,8 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - **SAMPLE-4** ESLint reports enough in every set to make agreement mean something, and the check fails when it doesn't:
   - In the `withBase`, `withTypescript` and `withVue` sets, at least one finding from every plugin whose rules the set's
     config turns on, ESLint's core rules counting as one plugin.
-  - In each other set, at least one finding from every plugin that `withTypescript` doesn't have, and at least three
-    different rules that the set's own factory turns on or configures.
+  - In each other set, at least one finding from every plugin that `withTypescript` doesn't have, and from three
+    different rules that the set's own factory turns on, or from all of them when it turns on fewer.
   - A plugin that can't be covered is listed in the check with the reason.
 - **SAMPLE-5** The `withBase` and `withTypescript` sets import MOD-1's modules, MOD-2's modules and MOD-3's misspelled
   `node:sqlte`, because the two resolve imports differently. Both turn `bun: true` on, so the linters should agree. The
@@ -141,7 +142,8 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 ### The check
 
 - **CHECK-1** One npm script runs both linters over every set and compares them. It uses the Bun version pinned in this
-  repository's `devDependencies` (the `bun` npm package, at an exact version).
+  repository's `devDependencies` (the `bun` npm package, at an exact version). It checks the built package, and stops with
+  a message when `dist` is missing or older than `src`.
 - **CHECK-2** The two agree on a set when they report the same findings: the same file, line, column, rule and severity,
   the same number of times. Messages aren't compared, since a rule's wording can differ between the two (the session's
   call).
@@ -186,9 +188,11 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - **GUIDE-2** It says what stays: `eslint` must remain installed, because the config loads its plugins and `.vue` and
   `.html` files go to it, and editors keep using ESLint.
 - **GUIDE-3** It says what differs: plain `bun lint` runs the project's own `lint` script when it has one, and
-  `--no-script` skips that; `--cache` does nothing; types are checked as TypeScript 7.1 does, whatever `typescript` version
+  `--no-script` skips that. The script can itself call `bun lint`, alone or after Biome: Bun ran it once in the trial, and
+  a test keeps that true. Also, `--cache` does nothing; types are checked as TypeScript 7.1 does, whatever `typescript` version
   is installed; and when Bun says it could not run a rule, the project runs ESLint after `bun lint`, with a second config file that turns
-  on only that rule, until Bun supports it.
+  on only that rule, until Bun supports it. That file sets `reportUnusedDisableDirectives` to `'off'`, or ESLint would
+  report every other rule's `eslint-disable` comments as unused and `--fix` would delete them.
 - **GUIDE-3a** It says that `bun lint` knows Node 22's built-in modules, and shows MOD-4 for newer ones.
 - **GUIDE-3b** It says that a project linting only with `bun lint` isn't told about a mistaken `bun:*` import, and that
   where the two linters differ on a rule, either one's `--fix` can delete an `eslint-disable` comment the other needs.
@@ -199,9 +203,9 @@ linters stop agreeing. The monorepo is moving from Node to Bun, and its approved
 - **PROOF-1** Before this is released, `bun lint` and ESLint are both run over every package of the monorepo, and agree as
   CHECK-2 defines, or each difference is settled by DIFF-1. Findings that both report because of the upgrade from 7.2.0
   don't count against it (the session's call).
-- **PROOF-2** The session that carries out the plan does this on the owner's machine, which has a checkout of the monorepo.
+- **PROOF-2** The AI session that builds this work does this on the owner's machine, which has a checkout of the monorepo.
   It works on a scratch copy, installs this branch's packed build there, and changes nothing in the checkout.
-- **PROOF-3** The result goes in the work item's report folder and the owner sees it before validating: the commit, the
+- **PROOF-3** The result goes in the work item's report folder and the owner sees it before accepting the finished work: the commit, the
   commands, the count of findings, each difference and how it was settled, and the times. No speed is required, because
   the time depends on the project and the machine (the session's call). Nothing committed here names the monorepo or
   quotes its code.
