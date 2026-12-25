@@ -158,13 +158,19 @@ const mapLimited = async (items, limit, check) => {
   return results;
 };
 
-/** Stops the check when the built package is missing or older than its source, or Bun isn't installed whole. */
+/** Stops the check when the built package is missing or older than its source, or the pinned Bun isn't there whole. */
 const requireSetup = async () => {
   if (newestChange(path.join(ROOT, 'dist')) <= newestChange(path.join(ROOT, 'src'))) {
     throw new Error('dist is missing or older than src: run `npm run build` first');
   }
 
   const { version } = JSON.parse(fs.readFileSync(path.join(BUN, '..', '..', 'package.json'), 'utf8'));
+  const pinned = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).devDependencies.bun;
+
+  if (version !== pinned) {
+    throw new Error(`package.json pins bun ${pinned}, but ${version} is installed: run \`npm install\``);
+  }
+
   const installed = await run(BUN, ['--version'], ROOT);
 
   if (installed.stdout.trim() !== version) {
