@@ -83,6 +83,7 @@ const findingsIn = async (root) => {
     .sort();
 };
 
+/** The temporary folder the project is installed and linted in. */
 const root = fs.mkdtempSync(path.join(fs.realpathSync(tmpdir()), 'eslint-config-install-'));
 
 try {
