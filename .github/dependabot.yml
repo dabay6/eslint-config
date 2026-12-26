@@ -1,0 +1,28 @@
+# One pull request a week when biome-config or Biome has a new version, so the clash test
+# (__tests__/biome-clash.test.ts) runs on it. CI decides whether it can merge; none merges by itself. Every other
+# dependency moves by hand until a test shows which rules an update changes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: "@biomejs/biome"
+      - dependency-name: "@dabay6/biome-config"
+    # biome-config accepts one Biome major. A new one starts there, by hand, and must not hold up updates here.
+    ignore:
+      - dependency-name: "@biomejs/biome"
+        update-types: ["version-update:semver-major"]
+    # biome-config accepts only some Biome versions, so the two may have to move together.
+    groups:
+      biome:
+        patterns:
+          - "@biomejs/biome"
+          - "@dabay6/biome-config"
+    # Both stay pinned to an exact version; the default may write a range.
+    versioning-strategy: increase
+    # release-please publishes nothing for a chore.
+    commit-message:
+      prefix: chore
+      include: scope
