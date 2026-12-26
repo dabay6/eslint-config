@@ -1,6 +1,8 @@
 # One pull request a week when biome-config or Biome has a new version, so the clash test
 # (__tests__/biome-clash.test.ts) runs on it. CI decides whether it can merge; none merges by itself. Every other
 # dependency moves by hand until a test shows which rules an update changes.
+# It writes the lock file with the npm that `packageManager` in package.json names, which has to be the major CI installs
+# with, or `npm ci` may refuse it.
 version: 2
 updates:
   - package-ecosystem: npm
