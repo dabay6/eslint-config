@@ -3,6 +3,7 @@ import type { ESLint, Linter } from 'eslint';
 import boundaries from 'eslint-plugin-boundaries';
 import { rules as importXRules } from 'eslint-plugin-import-x';
 import { rules as perfectionistRules } from 'eslint-plugin-perfectionist';
+import pluginTailwind from 'eslint-plugin-tailwindcss';
 import unicorn from 'eslint-plugin-unicorn';
 import vue from 'eslint-plugin-vue';
 import { builtinRules } from 'eslint/use-at-your-own-risk';
@@ -19,6 +20,7 @@ const PLUGIN_RULES: Record<string, object | undefined> = {
   'import-x': importXRules,
   perfectionist: perfectionistRules,
   'react-refresh': { 'only-export-components': undefined },
+  tailwindcss: pluginTailwind.rules,
   unicorn: unicorn.rules,
   vue: vue.rules,
 };

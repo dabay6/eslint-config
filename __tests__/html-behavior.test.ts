@@ -8,6 +8,7 @@ import { withInk } from '@/ink.ts';
 import { withModularity } from '@/modularity.ts';
 import { withPreact } from '@/preact.ts';
 import { withReact } from '@/react.ts';
+import { withTailwind } from '@/tailwind.ts';
 import { withTypescript } from '@/typescript.ts';
 import { withVue } from '@/vue.ts';
 
@@ -135,6 +136,7 @@ describe('withHtml after another preset', () => {
     withModularity: [...withTypescript(), ...withModularity({ rootDir })],
     withPreact: withPreact(),
     withReact: withReact(),
+    withTailwind: [...withReact(), ...withTailwind()],
     withTypescript: withTypescript(),
     withVue: withVue(),
   };
