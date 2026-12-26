@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.8.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.8.0...eslint-config-v9.8.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* find the import resolver wherever npm installs it ([6387329](https://github.com/dabay6/eslint-config/commit/638732907bcc9c1a6e79efb26d7ddf9125b81920))
+* find the import resolver wherever npm installs it ([1e8b659](https://github.com/dabay6/eslint-config/commit/1e8b6591cb2cc0726c7417ee17793da5bd595d7c))
+
 ## [9.8.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.7.1...eslint-config-v9.8.0) (2026-12-25)
 
 
