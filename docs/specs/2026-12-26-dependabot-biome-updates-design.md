@@ -71,8 +71,8 @@ clash test on it.
 ### Dependabot
 
 - **BOT-1** `.github/dependabot.yml` has Dependabot check the root `package.json` for new versions of the pair,
-  and of nothing else, through its `allow` list. It checks weekly, as in the owner's repositories
-  that already use it, such as commit-config (the session's call). Dependabot's default of waiting 3 days after a
+  and of nothing else, through its `allow` list. It checks weekly (owner), as in the owner's
+  repositories that already use it, such as commit-config. Dependabot's default of waiting 3 days after a
   release before proposing it stays, so the file doesn't set `cooldown`
   ([options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)).
   Biome released 22 versions between 2026-08-04 and 2026-12-22, about one a week, so most weeks
@@ -152,8 +152,8 @@ the merge would publish a release with nothing new in it.
 ## Risks
 
 - **Biome releases a minor biome-config doesn't accept yet,** such as 2.7. npm refuses to install the two
-  together (probed: `ERESOLVE` with biome-config 1.4.0 and a Biome outside its range). The update waits for the biome-config
-  release that accepts it, and the owner hears of the new Biome from Renovate's pull request in biome-config.
+  together (probed: `ERESOLVE` with biome-config 1.4.0 and a Biome outside its range). The update waits for the
+  biome-config release that accepts it, and the owner hears of the new Biome from Renovate's pull request in biome-config.
   Whether Dependabot meanwhile opens no pull request, or one that fails, wasn't tested; either is accepted, and
   so is a biome-config update held up with it, since it can be moved by hand (the session's call). The owner
   releases biome-config, so they know when one is due here.
