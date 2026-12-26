@@ -1,5 +1,14 @@
 # Changelog
 
+## [9.8.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.8.1...eslint-config-v9.8.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* stop withHtml crashing after another preset ([277050c](https://github.com/dabay6/eslint-config/commit/277050c629c0b89f0543287eff656dc7317d3b9d))
+* turn off deprecated core rules for HTML files ([d790b4c](https://github.com/dabay6/eslint-config/commit/d790b4c9ce12a246201ffd7f0a6e7b9d2c541d47))
+* turn off Tailwind rules for HTML files ([ee2d74d](https://github.com/dabay6/eslint-config/commit/ee2d74dc9e57b41b8db9d19939ae29fe19819390))
+
 ## [9.8.1](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.8.0...eslint-config-v9.8.1) (2026-12-26)
 
 
