@@ -12,6 +12,11 @@ export default [
 ];
 ```
 
+The preset's JavaScript rules stay off on `.html` files and on `pageFiles`, where only `html/*` rules
+run. Keep `withHtml()` after the preset: before it, ESLint stops with "The following rules do not
+support the language". The same happens when your own config block turns a JavaScript rule on for every
+file after `withHtml()`; give that block a `files` list.
+
 Fragment-safe by default: the document-structure rules (`require-doctype`,
 `require-lang`, `require-title`) are off so htmx partials lint clean. Enable them on
 full-page templates via `pageFiles`:
