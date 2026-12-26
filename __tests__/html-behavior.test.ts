@@ -1,7 +1,15 @@
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
+import { withArchitecture } from '@/architecture.ts';
+import { withBase } from '@/base.ts';
 import { withHtml } from '@/html.ts';
+import { withInk } from '@/ink.ts';
+import { withModularity } from '@/modularity.ts';
+import { withPreact } from '@/preact.ts';
+import { withReact } from '@/react.ts';
+import { withTypescript } from '@/typescript.ts';
+import { withVue } from '@/vue.ts';
 
 /** Build an ESLint instance from a withHtml config. */
 const makeEslint = (options?: Parameters<typeof withHtml>[0]) => {
@@ -115,5 +123,68 @@ describe('withHtml behavior', () => {
     const [result] = await eslint.lintText(code, { filePath: 'views/link.ts' });
 
     expect(result.messages.some((m) => { return m.ruleId === 'html/sort-attrs' })).toBe(true);
+  });
+});
+
+describe('withHtml after another preset', () => {
+  const rootDir = process.cwd();
+  const presets = {
+    withArchitecture: [...withTypescript(), ...withArchitecture({ rootDir })],
+    withBase: withBase(),
+    withInk: withInk(),
+    withModularity: [...withTypescript(), ...withModularity({ rootDir })],
+    withPreact: withPreact(),
+    withReact: withReact(),
+    withTypescript: withTypescript(),
+    withVue: withVue(),
+  };
+
+  /** Build an ESLint instance from a preset with withHtml spread after it, as the guide shows. */
+  const makeCombined = (preset: ReturnType<typeof withBase>, options?: Parameters<typeof withHtml>[0]) => {
+    return new ESLint({
+      overrideConfig: [...preset, ...withHtml(options)] as ESLint.Options['overrideConfig'],
+      overrideConfigFile: true,
+    });
+  };
+
+  it.each(Object.entries(presets))('%s: reports the same as withHtml alone', async (_name, preset) => {
+    const code = '<div id="a" class="b"></div>\n<button>Go</button>\n\n\n\n<p>x</p>';
+    const alone = await lintHtml(makeEslint(), code);
+    const combined = await lintHtml(makeCombined(preset), code);
+
+    expect(alone).not.toEqual([]);
+    expect(combined).toEqual(alone);
+  });
+
+  it.each(Object.entries(presets))('%s: leaves only html rules on for an .html file', async (_name, preset) => {
+    const config = (await makeCombined(preset).calculateConfigForFile('fragment.html')) as {
+      rules: Record<string, [number, ...unknown[]]>;
+    };
+    const others = Object.entries(config.rules).filter(([rule, [severity]]) => {
+      return severity !== 0 && !rule.startsWith('html/');
+    });
+
+    expect(others).toEqual([]);
+  });
+
+  it('lints a pageFiles glob with another extension', async () => {
+    const eslint = makeCombined(withTypescript(), { pageFiles: ['**/*.page.htm'] });
+    const [result] = await eslint.lintText('<html><body>x</body></html>\n', { filePath: 'home.page.htm' });
+
+    expect(result.messages.some((m) => { return m.ruleId === 'html/require-doctype' })).toBe(true);
+  });
+
+  it('copes with a rule turned on by the overrides of the preset', async () => {
+    const preset = withBase({ overrides: { 'no-var': 'error', 'unicorn/no-null': 'error' } });
+    const messages = await lintHtml(makeCombined(preset), '<span>hi</span>\n');
+
+    expect(messages).toEqual([]);
+  });
+
+  it('keeps the rules of the preset on for a .js file', async () => {
+    const eslint = makeCombined(withBase());
+    const [result] = await eslint.lintText('export const list = new Array(1);\n', { filePath: 'list.js' });
+
+    expect(result.messages.some((m) => { return m.ruleId === 'unicorn/no-new-array' })).toBe(true);
   });
 });
