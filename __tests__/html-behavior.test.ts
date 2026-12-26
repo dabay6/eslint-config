@@ -181,6 +181,13 @@ describe('withHtml after another preset', () => {
     expect(messages).toEqual([]);
   });
 
+  it('copes with a deprecated core rule turned on by the overrides of the preset', async () => {
+    const preset = withBase({ overrides: { 'eol-last': 'error', indent: ['error', 2] } });
+    const messages = await lintHtml(makeCombined(preset), '<span>hi</span>');
+
+    expect(messages).toEqual([]);
+  });
+
   it('keeps the rules of the preset on for a .js file', async () => {
     const eslint = makeCombined(withBase());
     const [result] = await eslint.lintText('export const list = new Array(1);\n', { filePath: 'list.js' });

@@ -1,4 +1,3 @@
-import eslint from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import type { ESLint, Linter } from 'eslint';
 import boundaries from 'eslint-plugin-boundaries';
@@ -6,6 +5,7 @@ import { rules as importXRules } from 'eslint-plugin-import-x';
 import { rules as perfectionistRules } from 'eslint-plugin-perfectionist';
 import unicorn from 'eslint-plugin-unicorn';
 import vue from 'eslint-plugin-vue';
+import { builtinRules } from 'eslint/use-at-your-own-risk';
 import { plugin as tseslintPlugin } from 'typescript-eslint';
 
 import { dabay6Plugin } from './plugin.ts';
@@ -37,7 +37,10 @@ export const scriptRulesOff = (): Linter.RulesRecord => {
   });
 
   return Object.fromEntries(
-    [...Object.keys(eslint.configs.all.rules), ...pluginRules].map((rule) => {
+    // `configs.all` of @eslint/js leaves out the deprecated core rules, which `overrides` can turn on.
+    // `builtinRules` is marked deprecated only as an unsupported API; nothing else lists every core rule.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    [...builtinRules.keys(), ...pluginRules].map((rule) => {
       return [rule, 'off'] as const;
     })
   );
