@@ -43,4 +43,18 @@ describe('Dependabot keeps biome-config and Biome up to date', () => {
   test('keeps the exact pins (BOT-5)', () => {
     expect(config).toContain('    versioning-strategy: increase\n');
   });
+
+  // Dependabot runs the npm that `packageManager` names, else its own newest. npm 12 leaves out lock file entries that
+  // npm 10 needs, so `npm ci` failed on Dependabot's first pull request.
+  test('writes the lock file with the npm major CI installs with', () => {
+    const ci = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
+    const nodeMajors = [...ci.matchAll(/node(?:-version)?: \[?(?<major>\d+)/g)].map((match) => {
+      return match.groups?.major;
+    });
+    const { packageManager } = JSON.parse(fs.readFileSync('package.json', 'utf8')) as { packageManager?: string };
+
+    // Node 22 ships npm 10. When CI moves to another Node, pin the npm that one ships.
+    expect(new Set(nodeMajors)).toEqual(new Set(['22']));
+    expect(packageManager).toMatch(/^npm@10\.\d+\.\d+$/);
+  });
 });
