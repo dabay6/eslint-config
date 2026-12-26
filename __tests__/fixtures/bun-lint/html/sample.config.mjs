@@ -1,3 +1,3 @@
-import { withHtml } from '@dabay6/eslint-config';
+import { withBase, withHtml } from '@dabay6/eslint-config';
 
-export default withHtml({ pageFiles: ['src/page.html'] });
+export default [...withBase(), ...withHtml({ pageFiles: ['src/page.html'] })];

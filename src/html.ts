@@ -4,6 +4,8 @@ import tseslint, { type ConfigArray } from 'typescript-eslint';
 
 import type { WithHtmlOptions } from './types/with-html-options.type.ts';
 
+import { scriptRulesOff } from './script-rules.ts';
+
 /** File globs the `.html` config blocks apply to. */
 const HTML_FILES = ['**/*.html'];
 
@@ -107,6 +109,8 @@ export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: With
   // (see base.ts). The `language`/`plugins` shape here is HTML-specific.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(
+    // The presets' JavaScript rules apply to every file, and ESLint refuses them on an HTML one.
+    { files: [...HTML_FILES, ...pageFiles], name: 'dabay6/html-script-rules-off', rules: scriptRulesOff() },
     {
       files: HTML_FILES,
       language: 'html/html',
