@@ -8,6 +8,7 @@ import tseslint, { type ConfigArray } from 'typescript-eslint';
 import type { BoundariesBlockOptions } from './types/boundaries-block-options.type.ts';
 
 import { CONFIG_FILES } from './config-files.ts';
+import { BOUNDARIES_LOADER, resolverKey } from './resolver-key.ts';
 
 /** File the resolver probe pretends to import from. It never has to exist. */
 const PROBE_FILE = '__dabay6-resolver-probe__.ts';
@@ -160,10 +161,10 @@ export const boundariesBlock = ({
   tsconfigPath,
 }: BoundariesBlockOptions): ConfigArray => {
   const project = findTsconfig(factory, rootDir, tsconfigPath);
-  const typescript = resolverOptions(project);
+  const options = resolverOptions(project);
 
   if (project != null) {
-    assertResolverLoads(factory, project, typescript);
+    assertResolverLoads(factory, project, options);
   }
 
   // tseslint.config() is deprecated in favor of ESLint core's defineConfig(), but
@@ -180,7 +181,7 @@ export const boundariesBlock = ({
       'boundaries/elements': elements,
       'boundaries/ignore': ignore,
       'boundaries/root-path': rootDir,
-      'import/resolver': { typescript },
+      'import/resolver': { [resolverKey(rootDir, BOUNDARIES_LOADER)]: options },
     },
   });
 };

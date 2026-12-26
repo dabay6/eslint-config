@@ -94,7 +94,9 @@ your own. See [Import paths](/guide/import-paths) for the two kinds of alias.
 - **`.vue` files.** An import of a `.vue` file is checked only when its
   extension is written (`@/components/card/card.vue`). To check imports that
   leave it off, add a block after the factory that sets the resolver's
-  `extensions`. Give the full list, because it replaces the resolver's own:
+  `extensions`. Give the full list, because it replaces the resolver's own. The
+  block needs the resolver installed in your project too
+  (`npm install -D eslint-import-resolver-typescript@4`):
 
   ```js
   export default [
@@ -110,7 +112,8 @@ your own. See [Import paths](/guide/import-paths) for the two kinds of alias.
   ];
   ```
 
-- **`Resolve error: unable to load resolver "typescript"`.** The plugin loads
-  the resolver by name, and your package manager did not put it where the plugin
+- **`Resolve error: unable to load resolver "typescript"`, or `typescript with
+  invalid interface loaded as resolver`.** A resolver block of your own names the
+  resolver `typescript`, and your package manager did not put it where the plugin
   looks. Install it in your project at major version 4, the one this package
   uses: `npm install -D eslint-import-resolver-typescript@4`.
