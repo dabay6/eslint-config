@@ -52,14 +52,13 @@
     "check:bun-lint": "node scripts/check-bun-lint.mjs",
     "typegen": "node scripts/typegen.mjs",
     "check:typegen": "node scripts/typegen.mjs --check",
-    "spell": "cspell --no-progress",
     "brand": "node scripts/brand.mjs",
     "check:brand": "node scripts/brand.mjs --check",
     "test": "vitest run --passWithNoTests",
     "lint": "biome check . && eslint .",
     "lint:fix": "biome check . --write && eslint . --fix",
     "prepack": "npm run build",
-    "prepare": "husky"
+    "prepare": "dabay6-commit-config hooks"
   },
   "peerDependencies": {
     "eslint": ">=10.4 <11",
@@ -93,16 +92,13 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "@commitlint/cli": "21.3.0",
     "@dabay6/biome-config": "1.4.0",
-    "@dabay6/commit-config": "1.2.2",
+    "@dabay6/commit-config": "2.0.0",
     "@types/node": "22.10.2",
     "@typescript-eslint/utils": "8.62.1",
     "bun": "1.5.0",
-    "cspell": "10.7.0",
     "eslint": "10.6.0",
     "eslint-typegen": "2.3.2",
-    "husky": "9.1.7",
     "tsup": "8.3.5",
     "typescript": "5.7.2",
     "vitest": "4.1.6"
