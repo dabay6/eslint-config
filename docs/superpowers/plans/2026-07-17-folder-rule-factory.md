@@ -186,7 +186,7 @@ Body (wrap ≤100 chars):
 ```
 Dedupe the near-identical type-file-in-types-folder and
 schema-file-in-schemas-folder rules onto a single createFolderRule
-factory parameterised on extension/folder/messageId/message/description.
+factory parameterized on extension/folder/messageId/message/description.
 Behavior is byte-identical; existing rule tests pass unchanged.
 ```
 

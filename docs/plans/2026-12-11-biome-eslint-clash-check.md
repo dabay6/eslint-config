@@ -136,7 +136,7 @@ export const describePage = (page: number): string => {
 import { describeLabel } from "./describe-label.ts"
 import {   sumValues} from './sum-values.ts';
 /**
- * Formats a labelled total for display.
+ * Formats a labeled total for display.
  *
  * @param values - The values to add up
  * @param label - The label shown before the total

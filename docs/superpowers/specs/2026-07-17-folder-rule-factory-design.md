@@ -45,7 +45,7 @@ export type FolderRuleOption = {
 ```
 
 `src/rules/create-folder-rule.ts` — the factory. Body is the exact scaffold shared by
-both rules today, parameterised on the option values:
+both rules today, parameterized on the option values:
 
 ```ts
 import type { Rule } from 'eslint';
@@ -118,7 +118,7 @@ be picked up as rules.
 ## Non-goals
 
 - No change to rule behavior, messages, messageIds, or option schema.
-- No generalisation beyond the two current rules (YAGNI); the factory takes only the
+- No generalization beyond the two current rules (YAGNI); the factory takes only the
   values these rules actually vary.
 
 ## Verification

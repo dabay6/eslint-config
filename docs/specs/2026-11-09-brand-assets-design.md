@@ -592,7 +592,7 @@ requirements it makes obsolete. Words it uses:
   screens: each package's `light`, and the `dark` uploads made on 2026-11-10, kept as history; no `scene` key is
   made. The brand README's "recolor only" advice is replaced by IMG-10's method. Amends STI-1, STI-1a and STI-2, and
   the brand README the tooling plan wrote.
-- **PAL-4** The family palette gains a glass tint for dark grounds, a solid dark grey-green chosen to look like glass
+- **PAL-4** The family palette gains a glass tint for dark grounds, a solid dark gray-green chosen to look like glass
   over charcoal, used only for the terrarium's glass on dark, and keeps the light glass tint (BUILD-9 folds the
   drawing's slightly different neck tint into it). PAL-3's record, the brand README, lists both with their hex
   values. A palette change is then one commit that edits the README, the

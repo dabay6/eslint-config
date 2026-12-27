@@ -27,7 +27,7 @@ This is the last of the spec's four plans (STK-1). It ships as pull request 4, f
 - Before it is merged, it passes `npm run typecheck`, `npm test`, `npm run build`,
   `npm run typecheck:dist`, `npm run lint`, `npm run check:dist` and CI's commitlint job (STK-3), and the
   new `npm run check:typegen`.
-- No runtime behaviour changes (TYP-5): only types, a dev dependency, a script, CI and docs.
+- No runtime behavior changes (TYP-5): only types, a dev dependency, a script, CI and docs.
 - The generated file is excluded from the repository's ESLint run and from Biome (TYP-2).
 
 ## Decisions
@@ -51,7 +51,7 @@ This is the last of the spec's four plans (STK-1). It ships as pull request 4, f
   `withVue` (which include `withTypescript` and `withBase`), plus `withHtml`, `withZod`, `withTailwind` and
   `withArchitecture` (the `boundaries` plugin, shared with `withModularity` and `withWorkspace`).
 - **The freshness check (TYP-2) is a CI step**, `npm run check:typegen`, in the `build` job after
-  `check:dist`, because it needs `dist`. It compares with line endings normalised, so a Windows checkout
+  `check:dist`, because it needs `dist`. It compares with line endings normalized, so a Windows checkout
   with CRLF files compares equal.
 - **The generated file is `src/types/rule-options.generated.ts`** (my call). The plan writes only a
   placeholder (an empty `RuleOptions`), so the new type resolves when the plan is linted and before the
@@ -234,7 +234,7 @@ const configs = [
 const generated = await flatConfigsToRulesDTS(configs, { includeAugmentation: false });
 
 if (process.argv.includes('--check')) {
-  /** The committed file, with CRLF line endings normalised so a Windows checkout compares equal. */
+  /** The committed file, with CRLF line endings normalized so a Windows checkout compares equal. */
   const committed = readFileSync(OUTPUT, 'utf8').replaceAll('\r\n', '\n');
 
   if (committed === generated) {

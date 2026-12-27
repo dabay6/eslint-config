@@ -113,7 +113,7 @@ in one case the "open the settings page" doc landed on the `{ kind: 'none' }` va
 visible wrong action.
 
 The obvious user-side mitigation does not work either. "Write members in alphabetical order by discriminant"
-is insufficient, because alphabetising keys *within* a member can move a non-discriminant key to the front
+is insufficient, because alphabetizing keys *within* a member can move a non-discriminant key to the front
 and change which member sorts first — e.g. `{ existingNodes: number; kind: 'shrink' }` sorts ahead of every
 `{ kind: … }` member.
 
