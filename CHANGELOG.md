@@ -5,7 +5,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withArchitecture and withModularity no longer check imports of files outside rootDir. When rootDir is the app's own root folder, as with import.meta.dirname in the app's config, every check inside the app stays.
+* withArchitecture and withModularity no longer check imports of files outside rootDir. When rootDir is the app's own root folder, as with import.meta.dirname in the app's config, every check inside the app stays. Three setups change. One config with a block for each of several apps, and no files on them, now checks only the last app: add files to what each factory returns, as in withArchitecture({ rootDir }).map((block) => ({ ...block, files: ['apps/web/**'] })). A rootDir that names a folder the app is not in now checks nothing: set it to the app's own root folder. A rootDir that is not a folder is now an error when the config is built.
 
 ### Bug Fixes
 
