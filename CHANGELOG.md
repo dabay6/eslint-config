@@ -1,5 +1,16 @@
 # Changelog
 
+## [10.0.0](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.8.2...eslint-config-v10.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* withArchitecture and withModularity no longer check imports of files outside rootDir. When rootDir is the app's own root folder, as with import.meta.dirname in the app's config, every check inside the app stays.
+
+### Bug Fixes
+
+* limit withArchitecture and withModularity to imports inside rootDir ([87f4377](https://github.com/dabay6/eslint-config/commit/87f4377bfdf20e7db59091a9068538bf432a241d))
+
 ## [9.8.2](https://github.com/dabay6/eslint-config/compare/eslint-config-v9.8.1...eslint-config-v9.8.2) (2026-12-26)
 
 
