@@ -172,12 +172,16 @@ around the false errors. One of the owner's apps passes an import name, where it
 
 ### Release
 
-- **REL-1** The change to the code is committed as a `fix`, so it goes out as a patch release (the session's call):
-  it removes false errors, and what stops being checked was checked by accident.
+- **REL-1** The change to the code is committed as a breaking fix (`fix!`, with a `BREAKING CHANGE:` note), so it goes
+  out as a major release, 10.0.0 (owner). It removes false errors, but some configs that are checked today, by
+  accident, lose checks or stop with an error.
 - **REL-2** The commit's subject says that `withArchitecture` and `withModularity` now check only imports inside
-  `rootDir`. For a commit that is not marked as breaking, `CHANGELOG.md` takes over only the subject, so that is what
-  someone who upgrades sees. The commit's body says that a config with several apps' blocks and no `files` now checks
-  only the last one, and what to add, and that a `rootDir` that is not a folder is now an error.
+  `rootDir`. The `BREAKING CHANGE:` note, which `CHANGELOG.md` takes over in full, says what changes for whom, and what
+  to do:
+  - A config with several apps' blocks and no `files` now checks only the last app: add `files` to each block, as in
+    the example of DOC-3.
+  - A `rootDir` that names a folder the app is not in now checks nothing: set it to the app's own root folder.
+  - A `rootDir` that is not a folder is now an error.
 
 ## Alternatives considered
 
