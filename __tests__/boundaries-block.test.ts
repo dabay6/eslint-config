@@ -34,7 +34,7 @@ describe('boundariesBlock', () => {
     const cfg = boundariesBlock({
       elements: [{ pattern: ['src/global/**'], type: 'global' }],
       factory: 'withTest',
-      ignore: ['@scope/**'],
+      ignore: ['src/generated/**'],
       name: 'dabay6/test',
       rootDir: '/abs/root',
       rules: [{ allow: [{ to: { type: 'global' } }], from: [{ type: 'global' }] }],
@@ -44,7 +44,7 @@ describe('boundariesBlock', () => {
     expect(block).toBeDefined();
     expect(block!.plugins?.boundaries).toBeDefined();
     expect(block!.settings!['boundaries/root-path']).toBe('/abs/root');
-    expect(block!.settings!['boundaries/ignore']).toEqual(['@scope/**']);
+    expect(block!.settings!['boundaries/ignore']).toEqual(['src/generated/**']);
     expect(block!.settings!['boundaries/elements']).toHaveLength(1);
 
     const dependencies = block!.rules!['boundaries/dependencies'] as ['error', { default: string; rules: unknown[] }];
