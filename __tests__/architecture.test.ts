@@ -10,6 +10,9 @@ type Element = { capture?: string[]; mode?: string; pattern: string[]; type: str
 type Rule = { allow: Array<{ to: Selector }>; from: Selector[] };
 type Selector = { captured?: Record<string, string>; type: string };
 
+/** A folder that exists and has no tsconfig in it. */
+const ROOT = import.meta.dirname;
+
 const elementsOf = (cfg: ReturnType<typeof withArchitecture>) => {
   const block = cfg.find((c) => { return c.name === 'dabay6/architecture' })!;
 
@@ -25,7 +28,7 @@ const rulesOf = (cfg: ReturnType<typeof withArchitecture>) => {
 
 describe('withArchitecture generator', () => {
   test('prefixes layer paths with src, sets file mode, and captures folder name', () => {
-    const cfg = withArchitecture({ layers: { feature: { path: 'features/(*)/*' } }, rootDir: '/r' });
+    const cfg = withArchitecture({ layers: { feature: { path: 'features/(*)/*' } }, rootDir: ROOT });
     const feature = elementsOf(cfg).find((e) => { return e.type === 'feature' })!;
 
     expect(feature.pattern).toEqual(['src/features/(*)/*']);
@@ -36,7 +39,7 @@ describe('withArchitecture generator', () => {
   test('canImport becomes { to: { type } } allow entries', () => {
     const cfg = withArchitecture({
       layers: { hooks: { canImport: ['store', 'global'], path: 'hooks/**' } },
-      rootDir: '/r',
+      rootDir: ROOT,
     });
     const fromHooks = rulesOf(cfg).find((r) => { return r.from[0].type === 'hooks' })!;
 
@@ -47,7 +50,7 @@ describe('withArchitecture generator', () => {
   test('encapsulated adds a <layer>-internal element and root<->internal captured rules', () => {
     const cfg = withArchitecture({
       layers: { feature: { canImport: ['global'], encapsulated: true, path: 'features/(*)/*' } },
-      rootDir: '/r',
+      rootDir: ROOT,
     });
     const internal = elementsOf(cfg).find((e) => { return e.type === 'feature-internal' })!;
 
@@ -73,7 +76,7 @@ describe('withArchitecture generator', () => {
   test('siblings adds a same-name captured self-allow', () => {
     const cfg = withArchitecture({
       layers: { feature: { path: 'features/(*)/*', siblings: true } },
-      rootDir: '/r',
+      rootDir: ROOT,
     });
     const fromFeature = rulesOf(cfg).find((r) => { return r.from[0].type === 'feature' })!;
 
@@ -89,26 +92,26 @@ describe('withArchitecture generator', () => {
   });
 
   test('defaults layers to DABAY6_ARCHITECTURE_LAYERS', () => {
-    const cfg = withArchitecture({ rootDir: '/r' });
+    const cfg = withArchitecture({ rootDir: ROOT });
 
     expect(elementsOf(cfg).some((e) => { return e.type === 'feature' })).toBe(true);
   });
 
   test('throws when a path has more than one capture group', () => {
     expect(() => {
-      return withArchitecture({ layers: { x: { path: 'x/(*)/(*)/*' } }, rootDir: '/r' });
+      return withArchitecture({ layers: { x: { path: 'x/(*)/(*)/*' } }, rootDir: ROOT });
     }).toThrow(/capture groups/);
   });
 
   test('throws when an encapsulated layer path does not end with /*', () => {
     expect(() => {
-      return withArchitecture({ layers: { x: { encapsulated: true, path: 'x/(*)/**' } }, rootDir: '/r' });
+      return withArchitecture({ layers: { x: { encapsulated: true, path: 'x/(*)/**' } }, rootDir: ROOT });
     }).toThrow(/end with/);
   });
 
   test('throws when siblings/encapsulated is used without a capture group', () => {
     expect(() => {
-      return withArchitecture({ layers: { x: { path: 'x/**', siblings: true } }, rootDir: '/r' });
+      return withArchitecture({ layers: { x: { path: 'x/**', siblings: true } }, rootDir: ROOT });
     }).toThrow(/exactly one/);
   });
 });

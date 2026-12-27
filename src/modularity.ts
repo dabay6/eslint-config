@@ -18,11 +18,13 @@ const OWN_MODULE = '{{ from.captured.name }}';
  *                   ...withModularity({ rootDir: import.meta.dirname })];
  *
  * Imports are resolved with the TypeScript resolver, so aliased imports and
- * imports written without an extension are checked like any other.
+ * imports written without an extension are checked like any other. Imports of
+ * files outside `rootDir` are not checked.
  *
  * @param options - Root dir, optional src root, ignore patterns, and the tsconfig the resolver follows.
  * @returns A typescript-eslint flat-config array.
- * @throws {Error} When `tsconfigPath` names no file, or the resolver cannot load the tsconfig.
+ * @throws {Error} When `rootDir` is not a folder, `tsconfigPath` names no file, or the resolver cannot load the
+ * tsconfig.
  */
 export const withModularity = ({
   ignore = [],
@@ -66,6 +68,7 @@ export const withModularity = ({
     elements,
     factory: 'withModularity',
     ignore,
+    insideRootOnly: true,
     name: 'dabay6/modularity',
     rootDir,
     rules,

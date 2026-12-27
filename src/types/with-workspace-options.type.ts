@@ -6,7 +6,11 @@ export type WithWorkspaceOptions = {
   crossCutting?: string[];
   /** The package dependency graph. REQUIRED — no default. Key = package name (and default source dir). */
   graph: Record<string, PackageSpec>;
-  /** Import patterns treated as external (boundaries ignores them). Default `[]`. */
+  /**
+   * Patterns for the paths of files to skip, relative to `rootDir`, such as `packages/legacy/**`. Not import names. A
+   * matching file is skipped both when it is imported and when it does the importing. Relative patterns need a
+   * `rootDir` with no symlink and no `..` in it. Default `[]`.
+   */
   ignore?: string[];
   /** Where packages live, relative to `rootDir`; builds the default per-package pattern. Default `'packages'`. */
   packagesRoot?: string;

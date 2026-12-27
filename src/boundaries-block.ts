@@ -19,6 +19,31 @@ const isFile = (target: string) => {
 };
 
 /**
+ * The real path of `rootDir`, with every symlink followed and no `..` in it.
+ *
+ * The plugin decides what is outside the root by comparing the start of two
+ * paths, and the resolver gives it real ones. A root written any other way would
+ * put every file outside, and every check would go off without a message.
+ * `fs.realpathSync.native` is not used: it may change the case of the path,
+ * which the resolver leaves alone.
+ *
+ * @param factory - Name of the calling factory, which the error starts with.
+ * @param rootDir - The folder to follow, as the user wrote it.
+ * @returns The real path.
+ * @throws {Error} When `rootDir` is not a folder on disk.
+ */
+const realRootDir = (factory: string, rootDir: string) => {
+  if (fs.statSync(rootDir, { throwIfNoEntry: false })?.isDirectory() !== true) {
+    throw new Error(
+      `${factory}: \`rootDir\` is "${rootDir}", which is not a folder. ` +
+        'It must be the root folder of the app, usually `import.meta.dirname`.'
+    );
+  }
+
+  return fs.realpathSync(rootDir);
+};
+
+/**
  * Characters that make the TypeScript resolver read a `project` path as a glob
  * pattern: `(`, `*` and `?` alone, `[` and `{` when closed. The closing ones
  * make no pattern on their own, so they are left out.
@@ -147,19 +172,30 @@ const assertResolverLoads = (factory: string, project: string, options: TypeScri
  * named under `project`, or under `tsconfig.configFile` when the resolver could
  * misread its path as a pattern.
  *
- * @param options - Block name, calling factory, root dir, ignore patterns, pre-built elements/rules, and the tsconfig.
+ * For {@link withArchitecture} and {@link withModularity}, which set
+ * `insideRootOnly`, `boundaries/flag-as-external` leaves imports of files outside
+ * the root unchecked, and `boundaries/root-path` is the real path of `rootDir`.
+ * For {@link withWorkspace} the first is written out as off, because ESLint
+ * merges the settings of all blocks and an earlier one may have turned it on,
+ * and the second is `rootDir` as given.
+ *
+ * @param options - Block name, calling factory, root dir and whether to check only inside it, ignore patterns,
+ * pre-built elements/rules, and the tsconfig.
  * @returns A typescript-eslint flat-config array containing one block.
- * @throws {Error} When `tsconfigPath` names no file, or the resolver cannot load the tsconfig.
+ * @throws {Error} When `insideRootOnly` is set and `rootDir` is not a folder, `tsconfigPath` names no file, or the
+ * resolver cannot load the tsconfig.
  */
 export const boundariesBlock = ({
   elements,
   factory,
   ignore,
+  insideRootOnly = false,
   name,
   rootDir,
   rules,
   tsconfigPath,
 }: BoundariesBlockOptions): ConfigArray => {
+  const rootPath = insideRootOnly ? realRootDir(factory, rootDir) : rootDir;
   const project = findTsconfig(factory, rootDir, tsconfigPath);
   const options = resolverOptions(project);
 
@@ -179,8 +215,9 @@ export const boundariesBlock = ({
     },
     settings: {
       'boundaries/elements': elements,
+      'boundaries/flag-as-external': { outsideRootPath: insideRootOnly },
       'boundaries/ignore': ignore,
-      'boundaries/root-path': rootDir,
+      'boundaries/root-path': rootPath,
       'import/resolver': { [resolverKey(rootDir, BOUNDARIES_LOADER)]: options },
     },
   });

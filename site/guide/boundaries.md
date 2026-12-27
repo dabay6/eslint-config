@@ -2,8 +2,8 @@
 
 Enforce architectural import rules by spreading a boundaries block after a
 preset. Both factories wrap [`eslint-plugin-boundaries`](https://github.com/javierbrea/eslint-plugin-boundaries)
-and take a `rootDir` (usually `import.meta.dirname`) to anchor path matching when
-ESLint runs from a monorepo root.
+and take a `rootDir`, the app's own root folder, usually `import.meta.dirname`.
+Imports of files outside that folder are not checked.
 
 ## `withArchitecture` — layered React-app graph
 
@@ -46,11 +46,47 @@ export default [
 
 | Option | Meaning |
 |--------|---------|
-| `rootDir` | the project's root folder, usually `import.meta.dirname`; layer patterns and the default tsconfig are found under it (required) |
+| `rootDir` | the app's own root folder, usually `import.meta.dirname`; layer patterns and the default tsconfig are found under it, and imports of files outside it are not checked (required). See [Monorepos](#monorepos) |
 | `src` | source root under `rootDir`. Default `'src'` |
 | `layers` | the layer graph. Default `DABAY6_ARCHITECTURE_LAYERS` |
-| `ignore` | import patterns boundaries treats as external. Default `[]` |
+| `ignore` | patterns for the paths of files to skip, relative to `rootDir`, such as `src/generated/**`; not import names. A matching file is skipped both when it is imported and when it does the importing. Default `[]`. See [Ignoring files](#ignoring-files) |
 | `tsconfigPath` | the tsconfig (or jsconfig) whose `paths` aliases the plugin follows when it resolves an import. A relative path resolves under `rootDir`; an absolute path is used as-is. Default `<rootDir>/tsconfig.json`, or `<rootDir>/jsconfig.json` when there is no tsconfig. See [Resolving imports](#resolving-imports) |
+
+## Ignoring files
+
+`ignore` matches file paths, never the name an import is written with: to skip
+what `@/generated/api.ts` points at, write `src/generated/**`.
+
+A file outside `rootDir` is matched by its whole path, so its pattern starts
+with `**/`, as in `**/packages/core/**`. You need one only when this config also
+lints that file, since imports of files outside `rootDir` are not checked
+anyway. Such a pattern matches nothing when a folder on the file's path has a
+name that starts with a dot.
+
+## Monorepos
+
+- **Another package needs no `ignore`.** With `rootDir` at the app's own root
+  folder, the app's imports of the monorepo's other packages are not checked,
+  whatever folders those packages have. With `rootDir` at the monorepo's root,
+  another package's files can be taken for the app's.
+- **An app at the monorepo's root.** When the app's own root folder is the
+  monorepo's root and the packages are in a folder below it, list that folder:
+  `ignore: ['packages/**']`.
+- **One config for several apps.** Add one block per app, each with its own
+  `rootDir` and with `files` limiting it to that app. Without `files`, only the
+  last block's app is checked. The factories have no `files` option, so add it to
+  what they return:
+
+  ```js
+  export default [
+    ...withArchitecture({ rootDir: `${import.meta.dirname}/apps/web` }).map((block) => {
+      return { ...block, files: ['apps/web/**'] };
+    }),
+    ...withArchitecture({ rootDir: `${import.meta.dirname}/apps/admin` }).map((block) => {
+      return { ...block, files: ['apps/admin/**'] };
+    }),
+  ];
+  ```
 
 ## Resolving imports
 
@@ -72,10 +108,11 @@ your own. See [Import paths](/guide/import-paths) for the two kinds of alias.
   a tsconfig. That covers everything except `paths` aliases, so a project whose
   aliases live in another file names it:
   `withArchitecture({ rootDir, tsconfigPath: 'tsconfig.paths.json' })`.
-- **Errors.** A `tsconfigPath` that names no file is an error when the config is
-  built. `tsconfigPath` names one file, so a folder or a glob pattern is an
-  error too. A tsconfig the resolver cannot load is also an error: one cut off
-  mid-file, or one whose `extends` file is missing.
+- **Errors.** A `rootDir` that is not a folder is an error when the config is
+  built, and so is a `tsconfigPath` that names no file. `tsconfigPath` names one
+  file, so a folder or a glob pattern is an error too. A tsconfig the resolver
+  cannot load is also an error: one cut off mid-file, or one whose `extends` file
+  is missing.
 - **Folder names the resolver could misread.** When the tsconfig's path has
   `*`, `?`, `(`, `[` or `{` in it, or, on Linux and macOS, a backslash in a
   folder's name, the factory names the tsconfig to the resolver under
