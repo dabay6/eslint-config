@@ -43,7 +43,7 @@ Other options:
 | `crossCutting` | package names (e.g. `['test-utils']`) auto-appended to every *other* package's allow-list, deduped; a cross-cutting package keeps only its own list, not itself |
 | `scope` | the import-name prefix (e.g. `'@acme'`) — used only by the `publicApiImports` companion block below |
 | `publicApiImports` | emit an `dabay6/workspace-imports` `no-restricted-imports` block forbidding a deep import into another package (`@scope/pkg/deep`) and requiring the package's public entry (`@scope/pkg`) instead. Default `Boolean(scope)` (on when a `scope` is given); throws if set `true` without `scope` |
-| `ignore` | import patterns boundaries treats as external. Default `[]` |
+| `ignore` | patterns for the paths of files to skip, relative to `rootDir`, such as `packages/legacy/**`; not import names. A matching file is skipped both when it is imported and when it does the importing. Default `[]`. See [Ignoring files](#ignoring-files) |
 | `tsconfigPath` | path to the tsconfig that resolves scoped-package imports (`@scope/pkg`) to their source, for boundaries classification. A relative path resolves under `rootDir`; an absolute path is used as-is. It has to name one file, not a folder or a glob pattern; a path that names no file, or a tsconfig that cannot be loaded, is an error when the config is built. Default `<rootDir>/tsconfig.json`, or `<rootDir>/jsconfig.json` when there is no tsconfig; with neither, imports resolve without a tsconfig |
 
 The `publicApiImports` companion block (`dabay6/workspace-imports`) applies to both
@@ -84,3 +84,16 @@ cross-package edges are checked against `canImport`.
 > them under `references`. A relative intra-package import needs no such
 > mapping — plain Node/TS module resolution already lands inside the same
 > package.
+
+## Ignoring files
+
+`ignore` matches file paths, never the name an import is written with: to skip
+the package `@acme/legacy`, write `packages/legacy/**`.
+
+- **`rootDir` has to be a real path** for a relative pattern to match: one with
+  no symlink and no `..` in it. `import.meta.dirname` is one. For a folder above
+  the config, use `path.resolve(import.meta.dirname, '..')`, not a string with
+  `..` in it.
+- **A file outside `rootDir`** is matched by its whole path, so its pattern
+  starts with `**/`. Such a pattern matches nothing when a folder on that path
+  has a name that starts with a dot.
