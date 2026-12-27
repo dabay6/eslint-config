@@ -76,7 +76,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 
 - Two copies of a rule's docs (README and `.md`) that can drift apart.
 - A typed `overrides` that rejects a rule from a plugin this package doesn't bundle. That would break
-  existing consumers in a release labelled minor.
+  existing consumers in a release labeled minor.
 - `.gitignore` support that un-ignores anything ignored today. A `!` line in a project's `.gitignore`
   must not bring `dist` or `coverage` back into the lint.
 - A major version per new rule, for rules that could have shipped in one pull request. (Several
@@ -125,7 +125,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - **DOC-3** All of the README's per-rule prose moves into the rule docs: every "Rule notes" entry and
   every option example. Nothing is cut in the move. Where a README note covers several rules, each
   rule's doc gets the part about it.
-- **DOC-4** Each rule doc states its own test-file behaviour (off in test files, or still on, and for
+- **DOC-4** Each rule doc states its own test-file behavior (off in test files, or still on, and for
   the import-shape rules, the `src` limit). The README's "Test-file exemptions" section keeps only
   what is not about one rule: the test globs, the stock rules turned off there, and the `.vue` note,
   with each rule named in it linked to its doc. Keeping that part in the README is the session's call:
@@ -148,7 +148,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - **DOC-8** A test fails when a registered rule has no doc file, when a doc file in `src/rules/` names
   no registered rule, when a rule's `meta.docs.url` differs from DOC-6, or when the README's "Custom
   rules" table misses a rule or links it to the wrong file.
-- **DOC-8a** The presets, severity and test-file behaviour appear in both a rule's doc (DOC-2, DOC-4)
+- **DOC-8a** The presets, severity and test-file behavior appear in both a rule's doc (DOC-2, DOC-4)
   and the README table (DOC-5), so a test checks both copies against what the factories actually
   produce (which presets turn the rule on, at what severity, and whether it is off in test files),
   and checks that the README's one-liner equals `meta.docs.description`.
@@ -201,7 +201,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   or the source path) can't be known from the specifier. Both stay on in test files.
 - **IMP-3** Both rules are written in the repository's own style (a plain `Rule.RuleModule`, as the
   other rules are) rather than taken as a dependency on eslint-plugin-antfu. This is the session's
-  call: our rules share one style, we control the behaviour, and there is no dependency to drift.
+  call: our rules share one style, we control the behavior, and there is no dependency to drift.
 - **IMP-4** Both rules are registered in `dabay6Plugin` and turned on at `error` in `withBase`, so
   every `withBase` preset has them. The add-ons don't, since they are appended to a `withBase`
   preset. They apply to every JavaScript and TypeScript file the preset lints, not only `**/src/**`,
@@ -307,7 +307,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   lost it.
   The owner accepted the cost that a mistyped rule name isn't caught by the types (ESLint still
   rejects it when the config loads).
-- **TYP-5** No runtime behaviour changes, and the README's `overrides` section says what the types
+- **TYP-5** No runtime behavior changes, and the README's `overrides` section says what the types
   check and what they don't.
 
 ## Alternatives considered
@@ -318,7 +318,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   Rejected by the owner: it gives up releasing each piece on its own. With the newline rules dropped,
   the rule changes are all in pull request 2 anyway.
 - **Shipping `.gitignore` as a minor, on by default, or off by default as an opt-in.** Rejected by the
-  owner in favour of a major, on by default. On-by-default as a minor can break consumers' lint
+  owner in favor of a major, on by default. On-by-default as a minor can break consumers' lint
   runs, and opt-in means every project has to turn it on.
 - **Porting `consistent-chaining` and `consistent-list-newline`, off by default.** Rejected by the
   owner: Biome owns how chains and lists break, and `consistent-list-newline` overlaps
@@ -346,7 +346,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 - **Doc links 404 for everyone but the owner** while the repository is private. Accepted by the owner;
   the links start working when it goes public, with no code change.
 - **`blob/main` docs describe a newer version than the one installed.** Accepted by the owner. Rule
-  docs say "new in vX" where behaviour changed, as the README's notes do today.
+  docs say "new in vX" where behavior changed, as the README's notes do today.
 - **A doc goes missing or a rule is renamed without its doc.** DOC-8's test fails the build.
 - **The migration in pull request 2 lands lint errors on consumers.** It is a major release, and
   its migration note (IMP-8) says how to turn each rule off. Both rules report mistakes that
@@ -357,7 +357,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
   `gitignore: false` and the `!` pattern (IGN-7) are the escape hatches. A project that lints an
   ignored file by name gets ESLint's "file ignored" warning, which `--max-warnings 0` turns into a
   failure. This is why pull request 3 is a major release, why its migration note names both failure
-  modes (IGN-10), and why IGN-9 documents the behaviour.
+  modes (IGN-10), and why IGN-9 documents the behavior.
 - **`.gitignore` patterns anchored at the wrong folder** when `tsconfigRootDir` is not the folder
   that holds the config file (above it in a monorepo, or below it), so they match too much or
   nothing. IGN-6 makes it a requirement and IGN-8 tests it.
@@ -389,7 +389,7 @@ separately, so the work ships as four stacked pull requests from one spec, one p
 
 ### 2026-11-09: Read .gitignore with ESLint's own includeIgnoreFile
 
-`includeIgnoreFile` in `@eslint/compat` 2.x is deprecated in favour of the one in
+`includeIgnoreFile` in `@eslint/compat` 2.x is deprecated in favor of the one in
 `@eslint/config-helpers`, which ESLint re-exports as `eslint/config`. This repository lints itself with
 `@typescript-eslint/no-deprecated`, which rejects the deprecated call. The replacement takes
 `gitignoreResolution: true`, which sets the block's `basePath` to the folder that holds the ignore file,

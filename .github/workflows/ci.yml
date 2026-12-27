@@ -91,11 +91,12 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  # Every commit of a pull request, checked with @dabay6/commit-config. On a push the
-  # command prints one line and passes, so this job is never skipped, which the
-  # `ci` job below would count as a failure.
+  # The one check of @dabay6/commit-config: its setup here, the spelling of every
+  # file, and each commit message of a pull request. On a push it checks all but the
+  # messages, so this job is never skipped, which the `ci` job below would count as
+  # a failure.
   commits:
-    name: Commit messages
+    name: Spelling and commit messages
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -107,7 +108,7 @@ jobs:
           node-version: 22.x
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx --no-install dabay6-commit-check
+      - run: npx --no-install dabay6-commit-config check
 
   # `bun lint` and ESLint must agree on every sample set, on both systems the
   # guide names. The samples import the built dist, so build first.

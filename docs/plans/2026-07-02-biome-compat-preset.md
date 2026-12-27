@@ -138,7 +138,7 @@ export const BIOME_OWNED_STYLISTIC_RULES = [
  *
  *   export default [...dabay6.configs.typescript, ...dabay6.configs.biomeCompat];
  */
-// tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+// tseslint.config() is deprecated in favor of ESLint core's defineConfig(), but
 // defineConfig() uses @eslint/core types that are incompatible with @typescript-eslint/utils
 // FlatConfig types in this pinned dependency set. The runtime behavior is identical.
 // eslint-disable-next-line @typescript-eslint/no-deprecated

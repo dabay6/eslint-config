@@ -666,7 +666,7 @@ const CORRECTNESS_CORE: Record<string, string> = {
  * @returns A typescript-eslint flat-config array.
  */
 export const withZod = ({ overrides }: WithZodOptions = {}) => {
-  // tseslint.config() is deprecated in favour of ESLint core's defineConfig(), but
+  // tseslint.config() is deprecated in favor of ESLint core's defineConfig(), but
   // defineConfig() uses @eslint/core types incompatible with the pinned
   // @typescript-eslint/utils FlatConfig types. Runtime behavior is identical.
   // eslint-disable-next-line @typescript-eslint/no-deprecated

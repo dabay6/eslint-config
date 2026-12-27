@@ -239,7 +239,7 @@ const TEMPLATE_HTML_RULES: Linter.RulesRecord = {
  * @returns A typescript-eslint flat-config array.
  */
 export const withHtml = ({ overrides, pageFiles = [], templateFiles = [] }: WithHtmlOptions = {}) => {
-  // tseslint.config() is deprecated in favour of defineConfig(); runtime identical
+  // tseslint.config() is deprecated in favor of defineConfig(); runtime identical
   // (see base.ts). The `language`/`plugins` shape here is HTML-specific.
   // eslint-disable-next-line @typescript-eslint/no-deprecated
   return tseslint.config(

@@ -25,7 +25,7 @@ Two things:
 ### `dabay6/prefer-relative-import` (new — error, autofixable)
 
 VS Code writes imports starting from the highest-priority path alias, so a file
-importing its own neighbour gets a specifier that is long for no reason:
+importing its own neighbor gets a specifier that is long for no reason:
 
 ```ts
 // src/features/user-management/components/roles/role-detail-slide-out/hooks/config.hook.ts

@@ -33,7 +33,7 @@ DOC-4, DOC-5 and DOC-9 (what the README holds moves to the site's guide) and DOC
 
 The owner wants the documentation ready before the package goes public (`go-public-npm`). A newcomer
 must be able to find out what the package does and how to configure everything. This work builds a
-static documentation site with two sections, **Guide** and **Rules**, modelled loosely on (not copied
+static documentation site with two sections, **Guide** and **Rules**, modeled loosely on (not copied
 from) [eslint.style](https://eslint.style/), served from GitHub Pages at
 `https://dabay6.github.io/eslint-config/`. The site goes live together with `go-public-npm`, when the
 repository becomes public (the owner's call). The repository is private today, so until then the site

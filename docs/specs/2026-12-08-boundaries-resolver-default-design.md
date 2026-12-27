@@ -164,7 +164,7 @@ be a breaking change for strangers.
 - The tsconfig path rule copied into each factory, where the copies can drift apart.
 - A change to what `withWorkspace` reports for a project whose config builds and lints correctly
   today.
-- A release labelled as a fix that goes out after strangers can install the package.
+- A release labeled as a fix that goes out after strangers can install the package.
 
 ## Requirements
 
